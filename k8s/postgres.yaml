@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: pgvector/pgvector:pg16
+          image: pgvector/pgvector:pg18
           ports:
             - containerPort: 5432
           env:
@@ -45,7 +45,7 @@ spec:
               value: "esg_reporting"
           volumeMounts:
             - name: postgres-storage
-              mountPath: /var/lib/postgresql/data
+              mountPath: /var/lib/postgresql
             - name: init-script
               mountPath: /docker-entrypoint-initdb.d
           readinessProbe:

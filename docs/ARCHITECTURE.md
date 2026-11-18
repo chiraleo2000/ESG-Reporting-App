@@ -675,7 +675,7 @@ Docker Compose Network (esg-network)
 │        ┌──────────┐ ┌──────────┐   │   │
 │        │ postgres │ │  redis   │   │   │
 │        │ :5434    │ │  :6379   │   │   │
-│        │ (pg16+   │ │  (v7     │   │   │
+│        │ (pg18+   │ │  (v8     │   │   │
 │        │ pgvector)│ │  alpine) │   │   │
 │        └──────────┘ └──────────┘   │   │
 │                                    │   │

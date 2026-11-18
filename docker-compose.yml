@@ -8,7 +8,8 @@
 
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    # PostgreSQL 18.7 with pgvector (required by database/schema.sql)
+    image: pgvector/pgvector:pg18
     container_name: esg-postgres
     restart: unless-stopped
     env_file:
@@ -20,7 +21,7 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/seed-sugar-factory.sql:/docker-entrypoint-initdb.d/03-seed-sugar-factory.sql:ro
@@ -33,7 +34,7 @@ services:
       - esg-network
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: esg-redis
     restart: unless-stopped
     command: redis-server --appendonly yes

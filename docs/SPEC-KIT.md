@@ -67,9 +67,9 @@ The **Open ESG Reporting Application** is an enterprise-grade, open-source Envir
 | **Backend** | Node.js | 18+ | Runtime environment |
 | **Backend** | Express | 4.x | HTTP framework |
 | **Backend** | TypeScript | 5.x | Type-safe API development |
-| **Database** | PostgreSQL | 16 | Primary data store |
+| **Database** | PostgreSQL | 18 (18.7) | Primary data store |
 | **Database** | pgvector | latest | Vector similarity search |
-| **Cache** | Redis | 7 | Session cache, query cache |
+| **Cache** | Redis | 8 | Session cache, query cache |
 | **Container** | Docker | latest | Containerized deployment |
 | **Orchestration** | Kubernetes | 1.28+ | Production orchestration |
 
@@ -99,7 +99,7 @@ The **Open ESG Reporting Application** is an enterprise-grade, open-source Envir
 ├────────────────────────────────┴──────────────┴─────────────────────────┤
 │                          DATA LAYER                                      │
 │   ┌─────────────────┐   ┌──────────────┐   ┌────────────────────┐       │
-│   │  PostgreSQL 16   │   │  Redis 7     │   │  File Storage      │       │
+│   │  PostgreSQL 18   │   │  Redis 8     │   │  File Storage      │       │
 │   │  + pgvector      │   │  Cache Layer │   │  uploads/          │       │
 │   │  Primary DB      │   │  Token Store │   │  reports/          │       │
 │   └─────────────────┘   └──────────────┘   └────────────────────┘       │

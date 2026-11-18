@@ -6,9 +6,9 @@
 # =============================================================================
 
 services:
-  # PostgreSQL Database with pgvector
+  # PostgreSQL 18.7 Database with pgvector
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:pg18
     container_name: esg-postgres-dev
     restart: unless-stopped
     environment:
@@ -18,7 +18,7 @@ services:
     ports:
       - "5434:5432"
     volumes:
-      - postgres_dev_data:/var/lib/postgresql/data
+      - postgres_dev_data:/var/lib/postgresql
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
       - ./database/seed-sugar-factory.sql:/docker-entrypoint-initdb.d/03-seed-sugar-factory.sql:ro
@@ -32,7 +32,7 @@ services:
 
   # Redis Cache
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: esg-redis-dev
     restart: unless-stopped
     command: redis-server --appendonly yes

@@ -4,9 +4,8 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-20+-green.svg)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/Tests-912_passing-brightgreen.svg)](#-testing)
-[![Coverage](https://img.shields.io/badge/Coverage-95.82%25-brightgreen.svg)](#-testing)
+[![Node.js](https://img.shields.io/badge/Node.js-22+-green.svg)](https://nodejs.org/)
+[![Tests](https://img.shields.io/badge/Tests-943_passing-brightgreen.svg)](#-testing)
 
 ---
 
@@ -116,8 +115,9 @@ esg-reporting-app/
 │   │   └── lib/            # API client
 │   └── Dockerfile
 │
-├── database/               # PostgreSQL schema
+├── database/               # PostgreSQL schema, migrations, and DB scripts
 ├── k8s/                    # Kubernetes manifests
+├── security/               # OWASP ZAP & SonarQube scan scripts
 ├── docs/                   # Documentation
 │
 ├── docker-compose.yml      # Production setup
@@ -128,32 +128,32 @@ esg-reporting-app/
 
 ## 🧪 Testing
 
-**912 total tests** across backend and frontend with **95.82% code coverage**.
+**943 total tests** across backend and frontend (844 backend tests across 36 suites + 99 frontend tests across 6 suites).
 
 ### Quick Test Commands
 
 ```bash
-# Backend tests (822 tests, 32 suites)
+# Backend tests (844 tests, 36 suites)
 cd backend && npx jest --forceExit
 
 # Backend with coverage report
 cd backend && npx jest --forceExit --coverage
 
-# Frontend tests (90 tests, 3 suites)
+# Frontend tests (99 tests, 6 suites)
 cd frontend && npx vitest run
 
 # E2E tests (requires running app)
 npx playwright test
 ```
 
-### Coverage Summary
+### Backend Coverage Summary
 
 | Metric | Coverage |
 |--------|----------|
-| **Statements** | 95.82% |
-| **Branches** | 84.87% |
-| **Functions** | 91.62% |
-| **Lines** | 95.98% |
+| **Statements** | 77.47% |
+| **Branches** | 62.51% |
+| **Functions** | 73.22% |
+| **Lines** | 77.98% |
 
 ### Backend Test Suites (32 suites, 822 tests)
 
@@ -202,8 +202,8 @@ npx playwright test
 |-------|------------|
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS 4 |
 | **Backend** | Node.js 22, Express 5, TypeScript |
-| **Database** | PostgreSQL 16 + pgvector |
-| **Cache** | Redis 7 |
+| **Database** | PostgreSQL 18 (18.7) + pgvector |
+| **Cache** | Redis 8 |
 | **Container** | Docker, Docker Compose |
 
 ---
@@ -249,11 +249,28 @@ docker compose down
 # Reset database (removes all data)
 docker compose down -v
 docker compose up -d
+
+# Backup / restore / upgrade PostgreSQL Docker volume (retaining data)
+# Windows (PowerShell):
+./database/scripts/backup-postgres.ps1
+./database/scripts/upgrade-postgres.ps1            # upgrades docker-compose.yml PG volume to 18.7
+./database/scripts/upgrade-postgres.ps1 -ComposeFile docker-compose.dev.yml
+
+# Linux / macOS:
+./database/scripts/backup-postgres.sh
+./database/scripts/upgrade-postgres.sh
 ```
 
 ---
 
 ## Changelog
+
+### v0.4.1 (2026-11-18)
+
+- Upgraded PostgreSQL in Docker and Kubernetes deployments to `pgvector/pgvector:pg18` (PostgreSQL 18.7 + pgvector 0.8.7) with the `/var/lib/postgresql` PG 18 volume layout
+- Added cross-platform Docker PostgreSQL backup, restore, and PG 16 → PG 18 upgrade scripts (`database/scripts/*.ps1` and `*.sh`) that preserve existing data
+- Upgraded Redis to `redis:8-alpine`, refreshed backend/frontend dependencies (`pg`, `pg-pool`, `helmet`, `express`, `ioredis`, `uuid`, `react`, `vite`, `vitest`, `@playwright/test`), and rebuilt container images on latest `node:22-alpine` and `nginx:alpine`
+- Verified with full test suites (943 tests passing) and OWASP ZAP baseline/API scans (`0` failures)
 
 ### v0.4.0 (2026-11-10)
 

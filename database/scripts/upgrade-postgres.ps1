@@ -1,12 +1,13 @@
 <#
 .SYNOPSIS
-  Upgrades an existing Docker PostgreSQL volume (e.g. PG 16) to PostgreSQL 18.7
-  (pgvector/pgvector:pg18) while retaining all existing databases, roles, and data.
+  Upgrades an existing Docker PostgreSQL volume (e.g. PG 16/18) to the target
+  major version configured in Docker Compose (e.g. pgvector/pgvector:pg19)
+  while retaining all existing databases, roles, and data.
 #>
 param(
   [string]$ComposeFile = "docker-compose.yml",
   [string]$Service = "postgres",
-  [switch]$KeepSafetyVolume = $true
+  [switch]$SkipSafetyVolume
 )
 
 $ErrorActionPreference = "Stop"
@@ -17,6 +18,7 @@ Ensure-BackupsDir
 
 $cfg = Get-PostgresComposeConfig -ComposeFile $ComposeFile -Service $Service
 $layout = Get-VolumePgLayout -VolumeName $cfg.VolumeName
+$targetMajor = if ($cfg.Image -match '(?:pg|:)(\d+)') { [int]$Matches[1] } else { 19 }
 
 Write-Banner "PostgreSQL Docker Upgrade ($($cfg.VolumeName))"
 
@@ -27,7 +29,7 @@ if (-not $layout.Exists -or -not $layout.MajorVersion) {
   exit 0
 }
 
-if ([int]$layout.MajorVersion -ge 18 -and $layout.Layout -eq "18-sub") {
+if ([int]$layout.MajorVersion -ge $targetMajor -and $layout.Layout -eq "pg18plus") {
   Write-Host "Volume '$($cfg.VolumeName)' is already on PostgreSQL $($layout.MajorVersion) ($($cfg.MountTarget))."
   docker compose -f $cfg.ComposeFile up -d $cfg.Service
   if ($LASTEXITCODE -ne 0) { throw "Failed to start '$($cfg.Service)'." }
@@ -68,7 +70,7 @@ if ($dumpSize -le 0) {
 }
 Write-Host "Verified SQL dump ($dumpSize bytes)."
 
-if ($KeepSafetyVolume) {
+if (-not $SkipSafetyVolume) {
   Write-Host "Step 3/6: Preserving raw PG $oldMajor volume copy in '$safetyVol'..."
   docker volume create $safetyVol 1>$null
   docker run --rm -v "$($cfg.VolumeName):/from:ro" -v "${safetyVol}:/to" alpine sh -c "cp -a /from/. /to/"
@@ -119,6 +121,6 @@ Wait-PostgresReady -ContainerName $cfg.ContainerName -PostgresUser $cfg.Postgres
 docker exec $cfg.ContainerName psql -U $cfg.PostgresUser -d $cfg.PostgresDb -c "SELECT version();"
 docker exec $cfg.ContainerName psql -U $cfg.PostgresUser -d $cfg.PostgresDb -c "SELECT extname, extversion FROM pg_extension ORDER BY extname;"
 Write-Host "Upgrade complete! SQL backup retained at: $dumpFile"
-if ($KeepSafetyVolume) {
+if (-not $SkipSafetyVolume) {
   Write-Host "Safety PG $oldMajor volume retained: $safetyVol (remove later with: docker volume rm $safetyVol)"
 }

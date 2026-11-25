@@ -4,7 +4,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-22+-green.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-26+-green.svg)](https://nodejs.org/)
 [![Tests](https://img.shields.io/badge/Tests-943_passing-brightgreen.svg)](#-testing)
 
 ---
@@ -151,7 +151,7 @@ npx playwright test
 | Metric | Coverage |
 |--------|----------|
 | **Statements** | 77.47% |
-| **Branches** | 62.51% |
+| **Branches** | 62.97% |
 | **Functions** | 73.22% |
 | **Lines** | 77.98% |
 
@@ -200,9 +200,9 @@ npx playwright test
 
 | Layer | Technology |
 |-------|------------|
-| **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS 4 |
-| **Backend** | Node.js 22, Express 5, TypeScript |
-| **Database** | PostgreSQL 18 (18.7) + pgvector |
+| **Frontend** | React 19, TypeScript 6, Vite 8, Tailwind CSS 4 |
+| **Backend** | Node.js 26, Express 5, TypeScript 6 |
+| **Database** | PostgreSQL 19 (19.0) + pgvector |
 | **Cache** | Redis 8 |
 | **Container** | Docker, Docker Compose |
 
@@ -253,7 +253,7 @@ docker compose up -d
 # Backup / restore / upgrade PostgreSQL Docker volume (retaining data)
 # Windows (PowerShell):
 ./database/scripts/backup-postgres.ps1
-./database/scripts/upgrade-postgres.ps1            # upgrades docker-compose.yml PG volume to 18.7
+./database/scripts/upgrade-postgres.ps1            # upgrades docker-compose.yml PG volume to 19.0
 ./database/scripts/upgrade-postgres.ps1 -ComposeFile docker-compose.dev.yml
 
 # Linux / macOS:
@@ -264,6 +264,14 @@ docker compose up -d
 ---
 
 ## Changelog
+
+### v0.4.2 (2026-11-25)
+
+- Upgraded PostgreSQL Docker and Kubernetes deployments to `pgvector/pgvector:pg19` (PostgreSQL 19.0 + pgvector 0.8.7) and migrated existing volumes while retaining data
+- Generalized `database/scripts/*` (`upgrade-postgres`, `backup-postgres`, `restore-postgres`) to detect any PG 18+ version layout dynamically and added `-SkipSafetyVolume` in PowerShell
+- Upgraded Docker base images to `node:26-alpine` and latest `nginx:alpine` / `redis:8-alpine`
+- Upgraded major dependencies across backend and frontend (`typescript` 6.0, `jest` 30, `eslint` 10, `@typescript-eslint/*` 8, `ioredis` 6, `redis` 6, `uuid` 14, `node-cron` 4.6, `otplib` 13.6, `pdfkit` 0.21, `multer` 2.5, `bcryptjs` 3, `dotenv` 18, `jsdom` 31, `react-dropzone` 20, `react-is` 19.3)
+- Updated `mfaService.ts` for `otplib` v13 sync API and `jobs/index.ts` / `syncScheduler.ts` for `node-cron` v4; frontend `npm audit` now reports `0` vulnerabilities
 
 ### v0.4.1 (2026-11-18)
 

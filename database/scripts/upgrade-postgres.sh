@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Upgrades an existing Docker PostgreSQL volume (e.g. PG 16) to PostgreSQL 18.7
-# (pgvector/pgvector:pg18) while retaining all existing databases, roles, and data.
+# Upgrades an existing Docker PostgreSQL volume (e.g. PG 16/18) to the target
+# major version configured in Docker Compose (e.g. pgvector/pgvector:pg19)
+# while retaining all existing databases, roles, and data.
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,6 +19,8 @@ load_postgres_compose_config "${COMPOSE_FILE}" "${SERVICE}"
 LAYOUT_INFO="$(get_volume_pg_layout "${PG_VOLUME}")"
 LAYOUT="${LAYOUT_INFO%%:*}"
 OLD_MAJOR="${LAYOUT_INFO#*:}"
+TARGET_MAJOR="$(printf '%s' "${PG_IMAGE}" | sed -nE 's/.*(?:pg|:)([0-9]+).*/\1/p')"
+TARGET_MAJOR="${TARGET_MAJOR:-19}"
 
 echo_banner "PostgreSQL Docker Upgrade (${PG_VOLUME})"
 
@@ -27,7 +30,7 @@ if [[ "${LAYOUT}" == "none" || -z "${OLD_MAJOR}" ]]; then
   exit 0
 fi
 
-if [[ "${OLD_MAJOR}" -ge 18 && "${LAYOUT}" == "18-sub" ]]; then
+if [[ "${OLD_MAJOR}" -ge "${TARGET_MAJOR}" && "${LAYOUT}" == "pg18plus" ]]; then
   echo "Volume '${PG_VOLUME}' is already on PostgreSQL ${OLD_MAJOR} (${PG_MOUNT_TARGET})."
   docker compose -f "${RESOLVED_COMPOSE_FILE}" up -d "${PG_SERVICE}"
   wait_postgres_ready "${PG_CONTAINER}" "${PG_USER}" "${PG_DB}"

@@ -6,6 +6,7 @@
  */
 
 import * as cron from 'node-cron';
+import type { ScheduledTask } from 'node-cron';
 import { logger } from '../utils/logger';
 import { createConnector } from './connectorFactory';
 import type { ConnectorType, ConnectorResult } from './types';
@@ -20,7 +21,7 @@ interface ScheduledSync {
   config: Record<string, any>;
   mapping: Record<string, string>;
   cronExpression: string;
-  task: cron.ScheduledTask | null;
+  task: ScheduledTask | null;
   enabled: boolean;
   lastRunAt?: Date;
   lastRunStatus?: string;

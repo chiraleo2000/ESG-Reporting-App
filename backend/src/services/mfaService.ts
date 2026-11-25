@@ -3,10 +3,8 @@
  */
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { authenticator } from 'otplib';
+import { generateSecret, generateURI, verifySync } from 'otplib';
 import { config } from '../config/env';
-
-authenticator.options = { digits: 6, step: 30, window: 1 };
 
 const ALGO = 'aes-256-gcm';
 
@@ -34,16 +32,28 @@ export function decryptSecret(payload: string): string {
 }
 
 export function generateMfaSecret(): string {
-  return authenticator.generateSecret();
+  return generateSecret();
 }
 
 export function buildOtpauthUri(secret: string, email: string): string {
-  return authenticator.keyuri(email, 'ESG Reporting', secret);
+  return generateURI({
+    issuer: 'ESG Reporting',
+    label: email,
+    secret,
+    digits: 6,
+    period: 30,
+  });
 }
 
 export function verifyTotp(secret: string, token: string): boolean {
   try {
-    return authenticator.verify({ token: token.replace(/\s/g, ''), secret });
+    return verifySync({
+      secret,
+      token: token.replace(/\s/g, ''),
+      digits: 6,
+      period: 30,
+      epochTolerance: 30,
+    }).valid;
   } catch {
     return false;
   }

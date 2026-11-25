@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 
 // Load environment variables
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
 // Environment schema validation
 const envSchema = z.object({

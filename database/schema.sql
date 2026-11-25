@@ -1,5 +1,5 @@
 -- ESG Reporting Application Database Schema
--- PostgreSQL 18+ with pgvector for LLM embeddings
+-- PostgreSQL 19+ with pgvector for LLM embeddings
 
 -- Enable required extensions
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";

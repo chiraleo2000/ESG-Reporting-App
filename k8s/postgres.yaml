@@ -27,7 +27,7 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: pgvector/pgvector:pg18
+          image: pgvector/pgvector:pg19
           ports:
             - containerPort: 5432
           env:

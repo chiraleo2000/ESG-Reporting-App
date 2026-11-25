@@ -6,9 +6,9 @@
 # =============================================================================
 
 services:
-  # PostgreSQL 18.7 Database with pgvector
+  # PostgreSQL 19.0 Database with pgvector
   postgres:
-    image: pgvector/pgvector:pg18
+    image: pgvector/pgvector:pg19
     container_name: esg-postgres-dev
     restart: unless-stopped
     environment:

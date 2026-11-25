@@ -8,8 +8,8 @@
 
 services:
   postgres:
-    # PostgreSQL 18.7 with pgvector (required by database/schema.sql)
-    image: pgvector/pgvector:pg18
+    # PostgreSQL 19.0 with pgvector (required by database/schema.sql)
+    image: pgvector/pgvector:pg19
     container_name: esg-postgres
     restart: unless-stopped
     env_file:

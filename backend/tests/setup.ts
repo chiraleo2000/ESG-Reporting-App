@@ -2,7 +2,7 @@
 import { config } from 'dotenv';
 
 // Load test environment
-config({ path: '.env.test' });
+config({ path: '.env.test', quiet: true });
 
 // Set test environment variables
 process.env.NODE_ENV = 'test';

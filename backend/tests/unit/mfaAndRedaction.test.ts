@@ -42,7 +42,7 @@ import {
   consumeBackupCode,
   rolesRequiringMfa,
 } from '../../src/services/mfaService';
-import { authenticator } from 'otplib';
+import { generateSync } from 'otplib';
 import { redactConfigSecrets } from '../../src/services/dataSourceService';
 
 describe('MFA service', () => {
@@ -55,7 +55,7 @@ describe('MFA service', () => {
 
   it('verifies a valid TOTP code', () => {
     const secret = generateMfaSecret();
-    const token = authenticator.generate(secret);
+    const token = generateSync({ secret });
     expect(verifyTotp(secret, token)).toBe(true);
     expect(verifyTotp(secret, '000000')).toBe(false);
   });

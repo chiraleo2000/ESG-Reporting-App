@@ -75,9 +75,13 @@ get_volume_pg_layout() {
   fi
 
   docker run --rm -v "${volume_name}:/vol:ro" alpine sh -c '
-    if [ -f /vol/18/docker/PG_VERSION ]; then
-      echo "18-sub:$(cat /vol/18/docker/PG_VERSION)"
-    elif [ -f /vol/PG_VERSION ]; then
+    for f in /vol/*/docker/PG_VERSION; do
+      if [ -f "$f" ]; then
+        echo "pg18plus:$(cat "$f")"
+        exit 0
+      fi
+    done
+    if [ -f /vol/PG_VERSION ]; then
       echo "root:$(cat /vol/PG_VERSION)"
     elif [ -f /vol/data/PG_VERSION ]; then
       echo "data:$(cat /vol/data/PG_VERSION)"

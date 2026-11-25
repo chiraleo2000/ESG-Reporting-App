@@ -21,12 +21,16 @@ module.exports = {
     '^@middleware/(.*)$': '<rootDir>/src/middleware/$1',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
     '^@config/(.*)$': '<rootDir>/src/config/$1',
+    '^#binary-trie$': '<rootDir>/node_modules/unicode-properties/binaryTrie.browser.js',
   },
   transform: {
-    '^.+\\.ts$': ['ts-jest', {
+    '^.+\\.[tj]s$': ['ts-jest', {
       tsconfig: 'tsconfig.test.json',
     }],
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(uuid|@scure|@noble|fontkit|brotli|dfa|fflate|restructure|unicode-properties|unicode-trie|linebreak|png-js)/)',
+  ],
   verbose: true,
   forceExit: true,
   clearMocks: true,

@@ -88,7 +88,7 @@ function Get-VolumePgLayout {
     return [PSCustomObject]@{ Exists = $false; MajorVersion = $null; Layout = "none" }
   }
 
-  $probeCmd = 'if [ -f /vol/18/docker/PG_VERSION ]; then printf 18-sub:; cat /vol/18/docker/PG_VERSION; elif [ -f /vol/PG_VERSION ]; then printf root:; cat /vol/PG_VERSION; elif [ -f /vol/data/PG_VERSION ]; then printf data:; cat /vol/data/PG_VERSION; else echo empty:; fi'
+  $probeCmd = 'for f in /vol/*/docker/PG_VERSION; do if [ -f $f ]; then printf pg18plus:; cat $f; exit 0; fi; done; if [ -f /vol/PG_VERSION ]; then printf root:; cat /vol/PG_VERSION; elif [ -f /vol/data/PG_VERSION ]; then printf data:; cat /vol/data/PG_VERSION; else echo empty:; fi'
   $probe = docker run --rm -v "${VolumeName}:/vol:ro" alpine sh -c $probeCmd
   if ($LASTEXITCODE -ne 0) {
     throw "Failed to inspect PostgreSQL version inside volume '$VolumeName'."

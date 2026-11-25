@@ -1,10 +1,10 @@
-import cron from 'node-cron';
+import cron, { type ScheduledTask } from 'node-cron';
 import { logger } from '../utils/logger';
 import { cleanupOldLogs } from '../services/auditService';
 import { db } from '../config/database';
 
 // Job registry
-const jobs: Map<string, cron.ScheduledTask> = new Map();
+const jobs: Map<string, ScheduledTask> = new Map();
 
 /**
  * Initialize all scheduled jobs
@@ -57,7 +57,6 @@ function scheduleJob(
         await updateJobStatus(name, 'failed', errorMessage, Date.now() - startTime);
       }
     }, {
-      scheduled: true,
       timezone: 'UTC',
     });
 

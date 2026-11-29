@@ -210,6 +210,26 @@ describe('SERPAPI Service', () => {
 
       expect(results[0].confidence).toBe('medium');
     });
+
+    it('should parse compact slash notation like 2.68 kg CO2e/liter without ReDoS', async () => {
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          organic_results: [
+            {
+              title: 'EPA Fuel',
+              link: 'https://www.epa.gov/fuel',
+              snippet: 'Emission factor: 2.68kg CO2e/liter.',
+            },
+          ],
+        }),
+      });
+
+      const results = await searchEmissionFactors('diesel', 'liter');
+      expect(results).toHaveLength(1);
+      expect(results[0].factor).toBe(2.68);
+      expect(results[0].confidence).toBe('high');
+    });
   });
 
   // ======================== searchGridEmissionFactors ========================

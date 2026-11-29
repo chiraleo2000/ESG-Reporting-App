@@ -153,7 +153,7 @@ export async function getActivities(req: Request, res: Response): Promise<void> 
     `SELECT COUNT(*) FROM activities ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   // Get activities
   params.push(Number(limit), offset);
@@ -526,21 +526,21 @@ export async function getActivitySummary(req: Request, res: Response): Promise<v
     data: {
       byScope: scopeSummary.rows.map((row) => ({
         scope: row.scope,
-        totalCount: parseInt(row.total_count),
-        calculatedCount: parseInt(row.calculated_count),
-        pendingCount: parseInt(row.pending_count),
-        errorCount: parseInt(row.error_count),
-        totalEmissions: parseFloat(row.total_emissions) || 0,
+        totalCount: Number.parseInt(row.total_count, 10),
+        calculatedCount: Number.parseInt(row.calculated_count, 10),
+        pendingCount: Number.parseInt(row.pending_count, 10),
+        errorCount: Number.parseInt(row.error_count, 10),
+        totalEmissions: Number.parseFloat(row.total_emissions) || 0,
       })),
       byCategory: categorySummary.rows.map((row) => ({
         category: row.scope3_category,
-        totalCount: parseInt(row.total_count),
-        totalEmissions: parseFloat(row.total_emissions) || 0,
+        totalCount: Number.parseInt(row.total_count, 10),
+        totalEmissions: Number.parseFloat(row.total_emissions) || 0,
       })),
       tierDistribution: tierDistribution.rows.map((row) => ({
         tierLevel: row.tier_level,
         tierDirection: row.tier_direction,
-        count: parseInt(row.count),
+        count: Number.parseInt(row.count, 10),
       })),
     },
   });
@@ -724,7 +724,7 @@ function formatActivity(row: any): any {
     scope: row.scope,
     scope3Category: row.scope3_category,
     activityType: row.activity_type,
-    quantity: parseFloat(row.quantity),
+    quantity: Number.parseFloat(row.quantity),
     unit: row.unit,
     source: row.source,
     tierLevel: row.tier_level,
@@ -732,7 +732,7 @@ function formatActivity(row: any): any {
     dataSource: row.data_source,
     dataQualityScore: row.data_quality_score,
     calculationStatus: row.calculation_status,
-    totalEmissionsKgCo2e: row.total_emissions_kg_co2e ? parseFloat(row.total_emissions_kg_co2e) : null,
+    totalEmissionsKgCo2e: row.total_emissions_kg_co2e ? Number.parseFloat(row.total_emissions_kg_co2e) : null,
     emissionFactorUsed: row.emission_factor_used,
     metadata: row.metadata,
     createdAt: row.created_at,

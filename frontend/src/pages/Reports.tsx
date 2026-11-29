@@ -127,7 +127,7 @@ export const Reports: React.FC = () => {
 
   // Load data on mount
   useEffect(() => {
-    loadData();
+    void loadData();
   }, []);
 
   const mapReportStatus = (status: string): ReportStatus => {
@@ -349,18 +349,18 @@ export const Reports: React.FC = () => {
       {/* Page Header */}
       <motion.div variants={item} className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">
-            Reports
+          <h1 className="text-2xl font-bold tracking-tight text-earth-900 dark:text-earth-100">
+            Compliance & ESG Reports
           </h1>
-          <p className="text-earth-500 dark:text-earth-400 mt-1">
-            Generate and manage ESG reports under international standards
+          <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+            Generate regulatory carbon disclosures under international standards
           </p>
         </div>
         <div className="flex items-center gap-3">
           <IconButton
             icon={<RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />}
             variant="outline"
-            onClick={loadData}
+            onClick={() => void loadData()}
             disabled={loading}
           />
           <Button variant="primary" onClick={() => setShowGenerateModal(true)}>
@@ -479,7 +479,7 @@ export const Reports: React.FC = () => {
               ) : filteredReports.length === 0 ? (
                 <EmptyReports onGenerate={() => setShowGenerateModal(true)} />
               ) : (
-                <div className="divide-y divide-grass-100 dark:divide-earth-700">
+                <div className="divide-y divide-earth-200 dark:divide-earth-700">
                   {filteredReports.map((report) => {
                     const status = statusConfig[report.status];
                     const StatusIcon = status.icon;
@@ -491,15 +491,15 @@ export const Reports: React.FC = () => {
                         className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
                       >
                         <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-xl bg-grass-100 dark:bg-earth-700 flex items-center justify-center">
-                            <FormatIcon className="w-6 h-6 text-grass-600 dark:text-grass-400" />
+                          <div className="w-10 h-10 rounded-lg bg-earth-100 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 flex items-center justify-center">
+                            <FormatIcon className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                           </div>
                           <div>
-                            <h3 className="font-medium text-earth-800 dark:text-earth-100">
+                            <h3 className="font-medium text-earth-900 dark:text-earth-100">
                               {report.name}
                             </h3>
                             <div className="flex items-center gap-3 mt-1">
-                              <span className="text-sm text-earth-500 dark:text-earth-400">
+                              <span className="text-xs font-mono text-earth-500 dark:text-earth-400">
                                 {report.type}
                               </span>
                               {report.standard && (
@@ -511,14 +511,14 @@ export const Reports: React.FC = () => {
                                 </>
                               )}
                               <span className="text-earth-300 dark:text-earth-600">•</span>
-                              <span className="text-sm text-earth-500 dark:text-earth-400 flex items-center gap-1">
+                              <span className="text-xs font-mono text-earth-500 dark:text-earth-400 flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />
                                 {new Date(report.createdAt).toLocaleDateString()}
                               </span>
                               {report.emissions !== undefined && (
                                 <>
                                   <span className="text-earth-300 dark:text-earth-600">•</span>
-                                  <span className="text-sm font-medium text-grass-600">
+                                  <span className="text-xs font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-300">
                                     {(report.emissions / 1000).toFixed(2)} tCO₂e
                                   </span>
                                 </>
@@ -551,7 +551,7 @@ export const Reports: React.FC = () => {
                                   icon={<Download className="w-4 h-4" />}
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => handleDownloadReport(report)}
+                                  onClick={() => void handleDownloadReport(report)}
                                 />
                               </>
                             )}
@@ -559,7 +559,7 @@ export const Reports: React.FC = () => {
                               icon={<Trash2 className="w-4 h-4" />}
                               variant="ghost"
                               size="sm"
-                              onClick={() => handleDeleteReport(report.id)}
+                              onClick={() => void handleDeleteReport(report.id)}
                             />
                           </div>
                         </div>
@@ -587,9 +587,9 @@ export const Reports: React.FC = () => {
         <div className="space-y-6">
           {/* Report Type Selection */}
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+            <p className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
               Report Type
-            </label>
+            </p>
             <div className="grid grid-cols-2 gap-3">
               {reportTypes.map((type) => {
                 const Icon = type.icon;
@@ -675,9 +675,9 @@ export const Reports: React.FC = () => {
 
             {/* Report Options */}
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+              <p className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
                 Include Sections
-              </label>
+              </p>
               <div className="space-y-2">
                 <Checkbox
                   label="Executive Summary"
@@ -744,7 +744,7 @@ export const Reports: React.FC = () => {
           </Button>
           <Button
             variant="primary"
-            onClick={handleGenerateReport}
+            onClick={() => void handleGenerateReport()}
             disabled={!selectedReportType || !formData.projectId || generating}
           >
             {generating ? (

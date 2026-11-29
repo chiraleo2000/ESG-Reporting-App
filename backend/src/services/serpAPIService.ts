@@ -178,6 +178,95 @@ export async function searchPrecursorFactors(
   }
 }
 
+function stripEdgePunctuation(token: string): string {
+  const punct = '.,;:!?()[]{}"\'';
+  let start = 0;
+  let end = token.length;
+  while (start < end && punct.includes(token[start])) start++;
+  while (end > start && punct.includes(token[end - 1])) end--;
+  return token.slice(start, end);
+}
+
+function parsePlainDecimal(raw: string): number | null {
+  if (!raw) return null;
+  let dots = 0;
+  let hasDigit = false;
+  for (const ch of raw) {
+    if (ch >= '0' && ch <= '9') {
+      hasDigit = true;
+    } else if (ch === '.') {
+      dots++;
+      if (dots > 1) return null;
+    } else {
+      return null;
+    }
+  }
+  if (!hasDigit) return null;
+  const val = Number.parseFloat(raw);
+  return Number.isFinite(val) ? val : null;
+}
+
+function extractNumerator(
+  tokens: string[],
+  co2Index: number,
+  allowedNumUnits: readonly string[]
+): { factor: number; numUnit: string } | null {
+  const numUnit = tokens[co2Index - 1].toLowerCase();
+  if (allowedNumUnits.includes(numUnit)) {
+    const val = co2Index >= 2 ? parsePlainDecimal(tokens[co2Index - 2]) : null;
+    return val === null ? null : { factor: val, numUnit };
+  }
+  const matchedSuffix = allowedNumUnits.find(
+    (u) => numUnit.endsWith(u) && numUnit.length > u.length
+  );
+  if (!matchedSuffix) return null;
+  const val = parsePlainDecimal(numUnit.slice(0, numUnit.length - matchedSuffix.length));
+  return val === null ? null : { factor: val, numUnit: matchedSuffix };
+}
+
+function extractCo2Factor(
+  snippet: string,
+  allowedNumUnits: readonly string[],
+  normalizeDenominator: (rawDen: string) => string | null
+): { factor: number; numUnit: string; denUnit: string } | null {
+  const tokens = snippet
+    .replaceAll('/', ' / ')
+    .split(' ')
+    .flatMap((part) => part.split('\t'))
+    .flatMap((part) => part.split('\n'))
+    .map(stripEdgePunctuation)
+    .filter(Boolean);
+
+  for (let i = 1; i < tokens.length; i++) {
+    const co2Candidate = tokens[i].toLowerCase();
+    if (co2Candidate !== 'co2' && co2Candidate !== 'co2e') continue;
+
+    const numerator = extractNumerator(tokens, i, allowedNumUnits);
+    if (!numerator) continue;
+
+    let denIndex = i + 1;
+    if (denIndex < tokens.length && (tokens[denIndex].toLowerCase() === 'per' || tokens[denIndex] === '/')) {
+      denIndex++;
+    }
+    if (denIndex >= tokens.length) continue;
+
+    const denUnit = normalizeDenominator(tokens[denIndex].toLowerCase());
+    if (denUnit) {
+      return { factor: numerator.factor, numUnit: numerator.numUnit, denUnit };
+    }
+  }
+  return null;
+}
+
+function isWordDenominator(den: string): string | null {
+  if (!den) return null;
+  for (const c of den) {
+    const ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c === '_';
+    if (!ok) return null;
+  }
+  return den;
+}
+
 // Helper function to parse search results for emission factors
 function parseSearchResults(
   results: SerpAPIResponse['organic_results'],
@@ -190,12 +279,11 @@ function parseSearchResults(
 
   for (const result of results) {
     // Try to extract emission factor from snippet
-    const factorMatch = result.snippet.match(/(\d+\.?\d*)\s*(kg|g|t)\s*CO2e?\s*(?:per|\/)\s*(\w+)/i);
-    
+    const factorMatch = extractCo2Factor(result.snippet, ['kg', 'g', 't'], isWordDenominator);
     if (factorMatch) {
-      let factor = parseFloat(factorMatch[1]);
-      const factorUnit = factorMatch[2].toLowerCase();
-      const perUnit = factorMatch[3].toLowerCase();
+      let factor = factorMatch.factor;
+      const factorUnit = factorMatch.numUnit;
+      const perUnit = factorMatch.denUnit;
 
       // Normalize to kg CO2e
       if (factorUnit === 'g') factor /= 1000;
@@ -241,11 +329,14 @@ function parseGridResults(
 
   for (const result of results) {
     // Look for kgCO2/kWh patterns
-    const factorMatch = result.snippet.match(/(\d+\.?\d*)\s*(kg|g)\s*CO2e?\s*(?:per|\/)\s*k?Wh/i);
-    
+    const factorMatch = extractCo2Factor(
+      result.snippet,
+      ['kg', 'g'],
+      (den) => (den === 'kwh' || den === 'wh' ? den : null)
+    );
     if (factorMatch) {
-      let factor = parseFloat(factorMatch[1]);
-      const factorUnit = factorMatch[2].toLowerCase();
+      let factor = factorMatch.factor;
+      const factorUnit = factorMatch.numUnit;
 
       // Normalize to kg CO2e per kWh
       if (factorUnit === 'g') factor /= 1000;
@@ -290,12 +381,15 @@ function parsePrecursorResults(
 
   for (const result of results) {
     // Look for kg CO2/kg patterns
-    const factorMatch = result.snippet.match(/(\d+\.?\d*)\s*(kg|t)\s*CO2e?\s*(?:per|\/)\s*(kg|t|tonne)/i);
-    
+    const factorMatch = extractCo2Factor(
+      result.snippet,
+      ['kg', 't'],
+      (den) => (den === 'kg' || den === 't' || den === 'tonne' ? den : null)
+    );
     if (factorMatch) {
-      let factor = parseFloat(factorMatch[1]);
-      const numUnit = factorMatch[2].toLowerCase();
-      const denUnit = factorMatch[3].toLowerCase();
+      let factor = factorMatch.factor;
+      const numUnit = factorMatch.numUnit;
+      const denUnit = factorMatch.denUnit;
 
       // Normalize to kg CO2e per kg
       if (numUnit === 't') factor *= 1000;

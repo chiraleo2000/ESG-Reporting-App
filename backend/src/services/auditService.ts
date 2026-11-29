@@ -167,7 +167,7 @@ export async function getAuditLogs(
 
   return {
     logs: result.rows,
-    total: parseInt(countResult.rows[0].total),
+    total: Number.parseInt(countResult.rows[0].total, 10),
   };
 }
 
@@ -256,23 +256,23 @@ export async function getAuditSummary(
   );
 
   const summary: AuditSummary = {
-    totalLogs: parseInt(totalResult.rows[0].total),
+    totalLogs: Number.parseInt(totalResult.rows[0].total, 10),
     actionCounts: actionCountsResult.rows.reduce((acc, row) => {
-      acc[row.action] = parseInt(row.count);
+      acc[row.action] = Number.parseInt(row.count, 10);
       return acc;
     }, {}),
     entityCounts: entityCountsResult.rows.reduce((acc, row) => {
-      acc[row.entity_type] = parseInt(row.count);
+      acc[row.entity_type] = Number.parseInt(row.count, 10);
       return acc;
     }, {}),
     topUsers: userActivityResult.rows.map(row => ({
       userId: row.user_id,
       userName: row.user_name,
-      actionCount: parseInt(row.action_count),
+      actionCount: Number.parseInt(row.action_count, 10),
     })),
     dailyActivity: dailyActivityResult.rows.map(row => ({
       date: row.date,
-      count: parseInt(row.count),
+      count: Number.parseInt(row.count, 10),
     })),
     period: {
       start: startDate || 'all-time',
@@ -340,7 +340,7 @@ export async function searchAuditLogs(
 
   return {
     logs: result.rows,
-    total: parseInt(countResult.rows[0].total),
+    total: Number.parseInt(countResult.rows[0].total, 10),
   };
 }
 
@@ -419,7 +419,7 @@ export async function cleanupOldLogs(): Promise<CleanupResult> {
       [cutoffDate]
     );
 
-    const toDelete = parseInt(countResult.rows[0].count);
+    const toDelete = Number.parseInt(countResult.rows[0].count, 10);
 
     if (toDelete === 0) {
       return {
@@ -512,7 +512,7 @@ export async function getEntityAuditTrail(
 
   return {
     logs: result.rows,
-    total: parseInt(countResult.rows[0].total),
+    total: Number.parseInt(countResult.rows[0].total, 10),
   };
 }
 

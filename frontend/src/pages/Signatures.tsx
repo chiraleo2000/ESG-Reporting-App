@@ -53,7 +53,7 @@ export const Signatures: React.FC = () => {
   }, [currentProject?.id]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   const sign = async () => {

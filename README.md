@@ -5,7 +5,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-26+-green.svg)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/Tests-943_passing-brightgreen.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-982_passing-brightgreen.svg)](#-testing)
 
 ---
 
@@ -128,19 +128,19 @@ esg-reporting-app/
 
 ## 🧪 Testing
 
-**943 total tests** across backend and frontend (844 backend tests across 36 suites + 99 frontend tests across 6 suites).
+**982 total tests** across backend and frontend (850 backend tests across 37 suites + 132 frontend tests across 11 suites).
 
 ### Quick Test Commands
 
 ```bash
-# Backend tests (844 tests, 36 suites)
+# Backend tests (850 tests, 37 suites)
 cd backend && npx jest --forceExit
 
 # Backend with coverage report
 cd backend && npx jest --forceExit --coverage
 
-# Frontend tests (99 tests, 6 suites)
-cd frontend && npx vitest run
+# Frontend tests (132 tests, 11 suites)
+cd frontend && npx vitest run --coverage
 
 # E2E tests (requires running app)
 npx playwright test
@@ -264,6 +264,28 @@ docker compose up -d
 ---
 
 ## Changelog
+
+### v0.5.1 (2026-11-29)
+
+- **Zero-Issue SonarQube Remediation & ReDoS Hardening**:
+  - Resolved all remaining SonarQube findings across the full codebase (`0` bugs, `0` vulnerabilities, `0` code smells, `0` security hotspots across `31,799` NCLOC; Quality Gate `OK`)
+  - Replaced super-linear regex patterns in `backend/src/services/serpAPIService.ts` with linear-time `extractCo2Factor` token parsing and replaced the email regex in `frontend/src/pages/Login.tsx` with linear-time `isValidEmail` validation
+  - Guarded all floating promises with `void` / `.catch()`, standardized `Number.parseInt` / `Number.parseFloat` / `Number.isNaN` across backend & frontend, and resolved accessibility label and interactive-element issues across `Projects.tsx` and `DataExport.tsx`
+- **Full Unit Test Coverage Expansion**:
+  - Added backend `auditService.test.ts` + slash-notation SERPAPI test coverage (`37` backend suites, `850` tests passing; `79.79%` statements / `80.47%` lines)
+  - Added frontend suites `utilsAndStores.test.ts`, `hooks.test.tsx`, and `uiExtrasAndPages.test.tsx` (`11` frontend suites, `132` tests passing; `60.08%` statements / `63.41%` lines)
+  - Unified `sonar-project.properties` LCOV reporting for both `frontend/coverage/lcov.info` and `backend/coverage/lcov.info` (`66.6%` combined SonarQube coverage, `82.4%` new-code coverage)
+
+### v0.5.0 (2026-11-29)
+
+- **Scientific Carbon Accounting & Monitoring UX/UI**:
+  - Added unified GHG Protocol semantic scope palette and formatting module (`frontend/src/lib/carbonFormat.ts`: Scope 1 Teal `#0D9488`, Scope 2 Sky `#0284C7`, Scope 3 Amber `#D97706`) with deterministic sub-tonne precision and `tabular-nums` alignment
+  - Upgraded core primitives (`Card`, `StatCard`, `Table` with sticky uppercase headers, `numeric` right-aligned monospace columns & accounting `TableFooter` rule, `Badge`, `ScopeBadge`, `TierBadge`, `Button`, `Input`, `Tabs`, `Progress`)
+  - Upgraded `Header`, `MainNav`, and `Layout` into a telemetry command bar (`GHG · ISO 14064` indicator, boundary/reporting-year context pill, synced status dot)
+  - Redesigned `Dashboard` (live telemetry header, real accounting KPIs replacing static YoY deltas, Scope reconciliation & audit coverage strip, stacked area & donut charts in unified scope colors, dense recent ledger preview) and `Activities` (reconciliation summary cards, `Tier / DQI` badge column, filtered ledger `TableFooter` totals row, formula preview block)
+  - Upgraded `Calculations`, `EmissionCalculator`, `EmissionFactors`, `Analytics`, `Reports`, `ESGGoals`, and `AuditLog` with equation blocks, uncertainty/GWP tags, and immutable audit table styling while maintaining strict `nginx.conf` CSP compliance
+- **Dependency Sync & Testing**:
+  - Updated compatible minor/patch packages (`vite` 8.4.0, `vitest` 5.1.2, `recharts` 3.11.2, `lucide-react` 1.84.0, `eslint` 10.16.0, `@types/node` 26.6.11, `@types/react` 19.3.3, `@types/lodash` 4.17.28), added `carbonFormat.test.ts` and `uiComponentsAndFeatures.test.tsx` (`962` total tests passing across backend & frontend), and resolved all SonarQube findings across the updated frontend files (`0` remaining issues across all modified UI/page files)
 
 ### v0.4.2 (2026-11-25)
 

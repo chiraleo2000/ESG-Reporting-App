@@ -212,7 +212,7 @@ export function stageSync(
 export function stopSync(id: string): void {
   const sync = scheduledSyncs.get(id);
   if (sync?.task) {
-    sync.task.stop();
+    void sync.task.stop();
     sync.enabled = false;
     logger.info(`Stopped sync: ${sync.name} (${id})`);
   }

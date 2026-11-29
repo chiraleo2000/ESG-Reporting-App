@@ -578,8 +578,8 @@ function parseActivityRow(row: any, rowNumber: number): any {
     throw new Error(`Row ${rowNumber}: Invalid scope "${scope}". Must be scope1, scope2, or scope3`);
   }
 
-  const quantity = parseFloat(row['Quantity'] || row['quantity']);
-  if (isNaN(quantity) || quantity <= 0) {
+  const quantity = Number.parseFloat(row['Quantity'] || row['quantity']);
+  if (Number.isNaN(quantity) || quantity <= 0) {
     throw new Error(`Row ${rowNumber}: Quantity must be a positive number`);
   }
 

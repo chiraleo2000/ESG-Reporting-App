@@ -89,7 +89,7 @@ export function useActivities(projectId: string | null, filters: ActivityFilters
   }, [projectId, filters.scope, filters.status, filters.search, filters.page, filters.limit]);
 
   useEffect(() => {
-    fetchActivities();
+    void fetchActivities();
   }, [fetchActivities]);
 
   const createActivity = useCallback(async (data: Partial<Activity>): Promise<boolean> => {

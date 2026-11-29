@@ -12,12 +12,12 @@ export const Layout: React.FC = () => {
   const needsProject = !PROJECT_FREE.some((path) => location.pathname === path || location.pathname.startsWith(`${path}/`));
 
   return (
-    <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
+    <div className="min-h-screen bg-earth-50 dark:bg-earth-950">
       <Header />
       <MainNav />
-      <main id="main-panel" className="mx-auto min-h-[calc(100vh-8rem)] max-w-7xl p-4 md:p-6">
+      <main id="main-panel" className="mx-auto min-h-[calc(100vh-8rem)] max-w-[1440px] p-4 md:p-6">
         {!currentProject && needsProject && (
-          <div className="mb-4 rounded-xl border border-azure-200 bg-azure-50 px-4 py-3 text-sm text-azure-800 dark:border-earth-600 dark:bg-earth-800 dark:text-earth-100">
+          <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50/70 px-4 py-2.5 text-sm text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100">
             Choose a project in the header, or{' '}
             <Link className="font-semibold underline" to="/projects">
               create one

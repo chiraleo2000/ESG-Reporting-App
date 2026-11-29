@@ -99,6 +99,12 @@ const PRIORITY_COLORS: Record<string, string> = {
   critical: 'border-red-400 dark:border-red-600',
 };
 
+function getSubmitButtonLabel(saving: boolean, isEditing: boolean): string {
+  if (saving) return 'Saving...';
+  if (isEditing) return 'Update Goal';
+  return 'Create Goal';
+}
+
 export const ESGGoals: React.FC = () => {
   const { projects } = useAppStore();
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -111,7 +117,6 @@ export const ESGGoals: React.FC = () => {
   const [filterCategory, setFilterCategory] = useState('');
   const [projectList, setProjectList] = useState<any[]>([]);
 
-  // Load projects
   useEffect(() => {
     async function loadProjects() {
       try {
@@ -131,14 +136,13 @@ export const ESGGoals: React.FC = () => {
         }
       }
     }
-    loadProjects();
+    void loadProjects();
   }, []);
 
-  // Load goals when project changes
   useEffect(() => {
     if (selectedProjectId) {
-      loadGoals();
-      loadSummary();
+      void loadGoals();
+      void loadSummary();
     }
   }, [selectedProjectId, filterStatus, filterCategory]);
 
@@ -198,31 +202,162 @@ export const ESGGoals: React.FC = () => {
     return 'bg-red-500';
   };
 
+  let goalsContent: React.ReactNode;
+  if (loading) {
+    goalsContent = (
+      <div className="flex justify-center py-12">
+        <RefreshCw className="w-8 h-8 text-earth-400 animate-spin" />
+      </div>
+    );
+  } else if (goals.length === 0) {
+    goalsContent = (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700"
+      >
+        <Target className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
+        <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-200 mb-2">No ESG Goals Yet</h3>
+        <p className="text-earth-500 dark:text-earth-400 mb-4">
+          Start by creating your first sustainability target
+        </p>
+        <button
+          onClick={() => { setEditingGoal(null); setShowCreateModal(true); }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+          Create First Goal
+        </button>
+      </motion.div>
+    );
+  } else {
+    goalsContent = (
+      <div className="space-y-4">
+        {goals.map((goal, index) => {
+          const statusConf = STATUS_CONFIG[goal.status] || STATUS_CONFIG.active;
+          const StatusIcon = statusConf.icon;
+          const categoryConf = CATEGORIES.find((c) => c.value === goal.category);
+          const CategoryIcon = categoryConf?.icon || Target;
+
+          return (
+            <motion.div
+              key={goal.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              className={`bg-white dark:bg-earth-800 rounded-xl border-l-4 ${PRIORITY_COLORS[goal.priority] || PRIORITY_COLORS.medium} 
+                         border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow`}
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <CategoryIcon className={`w-5 h-5 ${categoryConf?.color || 'text-gray-500'}`} />
+                    <h3 className="text-lg font-semibold text-earth-800 dark:text-earth-100">{goal.name}</h3>
+                    <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${statusConf.bgColor} ${statusConf.color}`}>
+                      <StatusIcon className="w-3 h-3" />
+                      {statusConf.label}
+                    </span>
+                    {goal.sbtiAligned && (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+                        SBTi
+                      </span>
+                    )}
+                    {goal.parisAligned && (
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                        Paris
+                      </span>
+                    )}
+                  </div>
+                  {goal.description && (
+                    <p className="text-sm text-earth-500 dark:text-earth-400 mb-3">{goal.description}</p>
+                  )}
+
+                  <div className="mb-3">
+                    <div className="flex items-center justify-between text-xs font-mono tabular-nums mb-1">
+                      <span className="text-earth-600 dark:text-earth-300">
+                        {goal.currentValue.toFixed(1)} / {goal.targetValue.toFixed(1)} {goal.targetUnit}
+                      </span>
+                      <span className="font-semibold text-earth-900 dark:text-earth-100">
+                        {goal.progressPercentage.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-earth-100 dark:bg-earth-700 rounded-full h-3">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${Math.min(100, goal.progressPercentage)}%` }}
+                        transition={{ duration: 0.8, delay: index * 0.1 }}
+                        className={`h-3 rounded-full ${getProgressColor(goal.progressPercentage)}`}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-earth-500 dark:text-earth-400">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3 h-3" />
+                      {goal.baselineYear} → {goal.targetYear}
+                    </span>
+                    <span>Scope: {goal.scope}</span>
+                    <span>Type: {goal.targetType}</span>
+                    {goal.estimatedCost && (
+                      <span className="flex items-center gap-1">
+                        <DollarSign className="w-3 h-3" />
+                        {goal.costCurrency} {goal.estimatedCost.toLocaleString()}
+                      </span>
+                    )}
+                    {goal.assignedToName && (
+                      <span>Assigned: {goal.assignedToName}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 ml-4">
+                  <button
+                    onClick={() => { setEditingGoal(goal); setShowCreateModal(true); }}
+                    className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-500 transition-colors"
+                    title="Edit"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => void handleDeleteGoal(goal.id)}
+                    className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-earth-500 hover:text-red-500 transition-colors"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-earth-800 dark:text-earth-100 flex items-center gap-3">
-            <Target className="w-8 h-8 text-green-500" />
-            ESG Goals & Targets
+          <h1 className="text-2xl font-bold tracking-tight text-earth-900 dark:text-earth-100 flex items-center gap-2.5">
+            <Target className="w-6 h-6 text-teal-600" />
+            ESG Goals & Decarbonization Targets
           </h1>
-          <p className="text-earth-500 dark:text-earth-400 mt-1">
-            Set, track, and manage your sustainability targets aligned with global standards
+          <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+            Science-based target trajectory, baseline variance, and financial abatement tracking
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button
-            onClick={handleBulkProgress}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 
-                     text-earth-600 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+            onClick={() => void handleBulkProgress()}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg border border-earth-300 dark:border-earth-700 bg-white dark:bg-earth-900 text-sm font-medium
+                     text-earth-700 dark:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-800 transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             Update Progress
           </button>
           <button
             onClick={() => { setEditingGoal(null); setShowCreateModal(true); }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors shadow-sm"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-teal-600 text-sm font-medium text-white hover:bg-teal-700 transition-colors shadow-sm"
           >
             <Plus className="w-4 h-4" />
             New Goal
@@ -230,9 +365,9 @@ export const ESGGoals: React.FC = () => {
         </div>
       </div>
 
-      {/* Project Selector & Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <select
+          aria-label="Project filter"
           value={selectedProjectId}
           onChange={(e) => setSelectedProjectId(e.target.value)}
           className="px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-800 
@@ -243,6 +378,7 @@ export const ESGGoals: React.FC = () => {
           ))}
         </select>
         <select
+          aria-label="Status filter"
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
           className="px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-800 text-sm"
@@ -255,6 +391,7 @@ export const ESGGoals: React.FC = () => {
           <option value="achieved">Achieved</option>
         </select>
         <select
+          aria-label="Category filter"
           value={filterCategory}
           onChange={(e) => setFilterCategory(e.target.value)}
           className="px-3 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-800 text-sm"
@@ -266,7 +403,6 @@ export const ESGGoals: React.FC = () => {
         </select>
       </div>
 
-      {/* Summary Cards */}
       {summary && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <motion.div
@@ -349,143 +485,20 @@ export const ESGGoals: React.FC = () => {
         </div>
       )}
 
-      {/* Goals List */}
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <RefreshCw className="w-8 h-8 text-earth-400 animate-spin" />
-        </div>
-      ) : goals.length === 0 ? (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700"
-        >
-          <Target className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-earth-700 dark:text-earth-200 mb-2">No ESG Goals Yet</h3>
-          <p className="text-earth-500 dark:text-earth-400 mb-4">
-            Start by creating your first sustainability target
-          </p>
-          <button
-            onClick={() => { setEditingGoal(null); setShowCreateModal(true); }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Create First Goal
-          </button>
-        </motion.div>
-      ) : (
-        <div className="space-y-4">
-          {goals.map((goal, index) => {
-            const statusConf = STATUS_CONFIG[goal.status] || STATUS_CONFIG.active;
-            const StatusIcon = statusConf.icon;
-            const categoryConf = CATEGORIES.find((c) => c.value === goal.category);
-            const CategoryIcon = categoryConf?.icon || Target;
+      {goalsContent}
 
-            return (
-              <motion.div
-                key={goal.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-                className={`bg-white dark:bg-earth-800 rounded-xl border-l-4 ${PRIORITY_COLORS[goal.priority] || PRIORITY_COLORS.medium} 
-                           border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow`}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <CategoryIcon className={`w-5 h-5 ${categoryConf?.color || 'text-gray-500'}`} />
-                      <h3 className="text-lg font-semibold text-earth-800 dark:text-earth-100">{goal.name}</h3>
-                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${statusConf.bgColor} ${statusConf.color}`}>
-                        <StatusIcon className="w-3 h-3" />
-                        {statusConf.label}
-                      </span>
-                      {goal.sbtiAligned && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
-                          SBTi
-                        </span>
-                      )}
-                      {goal.parisAligned && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-                          Paris
-                        </span>
-                      )}
-                    </div>
-                    {goal.description && (
-                      <p className="text-sm text-earth-500 dark:text-earth-400 mb-3">{goal.description}</p>
-                    )}
-
-                    {/* Progress Bar */}
-                    <div className="mb-3">
-                      <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="text-earth-600 dark:text-earth-300">
-                          {goal.currentValue.toFixed(1)} / {goal.targetValue.toFixed(1)} {goal.targetUnit}
-                        </span>
-                        <span className="font-semibold text-earth-800 dark:text-earth-100">
-                          {goal.progressPercentage.toFixed(1)}%
-                        </span>
-                      </div>
-                      <div className="w-full bg-earth-100 dark:bg-earth-700 rounded-full h-3">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${Math.min(100, goal.progressPercentage)}%` }}
-                          transition={{ duration: 0.8, delay: index * 0.1 }}
-                          className={`h-3 rounded-full ${getProgressColor(goal.progressPercentage)}`}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Meta Info */}
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-earth-500 dark:text-earth-400">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
-                        {goal.baselineYear} → {goal.targetYear}
-                      </span>
-                      <span>Scope: {goal.scope}</span>
-                      <span>Type: {goal.targetType}</span>
-                      {goal.estimatedCost && (
-                        <span className="flex items-center gap-1">
-                          <DollarSign className="w-3 h-3" />
-                          {goal.costCurrency} {goal.estimatedCost.toLocaleString()}
-                        </span>
-                      )}
-                      {goal.assignedToName && (
-                        <span>Assigned: {goal.assignedToName}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 ml-4">
-                    <button
-                      onClick={() => { setEditingGoal(goal); setShowCreateModal(true); }}
-                      className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 text-earth-500 transition-colors"
-                      title="Edit"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteGoal(goal.id)}
-                      className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-earth-500 hover:text-red-500 transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Create/Edit Modal */}
       <AnimatePresence>
         {showCreateModal && (
           <GoalFormModal
             projectId={selectedProjectId}
             goal={editingGoal}
             onClose={() => { setShowCreateModal(false); setEditingGoal(null); }}
-            onSaved={() => { setShowCreateModal(false); setEditingGoal(null); loadGoals(); loadSummary(); }}
+            onSaved={() => {
+              setShowCreateModal(false);
+              setEditingGoal(null);
+              void loadGoals();
+              void loadSummary();
+            }}
           />
         )}
       </AnimatePresence>
@@ -522,7 +535,7 @@ const GoalFormModal: React.FC<{
   });
   const [saving, setSaving] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     try {
@@ -536,8 +549,8 @@ const GoalFormModal: React.FC<{
         estimatedSavings: form.estimatedSavings ? Number.parseFloat(form.estimatedSavings) : null,
       };
 
-      if (isEditing) {
-        await goalsApi.update(projectId, goal!.id, data);
+      if (isEditing && goal) {
+        await goalsApi.update(projectId, goal.id, data);
       } else {
         await goalsApi.create(projectId, data);
       }
@@ -568,16 +581,16 @@ const GoalFormModal: React.FC<{
           <h2 className="text-xl font-bold text-earth-800 dark:text-earth-100">
             {isEditing ? 'Edit ESG Goal' : 'Create New ESG Goal'}
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
+          <button type="button" onClick={onClose} className="p-2 hover:bg-earth-100 dark:hover:bg-earth-700 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          {/* Name & Description */}
+        <form onSubmit={(e) => void handleSubmit(e)} className="p-6 space-y-5">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Goal Name *</label>
+            <label htmlFor="goal-name" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Goal Name *</label>
             <input
+              id="goal-name"
               type="text"
               required
               value={form.name}
@@ -589,8 +602,9 @@ const GoalFormModal: React.FC<{
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Description</label>
+            <label htmlFor="goal-description" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Description</label>
             <textarea
+              id="goal-description"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               rows={2}
@@ -599,11 +613,11 @@ const GoalFormModal: React.FC<{
             />
           </div>
 
-          {/* Category & Scope */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Category</label>
+              <label htmlFor="goal-category" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Category</label>
               <select
+                id="goal-category"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700"
@@ -614,8 +628,9 @@ const GoalFormModal: React.FC<{
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Scope</label>
+              <label htmlFor="goal-scope" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Scope</label>
               <select
+                id="goal-scope"
                 value={form.scope}
                 onChange={(e) => setForm({ ...form, scope: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700"
@@ -628,11 +643,11 @@ const GoalFormModal: React.FC<{
             </div>
           </div>
 
-          {/* Target Type & Unit */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Type</label>
+              <label htmlFor="goal-target-type" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Type</label>
               <select
+                id="goal-target-type"
                 value={form.targetType}
                 onChange={(e) => setForm({ ...form, targetType: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700"
@@ -643,8 +658,9 @@ const GoalFormModal: React.FC<{
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Unit</label>
+              <label htmlFor="goal-target-unit" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Unit</label>
               <input
+                id="goal-target-unit"
                 type="text"
                 value={form.targetUnit}
                 onChange={(e) => setForm({ ...form, targetUnit: e.target.value })}
@@ -653,11 +669,11 @@ const GoalFormModal: React.FC<{
             </div>
           </div>
 
-          {/* Baseline & Target Values */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Baseline Value</label>
+              <label htmlFor="goal-baseline-value" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Baseline Value</label>
               <input
+                id="goal-baseline-value"
                 type="number"
                 step="any"
                 value={form.baselineValue}
@@ -666,8 +682,9 @@ const GoalFormModal: React.FC<{
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Value</label>
+              <label htmlFor="goal-target-value" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Value</label>
               <input
+                id="goal-target-value"
                 type="number"
                 step="any"
                 value={form.targetValue}
@@ -677,11 +694,11 @@ const GoalFormModal: React.FC<{
             </div>
           </div>
 
-          {/* Years */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Baseline Year *</label>
+              <label htmlFor="goal-baseline-year" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Baseline Year *</label>
               <input
+                id="goal-baseline-year"
                 type="number"
                 required
                 value={form.baselineYear}
@@ -690,8 +707,9 @@ const GoalFormModal: React.FC<{
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Year *</label>
+              <label htmlFor="goal-target-year" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Target Year *</label>
               <input
+                id="goal-target-year"
                 type="number"
                 required
                 value={form.targetYear}
@@ -701,11 +719,11 @@ const GoalFormModal: React.FC<{
             </div>
           </div>
 
-          {/* Financial */}
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Est. Cost</label>
+              <label htmlFor="goal-estimated-cost" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Est. Cost</label>
               <input
+                id="goal-estimated-cost"
                 type="number"
                 step="any"
                 value={form.estimatedCost}
@@ -714,8 +732,9 @@ const GoalFormModal: React.FC<{
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Est. Savings</label>
+              <label htmlFor="goal-estimated-savings" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Est. Savings</label>
               <input
+                id="goal-estimated-savings"
                 type="number"
                 step="any"
                 value={form.estimatedSavings}
@@ -724,8 +743,9 @@ const GoalFormModal: React.FC<{
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Currency</label>
+              <label htmlFor="goal-currency" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Currency</label>
               <select
+                id="goal-currency"
                 value={form.costCurrency}
                 onChange={(e) => setForm({ ...form, costCurrency: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700"
@@ -741,11 +761,11 @@ const GoalFormModal: React.FC<{
             </div>
           </div>
 
-          {/* Priority & Alignment */}
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
+              <label htmlFor="goal-priority" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
               <select
+                id="goal-priority"
                 value={form.priority}
                 onChange={(e) => setForm({ ...form, priority: e.target.value })}
                 className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-600 bg-white dark:bg-earth-700"
@@ -780,10 +800,10 @@ const GoalFormModal: React.FC<{
             </div>
           </div>
 
-          {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
+            <label htmlFor="goal-notes" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Notes</label>
             <textarea
+              id="goal-notes"
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               rows={2}
@@ -792,7 +812,6 @@ const GoalFormModal: React.FC<{
             />
           </div>
 
-          {/* Submit */}
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
@@ -806,7 +825,7 @@ const GoalFormModal: React.FC<{
               disabled={saving}
               className="px-6 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 disabled:opacity-50 transition-colors"
             >
-              {saving ? 'Saving...' : isEditing ? 'Update Goal' : 'Create Goal'}
+              {getSubmitButtonLabel(saving, isEditing)}
             </button>
           </div>
         </form>

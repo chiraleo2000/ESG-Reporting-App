@@ -42,7 +42,7 @@ export const DataImport: React.FC = () => {
       setHistory([]);
       return;
     }
-    loadHistory(currentProject.id);
+    void loadHistory(currentProject.id);
   }, [currentProject?.id]);
 
   const downloadTemplate = async (format: string) => {

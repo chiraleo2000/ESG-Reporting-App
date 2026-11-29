@@ -72,7 +72,7 @@ export function useReports(projectId?: string): UseReportsResult {
 
   useEffect(() => {
     if (projectId) {
-      fetchReports(projectId);
+      void fetchReports(projectId);
     }
   }, [projectId, fetchReports]);
 

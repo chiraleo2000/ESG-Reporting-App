@@ -485,7 +485,7 @@ export const Login: React.FC = () => {
       role: user.role,
       organization: user.company || undefined,
     });
-    navigate('/dashboard');
+    void navigate('/dashboard');
   };
 
   // Check backend health on mount
@@ -498,7 +498,7 @@ export const Login: React.FC = () => {
         setBackendStatus('offline');
       }
     };
-    checkHealth();
+    void checkHealth();
   }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -510,12 +510,20 @@ export const Login: React.FC = () => {
     }
   };
 
+  const isValidEmail = (value: string): boolean => {
+    if (!value || /\s/.test(value)) return false;
+    const parts = value.split('@');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+    const domainParts = parts[1].split('.');
+    return domainParts.length >= 2 && domainParts.every((seg) => seg.length > 0);
+  };
+
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
     
     if (!formData.email) {
       newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!isValidEmail(formData.email)) {
       newErrors.email = 'Please enter a valid email address';
     }
     

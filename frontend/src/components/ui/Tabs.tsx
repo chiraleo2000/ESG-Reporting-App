@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { clsx } from 'clsx';
 import { motion, AnimatePresence } from '@/lib/motion';
+
+type TabsVariant = 'default' | 'pills' | 'underlined';
 
 // Tabs Context
 interface TabsContextType {
@@ -38,15 +40,23 @@ export const Tabs: React.FC<TabsProps> = ({
   const isControlled = controlledValue !== undefined;
   const value = isControlled ? controlledValue : uncontrolledValue;
 
-  const handleValueChange = (newValue: string) => {
-    if (!isControlled) {
-      setUncontrolledValue(newValue);
-    }
-    onValueChange?.(newValue);
-  };
+  const handleValueChange = useCallback(
+    (newValue: string) => {
+      if (!isControlled) {
+        setUncontrolledValue(newValue);
+      }
+      onValueChange?.(newValue);
+    },
+    [isControlled, onValueChange]
+  );
+
+  const contextValue = useMemo(
+    () => ({ value, onValueChange: handleValueChange }),
+    [value, handleValueChange]
+  );
 
   return (
-    <TabsContext.Provider value={{ value, onValueChange: handleValueChange }}>
+    <TabsContext.Provider value={contextValue}>
       <div className={clsx('w-full', className)}>{children}</div>
     </TabsContext.Provider>
   );
@@ -55,7 +65,7 @@ export const Tabs: React.FC<TabsProps> = ({
 // Tabs List
 interface TabsListProps {
   children: React.ReactNode;
-  variant?: 'default' | 'pills' | 'underlined';
+  variant?: TabsVariant;
   className?: string;
 }
 
@@ -65,9 +75,9 @@ export const TabsList: React.FC<TabsListProps> = ({
   className,
 }) => {
   const variants = {
-    default: 'bg-grass-100 dark:bg-earth-800 rounded-xl p-1',
+    default: 'bg-earth-100 dark:bg-earth-800 rounded-lg p-1 border border-earth-200 dark:border-earth-700',
     pills: 'gap-2',
-    underlined: 'border-b border-grass-200 dark:border-earth-700 gap-0',
+    underlined: 'border-b border-earth-200 dark:border-earth-700 gap-0',
   };
 
   return (
@@ -88,7 +98,7 @@ export const TabsList: React.FC<TabsListProps> = ({
 interface TabsTriggerProps {
   value: string;
   children: React.ReactNode;
-  variant?: 'default' | 'pills' | 'underlined';
+  variant?: TabsVariant;
   disabled?: boolean;
   icon?: React.ReactNode;
   className?: string;
@@ -105,26 +115,26 @@ export const TabsTrigger: React.FC<TabsTriggerProps> = ({
   const { value: selectedValue, onValueChange } = useTabsContext();
   const isSelected = selectedValue === value;
 
-  const baseStyles = 'relative flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grass-500';
+  const baseStyles = 'relative flex items-center justify-center gap-2 px-3.5 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500';
 
   const variants = {
     default: clsx(
-      'rounded-lg',
+      'rounded-md',
       isSelected
-        ? 'bg-white dark:bg-earth-700 text-grass-700 dark:text-grass-400 shadow-sm'
-        : 'text-earth-600 dark:text-earth-400 hover:text-earth-800 dark:hover:text-earth-200'
+        ? 'bg-white dark:bg-earth-900 text-earth-900 dark:text-earth-100 shadow-sm'
+        : 'text-earth-600 dark:text-earth-400 hover:text-earth-900 dark:hover:text-earth-200'
     ),
     pills: clsx(
       'rounded-full',
       isSelected
-        ? 'bg-grass-500 text-white'
-        : 'bg-grass-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 hover:bg-grass-200 dark:hover:bg-earth-600'
+        ? 'bg-teal-600 text-white'
+        : 'bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-700'
     ),
     underlined: clsx(
       'border-b-2 -mb-px rounded-none',
       isSelected
-        ? 'border-grass-500 text-grass-700 dark:text-grass-400'
-        : 'border-transparent text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-300 hover:border-earth-300 dark:hover:border-earth-600'
+        ? 'border-teal-600 text-teal-700 dark:text-teal-400'
+        : 'border-transparent text-earth-500 dark:text-earth-400 hover:text-earth-800 dark:hover:text-earth-200 hover:border-earth-300 dark:hover:border-earth-600'
     ),
   };
 
@@ -146,8 +156,8 @@ export const TabsTrigger: React.FC<TabsTriggerProps> = ({
       {variant === 'default' && isSelected && (
         <motion.div
           layoutId="tab-indicator"
-          className="absolute inset-0 bg-white dark:bg-earth-700 rounded-lg shadow-sm -z-10"
-          transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
+          className="absolute inset-0 bg-white dark:bg-earth-900 rounded-md shadow-sm -z-10"
+          transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
         />
       )}
     </button>
@@ -178,10 +188,10 @@ export const TabsContent: React.FC<TabsContentProps> = ({
       {isSelected && (
         <motion.div
           key={value}
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.2 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18 }}
           role="tabpanel"
           className={clsx('mt-4 focus-visible:outline-none', className)}
         >
@@ -197,7 +207,7 @@ interface TabWithBadgeProps {
   value: string;
   label: string;
   badge?: number | string;
-  variant?: 'default' | 'pills' | 'underlined';
+  variant?: TabsVariant;
   icon?: React.ReactNode;
   className?: string;
 }
@@ -214,7 +224,7 @@ export const TabWithBadge: React.FC<TabWithBadgeProps> = ({
     <TabsTrigger value={value} variant={variant} icon={icon} className={className}>
       {label}
       {badge !== undefined && (
-        <span className="ml-2 px-1.5 py-0.5 text-xs font-medium rounded-full bg-grass-100 dark:bg-earth-600 text-grass-700 dark:text-grass-300">
+        <span className="ml-1.5 px-1.5 py-0.5 text-[11px] font-mono tabular-nums font-medium rounded bg-earth-200/80 dark:bg-earth-700 text-earth-700 dark:text-earth-200">
           {badge}
         </span>
       )}

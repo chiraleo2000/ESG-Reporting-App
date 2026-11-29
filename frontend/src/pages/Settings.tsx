@@ -101,7 +101,7 @@ const MfaSecurityPanel: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    refreshProfile();
+    void refreshProfile();
   }, [refreshProfile]);
 
   const startSetup = async () => {
@@ -292,7 +292,7 @@ const TeamPanel: React.FC = () => {
   }, [currentProject?.id, user?.id]);
 
   useEffect(() => {
-    loadMembers();
+    void loadMembers();
   }, [loadMembers]);
 
   const invite = async () => {
@@ -497,7 +497,7 @@ export const Settings: React.FC = () => {
 
   const goToTab = (tabId: string) => {
     setActiveTab(tabId);
-    navigate(tabId === 'appearance' ? '/settings' : `/settings/${tabId}`);
+    void navigate(tabId === 'appearance' ? '/settings' : `/settings/${tabId}`);
   };
 
   // Apply theme class to document

@@ -270,7 +270,7 @@ export const getConversationHistory = async (req: Request, res: Response, next: 
     await ensureInitialized();
 
     const { sessionId } = (req.params as Record<string, string>);
-    const limit = parseInt(req.query.limit as string) || 50;
+    const limit = Number.parseInt(req.query.limit as string, 10) || 50;
 
     if (!sessionId) {
       return res.status(400).json({

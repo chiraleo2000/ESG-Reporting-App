@@ -55,7 +55,7 @@ export const paginationSchema = z.object({
 export const uuidSchema = z.string().uuid('Invalid UUID format');
 
 // Date validation
-export const dateSchema = z.string().refine((val) => !isNaN(Date.parse(val)), {
+export const dateSchema = z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
   message: 'Invalid date format',
 });
 

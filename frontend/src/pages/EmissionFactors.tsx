@@ -2,39 +2,31 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from '@/lib/motion';
 import {
   Search,
-  Filter,
-  Database,
   Globe,
-  Calendar,
-  Leaf,
   Factory,
   Zap,
-  Truck,
   Building,
   RefreshCw,
   Download,
-  Info,
-  ChevronDown,
-  ChevronUp,
   Loader2,
 } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Input, Select } from '@/components/ui/Input';
-import { Badge } from '@/components/ui/Badge';
+import { Input } from '@/components/ui/Input';
+import { Badge, ScopeBadge } from '@/components/ui/Badge';
 import { emissionFactorsApi } from '@/lib/api';
+import { formatFactor } from '@/lib/carbonFormat';
 
 const container = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.05 } },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 12 },
   show: { opacity: 1, y: 0 },
 };
 
-// Demo emission factors data
 const gridEmissionFactors = [
   { id: 1, country: 'Thailand', region: 'National Grid', year: 2025, factor: 0.4561, unit: 'kgCO2e/kWh', source: 'EGAT 2024' },
   { id: 2, country: 'Thailand', region: 'National Grid', year: 2024, factor: 0.4672, unit: 'kgCO2e/kWh', source: 'EGAT 2023' },
@@ -68,9 +60,9 @@ const materialFactors = [
 type FactorTab = 'grid' | 'fuel' | 'materials';
 
 const FACTOR_TITLES = {
-  grid: 'Grid Emission Factors',
-  fuel: 'Fuel Emission Factors',
-  materials: 'Material Emission Factors',
+  grid: 'Grid Electricity Emission Factors',
+  fuel: 'Stationary & Mobile Fuel Factors',
+  materials: 'Industrial & CBAM Material Factors',
 } as const;
 
 function factorsForTab(tab: FactorTab, grid: any[], fuel: any[], materials: any[]) {
@@ -83,33 +75,33 @@ function factorHeadings(tab: FactorTab) {
   if (tab === 'grid') {
     return (
       <>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Country</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Region</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Year</th>
-        <th className="text-right p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Factor</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Unit</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Source</th>
+        <th>Country</th>
+        <th>Region / Utility</th>
+        <th className="text-right font-mono">Year</th>
+        <th className="text-right font-mono">Factor</th>
+        <th>Unit</th>
+        <th>Provenance</th>
       </>
     );
   }
   if (tab === 'fuel') {
     return (
       <>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Fuel Type</th>
-        <th className="text-right p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Factor</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Unit</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Scope</th>
-        <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Source</th>
+        <th>Fuel Type</th>
+        <th className="text-right font-mono">Factor</th>
+        <th>Unit</th>
+        <th>GHG Scope</th>
+        <th>Provenance</th>
       </>
     );
   }
   return (
     <>
-      <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Material</th>
-      <th className="text-right p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Factor</th>
-      <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Unit</th>
-      <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Category</th>
-      <th className="text-left p-3 text-sm font-medium text-earth-600 dark:text-earth-400">Source</th>
+      <th>Material</th>
+      <th className="text-right font-mono">Factor</th>
+      <th>Unit</th>
+      <th>Category</th>
+      <th>Provenance</th>
     </>
   );
 }
@@ -118,33 +110,51 @@ function factorCells(tab: FactorTab, factor: any) {
   if (tab === 'grid') {
     return (
       <>
-        <td className="p-3 text-earth-800 dark:text-earth-100 font-medium">{factor.country}</td>
-        <td className="p-3 text-earth-600 dark:text-earth-300">{factor.region}</td>
-        <td className="p-3 text-earth-600 dark:text-earth-300">{factor.year}</td>
-        <td className="p-3 text-right font-mono text-grass-600 dark:text-grass-400">{factor.factor.toFixed(4)}</td>
-        <td className="p-3 text-earth-500 dark:text-earth-400 text-sm">{factor.unit}</td>
-        <td className="p-3"><Badge variant="default" size="sm">{factor.source}</Badge></td>
+        <td className="font-medium text-earth-900 dark:text-earth-100">{factor.country}</td>
+        <td className="text-earth-600 dark:text-earth-300">{factor.region}</td>
+        <td className="text-right font-mono tabular-nums text-earth-600 dark:text-earth-300">{factor.year}</td>
+        <td className="text-right font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-300">
+          {formatFactor(factor.factor, 4)}
+        </td>
+        <td>
+          <code className="rounded bg-earth-100 dark:bg-earth-800 px-1.5 py-0.5 font-mono text-xs text-earth-700 dark:text-earth-300">
+            {factor.unit}
+          </code>
+        </td>
+        <td><Badge variant="default" size="sm">{factor.source}</Badge></td>
       </>
     );
   }
   if (tab === 'fuel') {
     return (
       <>
-        <td className="p-3 text-earth-800 dark:text-earth-100 font-medium">{factor.fuel}</td>
-        <td className="p-3 text-right font-mono text-grass-600 dark:text-grass-400">{factor.factor.toFixed(2)}</td>
-        <td className="p-3 text-earth-500 dark:text-earth-400 text-sm">{factor.unit}</td>
-        <td className="p-3"><Badge variant="grass" size="sm">{factor.scope}</Badge></td>
-        <td className="p-3"><Badge variant="default" size="sm">{factor.source}</Badge></td>
+        <td className="font-medium text-earth-900 dark:text-earth-100">{factor.fuel}</td>
+        <td className="text-right font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-300">
+          {formatFactor(factor.factor, 4)}
+        </td>
+        <td>
+          <code className="rounded bg-earth-100 dark:bg-earth-800 px-1.5 py-0.5 font-mono text-xs text-earth-700 dark:text-earth-300">
+            {factor.unit}
+          </code>
+        </td>
+        <td><ScopeBadge scope={factor.scope} size="sm" /></td>
+        <td><Badge variant="default" size="sm">{factor.source}</Badge></td>
       </>
     );
   }
   return (
     <>
-      <td className="p-3 text-earth-800 dark:text-earth-100 font-medium">{factor.material}</td>
-      <td className="p-3 text-right font-mono text-grass-600 dark:text-grass-400">{factor.factor.toFixed(2)}</td>
-      <td className="p-3 text-earth-500 dark:text-earth-400 text-sm">{factor.unit}</td>
-      <td className="p-3"><Badge variant="warning" size="sm">{factor.category}</Badge></td>
-      <td className="p-3"><Badge variant="default" size="sm">{factor.source}</Badge></td>
+      <td className="font-medium text-earth-900 dark:text-earth-100">{factor.material}</td>
+      <td className="text-right font-mono tabular-nums font-semibold text-teal-700 dark:text-teal-300">
+        {formatFactor(factor.factor, 4)}
+      </td>
+      <td>
+        <code className="rounded bg-earth-100 dark:bg-earth-800 px-1.5 py-0.5 font-mono text-xs text-earth-700 dark:text-earth-300">
+          {factor.unit}
+        </code>
+      </td>
+      <td><Badge variant="warning" size="sm">{factor.category}</Badge></td>
+      <td><Badge variant="default" size="sm">{factor.source}</Badge></td>
     </>
   );
 }
@@ -152,20 +162,19 @@ function factorCells(tab: FactorTab, factor: any) {
 function FactorTable({ tab, factors }: Readonly<{ tab: FactorTab; factors: any[] }>) {
   return (
     <Card variant="default">
-      <CardHeader title={FACTOR_TITLES[tab]} subtitle={`${factors.length} factors found`} />
-      <div className="overflow-x-auto">
-        <table className="w-full">
+      <CardHeader
+        eyebrow="AR6 · GWP Reference Registry"
+        title={FACTOR_TITLES[tab]}
+        subtitle={`${factors.length} verified coefficient records`}
+      />
+      <div className="table-container">
+        <table className="table">
           <thead>
-            <tr className="border-b border-grass-100 dark:border-earth-700">{factorHeadings(tab)}</tr>
+            <tr>{factorHeadings(tab)}</tr>
           </thead>
           <tbody>
             {factors.map((factor: any) => (
-              <tr
-                key={factor.id}
-                className="border-b border-grass-50 dark:border-earth-800 hover:bg-grass-50 dark:hover:bg-earth-800/50 transition-colors"
-              >
-                {factorCells(tab, factor)}
-              </tr>
+              <tr key={factor.id}>{factorCells(tab, factor)}</tr>
             ))}
           </tbody>
         </table>
@@ -177,7 +186,6 @@ function FactorTable({ tab, factors }: Readonly<{ tab: FactorTab; factors: any[]
 export const EmissionFactors: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'grid' | 'fuel' | 'materials'>('grid');
   const [searchTerm, setSearchTerm] = useState('');
-  const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [apiGridFactors, setApiGridFactors] = useState<any[]>([]);
   const [apiFuelFactors, setApiFuelFactors] = useState<any[]>([]);
@@ -190,23 +198,22 @@ export const EmissionFactors: React.FC = () => {
       const response = await emissionFactorsApi.getAll();
       const factors = response?.data || response || [];
       if (Array.isArray(factors) && factors.length > 0) {
-        // Categorize factors from API into grid/fuel/materials
         const grid: any[] = [];
         const fuel: any[] = [];
         const materials: any[] = [];
-        
+
         factors.forEach((f: any) => {
           const name = (f.activity_type || f.activityType || f.name || '').toLowerCase();
           const category = (f.category || '').toLowerCase();
           const unit = (f.unit || '').toLowerCase();
-          
+
           if (category.includes('grid') || category.includes('electricity') || name.includes('grid') || name.includes('electricity') || unit.includes('kwh')) {
             grid.push({
               id: f.id,
               country: f.region || f.country || f.source || 'N/A',
               region: f.activity_type || f.activityType || f.name || 'N/A',
               year: f.year || 2025,
-              factor: parseFloat(f.factor || f.emission_factor || f.value || '0'),
+              factor: Number.parseFloat(f.factor || f.emission_factor || f.value || '0'),
               unit: f.unit || 'kgCO2e/kWh',
               source: f.source || f.reference || 'Custom',
             });
@@ -215,7 +222,7 @@ export const EmissionFactors: React.FC = () => {
               id: f.id,
               fuel: f.activity_type || f.activityType || f.name || 'N/A',
               unit: f.unit || 'kgCO2e/unit',
-              factor: parseFloat(f.factor || f.emission_factor || f.value || '0'),
+              factor: Number.parseFloat(f.factor || f.emission_factor || f.value || '0'),
               scope: f.scope ? `Scope ${f.scope}` : 'Scope 1',
               source: f.source || f.reference || 'Custom',
             });
@@ -224,7 +231,7 @@ export const EmissionFactors: React.FC = () => {
               id: f.id,
               material: f.activity_type || f.activityType || f.name || 'N/A',
               unit: f.unit || 'tCO2e/tonne',
-              factor: parseFloat(f.factor || f.emission_factor || f.value || '0'),
+              factor: Number.parseFloat(f.factor || f.emission_factor || f.value || '0'),
               category: f.category || 'CBAM Materials',
               source: f.source || f.reference || 'Custom',
             });
@@ -238,7 +245,7 @@ export const EmissionFactors: React.FC = () => {
           setDataSource('api');
         }
       }
-    } catch (err) {
+    } catch {
       console.warn('EmissionFactors: API not available, using reference data');
     } finally {
       setLoading(false);
@@ -246,10 +253,9 @@ export const EmissionFactors: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchEmissionFactors();
+    void fetchEmissionFactors();
   }, [fetchEmissionFactors]);
 
-  // Use API data if available, otherwise fall back to reference data
   const activeGridFactors = apiGridFactors.length > 0 ? apiGridFactors : gridEmissionFactors;
   const activeFuelFactors = apiFuelFactors.length > 0 ? apiFuelFactors : fuelFactors;
   const activeMaterialFactors = apiMaterialFactors.length > 0 ? apiMaterialFactors : materialFactors;
@@ -260,82 +266,84 @@ export const EmissionFactors: React.FC = () => {
     const searchLower = searchTerm.toLowerCase();
     if (activeTab === 'grid') {
       return f.country.toLowerCase().includes(searchLower) || f.region.toLowerCase().includes(searchLower);
-    } else if (activeTab === 'fuel') {
-      return f.fuel.toLowerCase().includes(searchLower);
-    } else {
-      return f.material.toLowerCase().includes(searchLower);
     }
+    if (activeTab === 'fuel') {
+      return f.fuel.toLowerCase().includes(searchLower);
+    }
+    return f.material.toLowerCase().includes(searchLower);
   });
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
-      <motion.div variants={item} className="flex justify-between items-start">
+    <motion.div variants={container} initial="hidden" animate="show" className="space-y-5">
+      <motion.div variants={item} className="flex flex-wrap justify-between items-start gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">
-            Emission Factors Database
+          <h1 className="text-2xl font-bold tracking-tight text-earth-900 dark:text-earth-100">
+            Emission Factors Registry
           </h1>
-          <p className="text-earth-500 dark:text-earth-400 mt-1">
-            Reference database of emission factors for GHG calculations
+          <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+            Authoritative EGAT, IPCC, DEFRA, EEA, and EU CBAM conversion coefficients
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <Button variant="outline" size="sm">
-            <Download className="w-4 h-4 mr-2" />
+            <Download className="w-4 h-4" />
             Export
           </Button>
-          <Button variant="outline" size="sm" onClick={fetchEmissionFactors} disabled={loading}>
-            {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+          <Button variant="outline" size="sm" onClick={() => void fetchEmissionFactors()} disabled={loading}>
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
             {loading ? 'Syncing...' : 'Sync'}
           </Button>
           {dataSource === 'api' && (
-            <Badge variant="grass" className="ml-2 self-center">Live Data</Badge>
+            <Badge variant="grass" dot>Live Registry</Badge>
           )}
         </div>
       </motion.div>
 
       {/* Stats Cards */}
-      <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card variant="grass" className="p-4">
+      <motion.div variants={item} className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card variant="default" padding="sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-grass-200 dark:bg-earth-600 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-grass-600 dark:text-grass-400" />
+            <div className="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex items-center justify-center">
+              <Zap className="w-4 h-4 text-sky-600 dark:text-sky-400" />
             </div>
             <div>
-              <p className="text-sm text-earth-500">Grid Factors</p>
-              <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{activeGridFactors.length}</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Grid Factors</p>
+              <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">{activeGridFactors.length}</p>
             </div>
           </div>
         </Card>
-        <Card variant="grass" className="p-4">
+        <Card variant="default" padding="sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-              <Factory className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div className="w-9 h-9 rounded-lg bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 flex items-center justify-center">
+              <Factory className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             </div>
             <div>
-              <p className="text-sm text-earth-500">Fuel Factors</p>
-              <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{activeFuelFactors.length}</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Fuel Factors</p>
+              <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">{activeFuelFactors.length}</p>
             </div>
           </div>
         </Card>
-        <Card variant="grass" className="p-4">
+        <Card variant="default" padding="sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-              <Building className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-center justify-center">
+              <Building className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <p className="text-sm text-earth-500">Material Factors</p>
-              <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{activeMaterialFactors.length}</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Materials</p>
+              <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">{activeMaterialFactors.length}</p>
             </div>
           </div>
         </Card>
-        <Card variant="grass" className="p-4">
+        <Card variant="default" padding="sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
-              <Globe className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <div className="w-9 h-9 rounded-lg bg-earth-100 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 flex items-center justify-center">
+              <Globe className="w-4 h-4 text-earth-700 dark:text-earth-300" />
             </div>
             <div>
-              <p className="text-sm text-earth-500">Regions Covered</p>
-              <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{new Set(activeGridFactors.map((f: any) => f.country)).size}</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Regions</p>
+              <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">
+                {new Set(activeGridFactors.map((f: any) => f.country)).size}
+              </p>
             </div>
           </div>
         </Card>
@@ -343,8 +351,8 @@ export const EmissionFactors: React.FC = () => {
 
       {/* Search and Filters */}
       <motion.div variants={item}>
-        <Card variant="default" className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
+        <Card variant="default" padding="sm">
+          <div className="flex flex-col md:flex-row gap-3">
             <div className="flex-1">
               <Input
                 placeholder="Search emission factors..."
@@ -359,7 +367,7 @@ export const EmissionFactors: React.FC = () => {
                 size="sm"
                 onClick={() => setActiveTab('grid')}
               >
-                <Zap className="w-4 h-4 mr-1" />
+                <Zap className="w-4 h-4" />
                 Grid
               </Button>
               <Button
@@ -367,7 +375,7 @@ export const EmissionFactors: React.FC = () => {
                 size="sm"
                 onClick={() => setActiveTab('fuel')}
               >
-                <Factory className="w-4 h-4 mr-1" />
+                <Factory className="w-4 h-4" />
                 Fuel
               </Button>
               <Button
@@ -375,7 +383,7 @@ export const EmissionFactors: React.FC = () => {
                 size="sm"
                 onClick={() => setActiveTab('materials')}
               >
-                <Building className="w-4 h-4 mr-1" />
+                <Building className="w-4 h-4" />
                 Materials
               </Button>
             </div>

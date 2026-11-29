@@ -225,7 +225,7 @@ async function runDatabaseHealthCheck(): Promise<void> {
       `SELECT COUNT(*) as count FROM information_schema.tables 
        WHERE table_schema = 'public'`
     );
-    checks.tableAccess = parseInt(tableResult.rows[0].count) > 0;
+    checks.tableAccess = Number.parseInt(tableResult.rows[0].count, 10) > 0;
 
     // Write test (to audit_logs)
     const writeResult = await db.query(
@@ -306,7 +306,7 @@ export function stopAllJobs(): void {
   logger.info('Stopping all scheduled jobs...');
   
   for (const [name, task] of jobs) {
-    task.stop();
+    void task.stop();
     logger.info(`Stopped job: ${name}`);
   }
   

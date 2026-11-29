@@ -1,5 +1,10 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useId } from 'react';
 import { clsx } from 'clsx';
+
+function getIconPadding(hasIcon: boolean, iconPosition: 'left' | 'right'): string {
+  if (!hasIcon) return '';
+  return iconPosition === 'left' ? 'pl-10' : 'pr-10';
+}
 
 // Input
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -21,27 +26,34 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   iconPosition = 'left',
   variant = 'default',
   className,
+  id,
   ...props
 }, ref) => {
+  const generatedId = useId();
+  const controlId = id || generatedId;
+
   const baseStyles = `
-    w-full px-4 py-3 rounded-xl border bg-white text-earth-800 
-    placeholder-earth-400 transition-all duration-200
+    w-full px-3.5 py-2.5 rounded-lg border bg-white text-earth-900 text-sm
+    placeholder-earth-400 transition-all duration-150
     focus:outline-none focus:ring-2 focus:border-transparent
-    dark:bg-earth-800 dark:text-earth-100 dark:placeholder-earth-500
+    dark:bg-earth-900 dark:text-earth-100 dark:placeholder-earth-500
   `;
 
   const variants = {
-    default: 'border-earth-200 focus:ring-grass-500 dark:border-earth-600 dark:focus:ring-grass-400',
-    grass: 'border-grass-200 focus:ring-grass-400 bg-grass-50/50 focus:bg-white dark:bg-earth-700/50',
+    default: 'border-earth-200 focus:ring-teal-500 dark:border-earth-700 dark:focus:ring-teal-400',
+    grass: 'border-teal-200 focus:ring-teal-500 bg-teal-50/40 focus:bg-white dark:bg-earth-800/60 dark:border-earth-700',
   };
 
   const errorStyles = error ? 'border-error-500 focus:ring-error-500' : '';
-  const iconPadding = icon ? (iconPosition === 'left' ? 'pl-11' : 'pr-11') : '';
+  const iconPadding = getIconPadding(Boolean(icon), iconPosition);
 
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1.5">
+        <label
+          htmlFor={controlId}
+          className="block text-xs font-semibold uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-1.5"
+        >
           {label}
         </label>
       )}
@@ -49,25 +61,26 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         {icon && (
           <div className={clsx(
             'absolute top-1/2 -translate-y-1/2 text-earth-400',
-            iconPosition === 'left' ? 'left-4' : 'right-4'
+            iconPosition === 'left' ? 'left-3.5' : 'right-3.5'
           )}>
             {icon}
           </div>
         )}
         <input
+          id={controlId}
           ref={ref}
           className={clsx(baseStyles, variants[variant], errorStyles, iconPadding, className)}
           {...props}
         />
       </div>
       {error && (
-        <p className="mt-1.5 text-sm text-error-500">{error}</p>
+        <p className="mt-1.5 text-xs text-error-600">{error}</p>
       )}
       {hint && !error && (
-        <p className="mt-1.5 text-sm text-earth-500">{hint}</p>
+        <p className="mt-1.5 text-xs text-earth-500">{hint}</p>
       )}
       {helperText && !error && !hint && (
-        <p className="mt-1.5 text-sm text-earth-400">{helperText}</p>
+        <p className="mt-1.5 text-xs text-earth-400">{helperText}</p>
       )}
     </div>
   );
@@ -94,16 +107,24 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   options,
   placeholder,
   className,
+  id,
   ...props
 }, ref) => {
+  const generatedId = useId();
+  const controlId = id || generatedId;
+
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1.5">
+        <label
+          htmlFor={controlId}
+          className="block text-xs font-semibold uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-1.5"
+        >
           {label}
         </label>
       )}
       <select
+        id={controlId}
         ref={ref}
         className={clsx(
           'select',
@@ -124,7 +145,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
         ))}
       </select>
       {error && (
-        <p className="mt-1.5 text-sm text-error-500">{error}</p>
+        <p className="mt-1.5 text-xs text-error-600">{error}</p>
       )}
     </div>
   );
@@ -144,29 +165,37 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
   error,
   hint,
   className,
+  id,
   ...props
 }, ref) => {
+  const generatedId = useId();
+  const controlId = id || generatedId;
+
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1.5">
+        <label
+          htmlFor={controlId}
+          className="block text-xs font-semibold uppercase tracking-wider text-earth-600 dark:text-earth-400 mb-1.5"
+        >
           {label}
         </label>
       )}
       <textarea
+        id={controlId}
         ref={ref}
         className={clsx(
-          'input min-h-[120px] resize-y',
+          'input min-h-[110px] resize-y',
           error && 'border-error-500 focus:ring-error-500',
           className
         )}
         {...props}
       />
       {error && (
-        <p className="mt-1.5 text-sm text-error-500">{error}</p>
+        <p className="mt-1.5 text-xs text-error-600">{error}</p>
       )}
       {hint && !error && (
-        <p className="mt-1.5 text-sm text-earth-500">{hint}</p>
+        <p className="mt-1.5 text-xs text-earth-500">{hint}</p>
       )}
     </div>
   );
@@ -185,15 +214,15 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
   ...props
 }, ref) => {
   return (
-    <label className="flex items-center gap-3 cursor-pointer group">
+    <label className="flex items-center gap-2.5 cursor-pointer group">
       <div className="relative">
         <input
           ref={ref}
           type="checkbox"
           className={clsx(
-            'w-5 h-5 rounded-md border-2 border-earth-300 text-grass-500',
-            'focus:ring-2 focus:ring-grass-500 focus:ring-offset-2',
-            'checked:bg-grass-500 checked:border-grass-500',
+            'w-4 h-4 rounded border border-earth-300 text-teal-600',
+            'focus:ring-2 focus:ring-teal-500 focus:ring-offset-1',
+            'checked:bg-teal-600 checked:border-teal-600',
             'transition-colors cursor-pointer',
             className
           )}
@@ -201,7 +230,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(({
         />
       </div>
       {label && (
-        <span className="text-sm text-earth-700 dark:text-earth-300 group-hover:text-earth-800 dark:group-hover:text-earth-200">
+        <span className="text-sm text-earth-700 dark:text-earth-300 group-hover:text-earth-900 dark:group-hover:text-earth-100">
           {label}
         </span>
       )}
@@ -249,13 +278,13 @@ export const Toggle: React.FC<ToggleProps> = ({
         disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
         className={clsx(
-          'relative w-11 h-6 rounded-full transition-colors duration-200',
-          checked ? 'bg-grass-500' : 'bg-earth-300 dark:bg-earth-600'
+          'relative w-10 h-5 rounded-full transition-colors duration-200',
+          checked ? 'bg-teal-600' : 'bg-earth-300 dark:bg-earth-600'
         )}
       >
         <span
           className={clsx(
-            'absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200',
+            'absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200',
             checked && 'translate-x-5'
           )}
         />

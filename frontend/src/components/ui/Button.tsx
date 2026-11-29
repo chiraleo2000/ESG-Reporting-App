@@ -24,23 +24,23 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseStyles = `
-    inline-flex items-center justify-center gap-2 font-medium rounded-xl
-    transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2
+    inline-flex items-center justify-center gap-2 font-medium rounded-lg
+    transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1
     disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]
   `;
 
   const variants = {
-    primary: 'bg-grass-500 text-white hover:bg-grass-600 focus:ring-grass-500 shadow-grass',
-    secondary: 'bg-grass-100 text-grass-700 hover:bg-grass-200 focus:ring-grass-400 dark:bg-earth-700 dark:text-earth-200 dark:hover:bg-earth-600',
-    outline: 'border-2 border-grass-500 text-grass-600 hover:bg-grass-50 focus:ring-grass-400 dark:text-grass-400 dark:hover:bg-grass-500/10',
-    ghost: 'text-earth-600 hover:bg-earth-100 hover:text-earth-800 focus:ring-earth-400 dark:text-earth-400 dark:hover:bg-earth-700 dark:hover:text-earth-200',
+    primary: 'bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-500 shadow-sm dark:bg-teal-600 dark:hover:bg-teal-500',
+    secondary: 'bg-earth-100 text-earth-800 hover:bg-earth-200 focus:ring-earth-400 dark:bg-earth-800 dark:text-earth-200 dark:hover:bg-earth-700',
+    outline: 'border border-earth-300 bg-white text-earth-700 hover:bg-earth-50 hover:border-earth-400 focus:ring-teal-500 dark:border-earth-700 dark:bg-earth-900 dark:text-earth-200 dark:hover:bg-earth-800',
+    ghost: 'text-earth-600 hover:bg-earth-100 hover:text-earth-900 focus:ring-earth-400 dark:text-earth-400 dark:hover:bg-earth-800 dark:hover:text-earth-100',
     danger: 'bg-error-500 text-white hover:bg-error-600 focus:ring-error-500',
   };
 
   const sizes = {
-    sm: 'px-3 py-2 text-sm',
-    md: 'px-4 py-2.5 text-sm',
-    lg: 'px-6 py-3 text-base',
+    sm: 'px-3 py-1.5 text-xs md:text-sm',
+    md: 'px-4 py-2 text-sm',
+    lg: 'px-5 py-2.5 text-base',
   };
 
   return (
@@ -84,19 +84,19 @@ export const IconButton: React.FC<IconButtonProps> = ({
   className,
   ...props
 }) => {
-  const baseStyles = 'rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2';
+  const baseStyles = 'rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1';
 
   const variants = {
-    default: 'hover:bg-grass-100 dark:hover:bg-earth-700 text-earth-500 hover:text-grass-600 dark:text-earth-400 dark:hover:text-grass-400 focus:ring-grass-400',
-    primary: 'bg-grass-500 text-white hover:bg-grass-600 focus:ring-grass-500',
-    ghost: 'text-earth-500 hover:text-earth-700 dark:text-earth-400 dark:hover:text-earth-200 focus:ring-earth-400',
-    outline: 'border-2 border-grass-300 text-grass-600 hover:bg-grass-50 dark:border-earth-600 dark:text-grass-400 dark:hover:bg-earth-700 focus:ring-grass-400',
+    default: 'hover:bg-earth-100 dark:hover:bg-earth-800 text-earth-500 hover:text-earth-900 dark:text-earth-400 dark:hover:text-earth-100 focus:ring-teal-400',
+    primary: 'bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-500',
+    ghost: 'text-earth-500 hover:text-earth-800 dark:text-earth-400 dark:hover:text-earth-200 focus:ring-earth-400',
+    outline: 'border border-earth-300 bg-white text-earth-700 hover:bg-earth-50 dark:border-earth-700 dark:bg-earth-900 dark:text-earth-200 dark:hover:bg-earth-800 focus:ring-teal-400',
   };
 
   const sizes = {
     sm: 'p-1.5',
-    md: 'p-2.5',
-    lg: 'p-3',
+    md: 'p-2',
+    lg: 'p-2.5',
   };
 
   const iconSizes = {

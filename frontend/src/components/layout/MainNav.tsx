@@ -109,6 +109,7 @@ export const MainNav: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const userRole = useAppStore((state) => state.user?.role?.toLowerCase());
+  const currentProject = useAppStore((state) => state.currentProject);
   const accountChildren: SubTab[] = [
     { name: 'Profile', path: '/settings' },
     { name: 'Audit', path: '/audit-log' },
@@ -128,7 +129,7 @@ export const MainNav: React.FC = () => {
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
     const next = (activeIndex + direction + tabs.length) % tabs.length;
-    navigate(tabs[next].path);
+    void navigate(tabs[next].path);
     const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     buttons[next]?.focus();
   };
@@ -136,59 +137,71 @@ export const MainNav: React.FC = () => {
   const purpose = useMemo(() => routePurpose(location.pathname), [location.pathname]);
 
   return (
-    <div className="border-b border-earth-200 bg-white dark:border-earth-700 dark:bg-earth-800">
-      <div
-        role="tablist"
-        aria-label="Main menu"
-        className="flex gap-1 overflow-x-auto px-3 py-2"
-        onKeyDown={onKeyDown}
-      >
-        {tabs.map((tab, index) => {
-          const Icon = tab.icon;
-          const selected = index === activeIndex;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              id={`main-tab-${tab.id}`}
-              aria-selected={selected}
-              aria-controls={`main-panel-${tab.id}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => navigate(tab.path)}
-              className={`flex min-w-[7.5rem] shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors duration-150 ${
-                selected
-                  ? 'bg-azure-500 text-white'
-                  : 'text-earth-600 hover:bg-earth-100 dark:text-earth-200 dark:hover:bg-earth-700'
-              }`}
-            >
-              <Icon className="h-5 w-5" aria-hidden="true" />
-              {tab.name}
-            </button>
-          );
-        })}
-      </div>
-      {active.children.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto px-3 pb-3" aria-label={`${active.name} sections`}>
-          {active.children.map((child) => (
-            <NavLink
-              key={child.path}
-              to={child.path}
-              end={child.path === '/analytics' || child.path === '/calculations' || child.path === '/settings'}
-              className={({ isActive }) =>
-                `rounded-lg px-4 py-2 text-sm font-medium transition-colors duration-150 ${
-                  isActive
-                    ? 'bg-azure-50 text-azure-700 dark:bg-earth-700 dark:text-white'
-                    : 'text-earth-500 hover:bg-earth-50 dark:text-earth-300 dark:hover:bg-earth-700'
-                }`
-              }
-            >
-              {child.name}
-            </NavLink>
-          ))}
+    <div className="border-b border-earth-200 bg-white dark:border-earth-800 dark:bg-earth-900">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-6">
+        <div
+          role="tablist"
+          aria-label="Main menu"
+          tabIndex={0}
+          className="flex gap-1 overflow-x-auto pt-2"
+          onKeyDown={onKeyDown}
+        >
+          {tabs.map((tab, index) => {
+            const Icon = tab.icon;
+            const selected = index === activeIndex;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                id={`main-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`main-panel-${tab.id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => void navigate(tab.path)}
+                className={`flex min-w-[6.75rem] shrink-0 items-center justify-center gap-2 rounded-t-lg border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                  selected
+                    ? 'border-teal-600 bg-teal-50/70 text-teal-800 dark:border-teal-400 dark:bg-teal-950/40 dark:text-teal-200'
+                    : 'border-transparent text-earth-600 hover:bg-earth-50 hover:text-earth-900 dark:text-earth-300 dark:hover:bg-earth-800'
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {tab.name}
+              </button>
+            );
+          })}
         </div>
-      )}
-      <p className="px-4 pb-3 text-sm text-earth-500 dark:text-earth-300">{purpose}</p>
+        {active.children.length > 0 && (
+          <div className="flex gap-1.5 overflow-x-auto border-t border-earth-100 py-2 dark:border-earth-800" aria-label={`${active.name} sections`}>
+            {active.children.map((child) => (
+              <NavLink
+                key={child.path}
+                to={child.path}
+                end={child.path === '/analytics' || child.path === '/calculations' || child.path === '/settings'}
+                className={({ isActive }) =>
+                  `rounded-md px-3 py-1.5 text-xs font-semibold transition-colors duration-150 ${
+                    isActive
+                      ? 'bg-earth-900 text-white dark:bg-teal-600 dark:text-white'
+                      : 'text-earth-600 hover:bg-earth-100 hover:text-earth-900 dark:text-earth-300 dark:hover:bg-earth-800'
+                  }`
+                }
+              >
+                {child.name}
+              </NavLink>
+            ))}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-earth-100 py-2 text-xs text-earth-500 dark:border-earth-800 dark:text-earth-400">
+          <p>{purpose}</p>
+          {currentProject && (
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-earth-600 dark:text-earth-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
+              Boundary: {currentProject.name}
+              {currentProject.reportingYear ? ` (${currentProject.reportingYear})` : ''}
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

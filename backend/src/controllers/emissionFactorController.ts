@@ -87,7 +87,7 @@ export async function getGridEmissionFactors(req: Request, res: Response): Promi
 
   if (year) {
     whereClause += ` AND year = $${paramIndex}`;
-    params.push(parseInt(year as string));
+    params.push(Number.parseInt(year as string, 10));
     paramIndex++;
   }
 
@@ -95,7 +95,7 @@ export async function getGridEmissionFactors(req: Request, res: Response): Promi
     `SELECT COUNT(*) FROM grid_emission_factors ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   params.push(Number(limit), offset);
   const result = await db.query(
@@ -113,7 +113,7 @@ export async function getGridEmissionFactors(req: Request, res: Response): Promi
       country: row.country,
       gridName: row.grid_name,
       year: row.year,
-      factorKgCo2PerKwh: parseFloat(row.factor_kg_co2_per_kwh),
+      factorKgCo2PerKwh: Number.parseFloat(row.factor_kg_co2_per_kwh),
       source: row.source,
       validFrom: row.valid_from,
       validTo: row.valid_to,
@@ -139,7 +139,7 @@ export async function getGridEmissionFactor(req: Request, res: Response): Promis
      WHERE region ILIKE $1 AND year = $2
      ORDER BY created_at DESC
      LIMIT 1`,
-    [`%${region}%`, parseInt(year)]
+    [`%${region}%`, Number.parseInt(year, 10)]
   );
 
   if (result.rows.length === 0) {
@@ -156,7 +156,7 @@ export async function getGridEmissionFactor(req: Request, res: Response): Promis
       country: row.country,
       gridName: row.grid_name,
       year: row.year,
-      factorKgCo2PerKwh: parseFloat(row.factor_kg_co2_per_kwh),
+      factorKgCo2PerKwh: Number.parseFloat(row.factor_kg_co2_per_kwh),
       source: row.source,
       validFrom: row.valid_from,
       validTo: row.valid_to,
@@ -279,7 +279,7 @@ export async function getPrecursorFactors(req: Request, res: Response): Promise<
     `SELECT COUNT(*) FROM precursor_factors ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   params.push(Number(limit), offset);
   const result = await db.query(
@@ -295,7 +295,7 @@ export async function getPrecursorFactors(req: Request, res: Response): Promise<
       id: row.id,
       materialType: row.material_type,
       productionRoute: row.production_route,
-      factorKgCo2PerKg: parseFloat(row.factor_kg_co2_per_kg),
+      factorKgCo2PerKg: Number.parseFloat(row.factor_kg_co2_per_kg),
       source: row.source,
       notes: row.notes,
       isDefault: row.is_default,
@@ -335,7 +335,7 @@ export async function getPrecursorFactor(req: Request, res: Response): Promise<v
       id: row.id,
       materialType: row.material_type,
       productionRoute: row.production_route,
-      factorKgCo2PerKg: parseFloat(row.factor_kg_co2_per_kg),
+      factorKgCo2PerKg: Number.parseFloat(row.factor_kg_co2_per_kg),
       source: row.source,
       notes: row.notes,
       isDefault: row.is_default,
@@ -462,7 +462,7 @@ export async function getStandardEmissionFactors(req: Request, res: Response): P
       activityType: row.activity_type,
       scope: row.scope,
       unit: row.unit,
-      factorValue: parseFloat(row.factor_value),
+      factorValue: Number.parseFloat(row.factor_value),
       factorUnit: row.factor_unit,
       source: row.source,
       region: row.region,
@@ -636,7 +636,7 @@ export async function getGridEF(req: Request, res: Response): Promise<void> {
      WHERE (country ILIKE $1 OR region ILIKE $1) AND year = $2
      ORDER BY created_at DESC
      LIMIT 1`,
-    [`%${country}%`, parseInt(year)]
+    [`%${country}%`, Number.parseInt(year, 10)]
   );
 
   if (result.rows.length === 0) {
@@ -653,7 +653,7 @@ export async function getGridEF(req: Request, res: Response): Promise<void> {
       region: row.region,
       gridName: row.grid_name,
       year: row.year,
-      factorKgCo2PerKwh: parseFloat(row.factor_kg_co2_per_kwh),
+      factorKgCo2PerKwh: Number.parseFloat(row.factor_kg_co2_per_kwh),
       source: row.source,
       validFrom: row.valid_from,
       validTo: row.valid_to,
@@ -682,7 +682,7 @@ export async function getGridEFHistory(req: Request, res: Response): Promise<voi
       region: row.region,
       gridName: row.grid_name,
       year: row.year,
-      factorKgCo2PerKwh: parseFloat(row.factor_kg_co2_per_kwh),
+      factorKgCo2PerKwh: Number.parseFloat(row.factor_kg_co2_per_kwh),
       source: row.source,
       validFrom: row.valid_from,
       validTo: row.valid_to,
@@ -787,7 +787,7 @@ export async function getPrecursorDefaults(req: Request, res: Response): Promise
       id: row.id,
       materialType: row.material_type,
       productionRoute: row.production_route,
-      factorKgCo2PerKg: parseFloat(row.factor_kg_co2_per_kg),
+      factorKgCo2PerKg: Number.parseFloat(row.factor_kg_co2_per_kg),
       source: row.source,
       notes: row.notes,
     })),
@@ -823,7 +823,7 @@ export async function getProjectPrecursorFactors(req: Request, res: Response): P
         id: defaultFactor.id,
         materialType: defaultFactor.material_type,
         productionRoute: defaultFactor.production_route,
-        factorKgCo2PerKg: parseFloat(override.factor_kg_co2_per_kg),
+        factorKgCo2PerKg: Number.parseFloat(override.factor_kg_co2_per_kg),
         source: override.source,
         isOverridden: true,
         overrideId: override.id,
@@ -835,7 +835,7 @@ export async function getProjectPrecursorFactors(req: Request, res: Response): P
       id: defaultFactor.id,
       materialType: defaultFactor.material_type,
       productionRoute: defaultFactor.production_route,
-      factorKgCo2PerKg: parseFloat(defaultFactor.factor_kg_co2_per_kg),
+      factorKgCo2PerKg: Number.parseFloat(defaultFactor.factor_kg_co2_per_kg),
       source: defaultFactor.source,
       isOverridden: false,
     };
@@ -947,7 +947,7 @@ export async function getStandardEFs(req: Request, res: Response): Promise<void>
       activityType: row.activity_type,
       scope: row.scope,
       unit: row.unit,
-      factorValue: parseFloat(row.factor_value),
+      factorValue: Number.parseFloat(row.factor_value),
       factorUnit: row.factor_unit,
       source: row.source,
       region: row.region,

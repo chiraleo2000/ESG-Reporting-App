@@ -350,7 +350,7 @@ export class EmbeddingService {
       emissionFactorId: row.emission_factor_id,
       factorName: row.factor_name,
       category: row.category,
-      factorValue: parseFloat(row.factor_value),
+      factorValue: Number.parseFloat(row.factor_value),
       factorUnit: row.factor_unit,
       similarity: row.similarity,
     }));
@@ -453,11 +453,11 @@ export class EmbeddingService {
 
     const row = stats.rows[0];
     return {
-      documentCount: parseInt(row.document_count),
-      activityEmbeddingCount: parseInt(row.activity_embedding_count),
-      emissionFactorEmbeddingCount: parseInt(row.ef_embedding_count),
-      conversationCount: parseInt(row.conversation_count),
-      cacheHitRate: parseFloat(row.avg_cache_hits),
+      documentCount: Number.parseInt(row.document_count, 10),
+      activityEmbeddingCount: Number.parseInt(row.activity_embedding_count, 10),
+      emissionFactorEmbeddingCount: Number.parseInt(row.ef_embedding_count, 10),
+      conversationCount: Number.parseInt(row.conversation_count, 10),
+      cacheHitRate: Number.parseFloat(row.avg_cache_hits),
     };
   }
 

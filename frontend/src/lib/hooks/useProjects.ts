@@ -55,7 +55,7 @@ export function useProjects(): UseProjectsResult {
   }, []);
 
   useEffect(() => {
-    fetchProjects();
+    void fetchProjects();
   }, [fetchProjects]);
 
   const createProject = useCallback(async (data: Partial<Project>): Promise<string | null> => {

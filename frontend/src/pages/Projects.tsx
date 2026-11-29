@@ -134,7 +134,7 @@ export const Projects: React.FC = () => {
 
   // Load projects on mount
   useEffect(() => {
-    loadProjects();
+    void loadProjects();
   }, []);
 
   const loadProjects = async () => {
@@ -312,7 +312,7 @@ export const Projects: React.FC = () => {
   };
 
   const openProjectDetails = (project: Project) => {
-    navigate(`/projects/${project.id}`);
+    void navigate(`/projects/${project.id}`);
   };
 
   // Filter projects
@@ -574,7 +574,7 @@ export const Projects: React.FC = () => {
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleArchiveProject(project);
+                          void handleArchiveProject(project);
                         }}
                       />
                       <IconButton
@@ -602,7 +602,7 @@ export const Projects: React.FC = () => {
         title="Create New Project"
         size="lg"
       >
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleCreateProject(); }}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void handleCreateProject(); }}>
           <Input
             label="Project Name"
             placeholder="e.g., Carbon Footprint Assessment 2024"
@@ -642,7 +642,7 @@ export const Projects: React.FC = () => {
               type="number"
               required
               value={formData.baselineYear}
-              onChange={(e) => setFormData(prev => ({ ...prev, baselineYear: parseInt(e.target.value) }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, baselineYear: Number.parseInt(e.target.value, 10) }))}
               min={2000}
               max={2100}
             />
@@ -651,15 +651,15 @@ export const Projects: React.FC = () => {
               type="number"
               required
               value={formData.reportingYear}
-              onChange={(e) => setFormData(prev => ({ ...prev, reportingYear: parseInt(e.target.value) }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, reportingYear: Number.parseInt(e.target.value, 10) }))}
               min={2000}
               max={2100}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+            <p className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
               Reporting Standards
-            </label>
+            </p>
             <div className="grid grid-cols-2 gap-2">
               {standardsOptions.map((standard) => (
                 <label
@@ -702,7 +702,7 @@ export const Projects: React.FC = () => {
         title="Edit Project"
         size="lg"
       >
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleUpdateProject(); }}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void handleUpdateProject(); }}>
           <Input
             label="Project Name"
             placeholder="e.g., Carbon Footprint Assessment 2024"
@@ -742,7 +742,7 @@ export const Projects: React.FC = () => {
               type="number"
               required
               value={formData.baselineYear}
-              onChange={(e) => setFormData(prev => ({ ...prev, baselineYear: parseInt(e.target.value) }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, baselineYear: Number.parseInt(e.target.value, 10) }))}
               min={2000}
               max={2100}
             />
@@ -751,15 +751,15 @@ export const Projects: React.FC = () => {
               type="number"
               required
               value={formData.reportingYear}
-              onChange={(e) => setFormData(prev => ({ ...prev, reportingYear: parseInt(e.target.value) }))}
+              onChange={(e) => setFormData(prev => ({ ...prev, reportingYear: Number.parseInt(e.target.value, 10) }))}
               min={2000}
               max={2100}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
+            <p className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
               Reporting Standards
-            </label>
+            </p>
             <div className="grid grid-cols-2 gap-2">
               {standardsOptions.map((standard) => (
                 <label

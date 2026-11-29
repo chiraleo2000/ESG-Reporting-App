@@ -73,7 +73,7 @@ export const DataSources: React.FC = () => {
       setSources([]);
       return;
     }
-    load(currentProject.id);
+    void load(currentProject.id);
   }, [currentProject?.id]);
 
   const parsedConfig = useMemo(() => {

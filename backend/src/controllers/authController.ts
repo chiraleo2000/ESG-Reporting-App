@@ -623,7 +623,7 @@ export async function getUsers(req: Request, res: Response): Promise<void> {
     `SELECT COUNT(*) FROM users ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   params.push(Number(limit), offset);
   const result = await db.query(

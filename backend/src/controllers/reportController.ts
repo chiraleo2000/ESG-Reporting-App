@@ -58,7 +58,7 @@ export async function generateReport(req: Request, res: Response): Promise<void>
     [projectId]
   );
 
-  if (parseInt(activityCount.rows[0].count) === 0) {
+  if (Number.parseInt(activityCount.rows[0].count, 10) === 0) {
     throw new BadRequestError('No calculated activities found. Please calculate emissions first.');
   }
 
@@ -266,7 +266,7 @@ export async function getReports(req: Request, res: Response): Promise<void> {
     `SELECT COUNT(*) FROM reports ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   params.push(Number(limit), offset);
   const result = await db.query(
@@ -701,8 +701,8 @@ export async function getBatchStatus(req: Request, res: Response): Promise<void>
         batchId,
         status: 'completed',
         progress: 100,
-        totalReports: parseInt(row.total),
-        generatedReports: parseInt(row.completed),
+        totalReports: Number.parseInt(row.total, 10),
+        generatedReports: Number.parseInt(row.completed, 10),
       },
     });
     return;
@@ -789,7 +789,7 @@ export async function getProjectReports(req: Request, res: Response): Promise<vo
     `SELECT COUNT(*) FROM reports ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   params.push(Number(limit), offset);
   const result = await db.query(

@@ -197,7 +197,7 @@ export const DataExport: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchProjects();
+    void fetchProjects();
   }, [fetchProjects]);
 
   const handleExport = async () => {
@@ -318,20 +318,16 @@ export const DataExport: React.FC = () => {
             {/* Project Selection */}
             <div className="flex gap-4">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-                  Project
-                </label>
                 <Select
+                  label="Project"
                   options={projects}
                   value={selectedProject}
                   onChange={(e) => setSelectedProject(e.target.value)}
                 />
               </div>
               <div className="flex-1">
-                <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">
-                  Format
-                </label>
                 <Select
+                  label="Format"
                   options={[
                     { value: 'xlsx', label: 'Excel (.xlsx)' },
                     { value: 'csv', label: 'CSV (.csv)' },
@@ -346,18 +342,20 @@ export const DataExport: React.FC = () => {
 
             {/* Data Type Selection */}
             <div>
-              <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
+              <p className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-3">
                 Select Data to Export
-              </label>
+              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {exportOptions.map((option) => {
                   const Icon = option.icon;
                   const isSelected = selectedTypes.includes(option.id);
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={option.id}
                       onClick={() => toggleType(option.id)}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                      aria-pressed={isSelected}
+                      className={`w-full text-left p-4 rounded-xl border-2 cursor-pointer transition-all ${
                         isSelected
                           ? 'border-grass-500 bg-grass-50 dark:bg-grass-900/20'
                           : 'border-grass-100 dark:border-earth-700 hover:border-grass-300'
@@ -386,7 +384,7 @@ export const DataExport: React.FC = () => {
                           {isSelected && <CheckCircle className="w-4 h-4 text-white" />}
                         </div>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>

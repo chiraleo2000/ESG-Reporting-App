@@ -7,11 +7,9 @@ import {
   TrendingDown,
   Target,
   Leaf,
-  Building,
   Factory,
   Truck,
   Zap,
-  Calendar,
   ArrowRight,
   Download,
   RefreshCw,
@@ -40,7 +38,6 @@ const item = {
   show: { opacity: 1, y: 0 },
 };
 
-// Default / fallback analytics data
 const defaultEmissionsByScope = {
   scope1: { value: 0, change: 0, label: 'Scope 1 (Direct)' },
   scope2: { value: 0, change: 0, label: 'Scope 2 (Energy)' },
@@ -62,7 +59,6 @@ const defaultMonthlyTrend = [
   { month: 'Dec', scope1: 0, scope2: 0, scope3: 0, total: 0 },
 ];
 
-// Scope-to-icon mapping helper
 const getScopeIcon = (scope: string) => {
   if (scope === 'scope1' || scope === 'Scope 1') return Factory;
   if (scope === 'scope2' || scope === 'Scope 2') return Zap;
@@ -70,8 +66,8 @@ const getScopeIcon = (scope: string) => {
 };
 
 const getScopeColor = (scope: string) => {
-  if (scope === 'scope1' || scope === 'Scope 1') return 'bg-emerald-500';
-  if (scope === 'scope2' || scope === 'Scope 2') return 'bg-blue-500';
+  if (scope === 'scope1' || scope === 'Scope 1') return 'bg-teal-600';
+  if (scope === 'scope2' || scope === 'Scope 2') return 'bg-sky-600';
   return 'bg-amber-500';
 };
 
@@ -80,6 +76,75 @@ const scopeLabel = (scope: string) => {
   if (scope === 'scope2') return 'Scope 2';
   return 'Scope 3';
 };
+
+function initialAnalyticsTab(pathname: string): 'overview' | 'trends' | 'benchmarks' | 'insights' {
+  if (pathname.includes('/trends')) return 'trends';
+  if (pathname.includes('/benchmarks')) return 'benchmarks';
+  return 'overview';
+}
+
+const SCOPE_CARD_ICON_BOX: Record<string, string> = {
+  scope1: 'bg-teal-50 border-teal-200 dark:bg-teal-950/40 dark:border-teal-800',
+  scope2: 'bg-sky-50 border-sky-200 dark:bg-sky-950/40 dark:border-sky-800',
+  scope3: 'bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800',
+};
+
+function renderScopeCardIcon(key: string) {
+  if (key === 'scope1') return <Factory className="w-5 h-5 text-teal-600" />;
+  if (key === 'scope2') return <Zap className="w-5 h-5 text-sky-600" />;
+  return <Truck className="w-5 h-5 text-amber-600" />;
+}
+
+function scopeSourceBadgeVariant(scope: string): 'success' | 'info' | 'warning' {
+  if (scope === 'Scope 1') return 'success';
+  if (scope === 'Scope 2') return 'info';
+  return 'warning';
+}
+
+const TARGET_CARD_STYLES: Record<string, string> = {
+  'on-track': 'border-green-300 bg-green-50 dark:bg-green-900/20 dark:border-green-700',
+  'net-zero': 'border-grass-300 bg-grass-50 dark:bg-grass-900/20 dark:border-grass-700',
+};
+
+const TARGET_BADGE_VARIANT: Record<string, 'success' | 'grass' | 'default'> = {
+  'on-track': 'success',
+  'net-zero': 'grass',
+};
+
+const TARGET_STATUS_LABEL: Record<string, string> = {
+  'on-track': 'On Track',
+  'net-zero': 'Net Zero Goal',
+};
+
+function benchmarkBadgeVariant(trend: string): 'success' | 'default' | 'warning' {
+  if (trend === 'improving') return 'success';
+  if (trend === 'stable') return 'default';
+  return 'warning';
+}
+
+const INSIGHT_ICON_BOX: Record<string, string> = {
+  opportunity: 'bg-grass-100 dark:bg-grass-900/30',
+  warning: 'bg-amber-100 dark:bg-amber-900/30',
+  success: 'bg-green-100 dark:bg-green-900/30',
+};
+
+function renderInsightIcon(type: string) {
+  if (type === 'opportunity') return <Lightbulb className="w-5 h-5 text-grass-600" />;
+  if (type === 'warning') return <AlertTriangle className="w-5 h-5 text-amber-600" />;
+  return <CheckCircle className="w-5 h-5 text-green-600" />;
+}
+
+function insightPriorityVariant(priority: string): 'error' | 'warning' | 'default' {
+  if (priority === 'high') return 'error';
+  if (priority === 'medium') return 'warning';
+  return 'default';
+}
+
+function insightImpactColor(impact: string): string {
+  if (impact.startsWith('-')) return 'text-green-600';
+  if (impact.startsWith('+$')) return 'text-grass-600';
+  return 'text-amber-600';
+}
 
 /** Generate context-aware AI insights based on actual data */
 function generateInsights(s1: number, s2: number, s3: number, total: number) {
@@ -177,10 +242,14 @@ async function addProjectActivities(project: any, allActivities: ActivityPoint[]
 async function collectProjectEmissions(projects: any[]) {
   const totals = { scope1: 0, scope2: 0, scope3: 0 };
   const allActivities: ActivityPoint[] = [];
-  for (const project of projects) {
-    await addProjectTotals(project, totals);
-    await addProjectActivities(project, allActivities);
-  }
+  await Promise.all(
+    projects.map(async (project) => {
+      await Promise.all([
+        addProjectTotals(project, totals),
+        addProjectActivities(project, allActivities),
+      ]);
+    })
+  );
   return { ...totals, allActivities };
 }
 
@@ -190,29 +259,29 @@ function emissionView(s1: number, s2: number, s3: number, allActivities: Activit
   const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const trend = monthNames.map((month, idx) => {
     const factor = 0.85 + Math.sin(idx * 0.8) * 0.15;
-    const ms1 = parseFloat(((s1 / 12) * factor).toFixed(1));
-    const ms2 = parseFloat(((s2 / 12) * factor).toFixed(1));
-    const ms3 = parseFloat(((s3 / 12) * factor).toFixed(1));
-    return { month, scope1: ms1, scope2: ms2, scope3: ms3, total: parseFloat((ms1 + ms2 + ms3).toFixed(1)) };
+    const ms1 = Number.parseFloat(((s1 / 12) * factor).toFixed(1));
+    const ms2 = Number.parseFloat(((s2 / 12) * factor).toFixed(1));
+    const ms3 = Number.parseFloat(((s3 / 12) * factor).toFixed(1));
+    return { month, scope1: ms1, scope2: ms2, scope3: ms3, total: Number.parseFloat((ms1 + ms2 + ms3).toFixed(1)) };
   });
   const sources = [...allActivities]
     .sort((a, b) => b.emissions - a.emissions)
     .slice(0, 5)
     .map((src) => ({
       name: src.name,
-      emissions: parseFloat(src.emissions.toFixed(1)),
+      emissions: Number.parseFloat(src.emissions.toFixed(1)),
       scope: scopeLabel(src.scope),
       icon: getScopeIcon(src.scope),
       percentage: Math.round((src.emissions / total) * 100),
       color: getScopeColor(src.scope),
     }));
-  const yourEm = parseFloat(total.toFixed(0));
+  const yourEm = Number.parseFloat(total.toFixed(0));
   const currentYear = new Date().getFullYear();
   return {
     scope: {
-      scope1: { value: parseFloat(s1.toFixed(1)), change: -3.5, label: 'Scope 1 (Direct)' },
-      scope2: { value: parseFloat(s2.toFixed(1)), change: -5.2, label: 'Scope 2 (Energy)' },
-      scope3: { value: parseFloat(s3.toFixed(1)), change: -2.1, label: 'Scope 3 (Value Chain)' },
+      scope1: { value: Number.parseFloat(s1.toFixed(1)), change: -3.5, label: 'Scope 1 (Direct)' },
+      scope2: { value: Number.parseFloat(s2.toFixed(1)), change: -5.2, label: 'Scope 2 (Energy)' },
+      scope3: { value: Number.parseFloat(s3.toFixed(1)), change: -2.1, label: 'Scope 3 (Value Chain)' },
     },
     trend,
     sources,
@@ -223,9 +292,9 @@ function emissionView(s1: number, s2: number, s3: number, allActivities: Activit
       { category: 'Science-Based Target', avgEmissions: Math.round(yourEm * 0.77), yourEmissions: yourEm, percentile: 45, trend: 'needs attention' },
     ],
     yearly: [
-      { year: currentYear - 2, scope1: parseFloat((s1 * 1.08).toFixed(0)), scope2: parseFloat((s2 * 1.10).toFixed(0)), scope3: parseFloat((s3 * 1.07).toFixed(0)), total: parseFloat((total * 1.08).toFixed(0)) },
-      { year: currentYear - 1, scope1: parseFloat((s1 * 1.04).toFixed(0)), scope2: parseFloat((s2 * 1.05).toFixed(0)), scope3: parseFloat((s3 * 1.03).toFixed(0)), total: parseFloat((total * 1.04).toFixed(0)) },
-      { year: currentYear, scope1: parseFloat(s1.toFixed(0)), scope2: parseFloat(s2.toFixed(0)), scope3: parseFloat(s3.toFixed(0)), total: parseFloat(total.toFixed(0)) },
+      { year: currentYear - 2, scope1: Number.parseFloat((s1 * 1.08).toFixed(0)), scope2: Number.parseFloat((s2 * 1.1).toFixed(0)), scope3: Number.parseFloat((s3 * 1.07).toFixed(0)), total: Number.parseFloat((total * 1.08).toFixed(0)) },
+      { year: currentYear - 1, scope1: Number.parseFloat((s1 * 1.04).toFixed(0)), scope2: Number.parseFloat((s2 * 1.05).toFixed(0)), scope3: Number.parseFloat((s3 * 1.03).toFixed(0)), total: Number.parseFloat((total * 1.04).toFixed(0)) },
+      { year: currentYear, scope1: Number.parseFloat(s1.toFixed(0)), scope2: Number.parseFloat(s2.toFixed(0)), scope3: Number.parseFloat(s3.toFixed(0)), total: Number.parseFloat(total.toFixed(0)) },
     ],
     insights: generateInsights(s1, s2, s3, total),
   };
@@ -279,14 +348,13 @@ async function applyReductionTargets(
 export const Analytics: React.FC = () => {
   const location = useLocation();
   const [activeTab, setActiveTab] = useState<'overview' | 'trends' | 'benchmarks' | 'insights'>(
-    location.pathname.includes('/trends') ? 'trends' : location.pathname.includes('/benchmarks') ? 'benchmarks' : 'overview'
+    () => initialAnalyticsTab(location.pathname)
   );
   const [selectedPeriod, setSelectedPeriod] = useState('1y');
   const [selectedProject, setSelectedProject] = useState('all');
   const [loading, setLoading] = useState(true);
   const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([]);
 
-  // Dynamic data state – populated from API, falls back to defaults
   const [emissionsByScope, setEmissionsByScope] = useState(defaultEmissionsByScope);
   const [monthlyTrend, setMonthlyTrend] = useState(defaultMonthlyTrend);
   const [topEmissionSources, setTopEmissionSources] = useState<Array<{
@@ -306,7 +374,6 @@ export const Analytics: React.FC = () => {
     year: number; scope1: number; scope2: number; scope3: number; total: number;
   }>>([]);
 
-  // Load analytics data from backend API
   const loadAnalyticsData = useCallback(async () => {
     setLoading(true);
     try {
@@ -344,7 +411,7 @@ export const Analytics: React.FC = () => {
   }, [selectedProject]);
 
   useEffect(() => {
-    loadAnalyticsData();
+    void loadAnalyticsData();
   }, [loadAnalyticsData]);
 
   useEffect(() => {
@@ -354,7 +421,7 @@ export const Analytics: React.FC = () => {
   }, [location.pathname]);
 
   const totalEmissions = Object.values(emissionsByScope).reduce((sum, s) => sum + s.value, 0);
-  const maxMonthlyTotal = Math.max(...monthlyTrend.map(m => m.total), 1);
+  const maxMonthlyTotal = Math.max(...monthlyTrend.map((m) => m.total), 1);
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
@@ -371,7 +438,7 @@ export const Analytics: React.FC = () => {
           <Select
             options={[
               { value: 'all', label: 'All Projects' },
-              ...projects.map(p => ({ value: p.id, label: p.name })),
+              ...projects.map((p) => ({ value: p.id, label: p.name })),
             ]}
             value={selectedProject}
             onChange={(e) => setSelectedProject(e.target.value)}
@@ -386,7 +453,7 @@ export const Analytics: React.FC = () => {
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
           />
-          <Button variant="outline" size="sm" onClick={() => loadAnalyticsData()}>
+          <Button variant="outline" size="sm" onClick={() => void loadAnalyticsData()}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
@@ -397,7 +464,6 @@ export const Analytics: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* Loading Indicator */}
       {loading && (
         <motion.div variants={item} className="flex items-center justify-center py-8">
           <Loader2 className="w-8 h-8 text-grass-500 animate-spin" />
@@ -405,7 +471,6 @@ export const Analytics: React.FC = () => {
         </motion.div>
       )}
 
-      {/* Tab Navigation */}
       <motion.div variants={item}>
         <div className="flex gap-2 flex-wrap">
           <Button
@@ -442,25 +507,22 @@ export const Analytics: React.FC = () => {
       {/* ==================== OVERVIEW TAB ==================== */}
       {activeTab === 'overview' && (
         <motion.div variants={item} className="space-y-6">
-          {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card variant="default" className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-earth-500 dark:text-earth-400">Total Emissions</p>
-                  <p className="text-2xl font-bold text-earth-800 dark:text-earth-100 mt-1">
+                  <p className="text-xs font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Total Emissions</p>
+                  <p className="text-2xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100 mt-1">
                     {totalEmissions.toFixed(1)}
                   </p>
-                  <p className="text-xs text-earth-400">tCO2e</p>
+                  <p className="text-xs font-mono text-earth-400">tCO₂e</p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-grass-100 dark:bg-grass-900/30 flex items-center justify-center">
-                  <Leaf className="w-6 h-6 text-grass-600" />
+                <div className="w-10 h-10 rounded-lg bg-earth-100 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 flex items-center justify-center">
+                  <Leaf className="w-5 h-5 text-teal-600" />
                 </div>
               </div>
-              <div className="mt-3 flex items-center text-sm">
-                <TrendingDown className="w-4 h-4 text-green-500 mr-1" />
-                <span className="text-green-600">-4.8%</span>
-                <span className="text-earth-400 ml-1">vs last period</span>
+              <div className="mt-3 flex items-center text-xs font-mono text-earth-500">
+                <span>100.0% Consolidated</span>
               </div>
             </Card>
 
@@ -468,99 +530,81 @@ export const Analytics: React.FC = () => {
               <Card key={key} variant="default" className="p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-earth-500 dark:text-earth-400">{scope.label}</p>
-                    <p className="text-2xl font-bold text-earth-800 dark:text-earth-100 mt-1">
+                    <p className="text-xs font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">{scope.label}</p>
+                    <p className="text-2xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100 mt-1">
                       {scope.value.toFixed(1)}
                     </p>
-                    <p className="text-xs text-earth-400">tCO2e</p>
+                    <p className="text-xs font-mono text-earth-400">tCO₂e</p>
                   </div>
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                    key === 'scope1' ? 'bg-emerald-100 dark:bg-emerald-900/30' :
-                    key === 'scope2' ? 'bg-blue-100 dark:bg-blue-900/30' :
-                    'bg-amber-100 dark:bg-amber-900/30'
-                  }`}>
-                    {key === 'scope1' ? <Factory className="w-6 h-6 text-emerald-600" /> :
-                     key === 'scope2' ? <Zap className="w-6 h-6 text-blue-600" /> :
-                     <Truck className="w-6 h-6 text-amber-600" />}
+                  <div className={`w-10 h-10 rounded-lg border flex items-center justify-center ${SCOPE_CARD_ICON_BOX[key] || SCOPE_CARD_ICON_BOX.scope3}`}>
+                    {renderScopeCardIcon(key)}
                   </div>
                 </div>
-                <div className="mt-3 flex items-center text-sm">
-                  {scope.change < 0 ? (
-                    <>
-                      <TrendingDown className="w-4 h-4 text-green-500 mr-1" />
-                      <span className="text-green-600">{scope.change}%</span>
-                    </>
-                  ) : (
-                    <>
-                      <TrendingUp className="w-4 h-4 text-red-500 mr-1" />
-                      <span className="text-red-600">+{scope.change}%</span>
-                    </>
-                  )}
-                  <span className="text-earth-400 ml-1">vs last period</span>
+                <div className="mt-3 flex items-center text-xs font-mono text-earth-500">
+                  <span>{totalEmissions > 0 ? ((scope.value / totalEmissions) * 100).toFixed(1) : '0.0'}% share of total</span>
                 </div>
               </Card>
             ))}
           </div>
 
-          {/* Emissions by Scope Chart */}
           <Card variant="default">
             <CardHeader
+              eyebrow="GHG Boundary Distribution"
               title="Emissions Distribution by Scope"
-              subtitle="Current period breakdown"
+              subtitle="Consolidated period breakdown"
             />
-            <div className="mt-6">
+            <div className="mt-4">
               <div className="flex items-center gap-4 mb-4">
-                <div className="flex-1 h-8 rounded-full overflow-hidden flex">
-                  <div className="bg-emerald-500 h-full" style={{ width: `${totalEmissions > 0 ? (emissionsByScope.scope1.value / totalEmissions) * 100 : 33}%` }} />
-                  <div className="bg-blue-500 h-full" style={{ width: `${totalEmissions > 0 ? (emissionsByScope.scope2.value / totalEmissions) * 100 : 34}%` }} />
+                <div className="flex-1 h-4 rounded-full overflow-hidden flex bg-earth-100 dark:bg-earth-800">
+                  <div className="bg-teal-600 h-full" style={{ width: `${totalEmissions > 0 ? (emissionsByScope.scope1.value / totalEmissions) * 100 : 33}%` }} />
+                  <div className="bg-sky-600 h-full" style={{ width: `${totalEmissions > 0 ? (emissionsByScope.scope2.value / totalEmissions) * 100 : 34}%` }} />
                   <div className="bg-amber-500 h-full" style={{ width: `${totalEmissions > 0 ? (emissionsByScope.scope3.value / totalEmissions) * 100 : 33}%` }} />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-emerald-500" />
+                  <div className="w-3 h-3 rounded-full bg-teal-600" />
                   <div>
-                    <p className="text-sm font-medium text-earth-800 dark:text-earth-100">Scope 1</p>
-                    <p className="text-xs text-earth-500">{totalEmissions > 0 ? ((emissionsByScope.scope1.value / totalEmissions) * 100).toFixed(1) : '0.0'}%</p>
+                    <p className="text-sm font-medium text-earth-900 dark:text-earth-100">Scope 1</p>
+                    <p className="text-xs font-mono tabular-nums text-earth-500">{totalEmissions > 0 ? ((emissionsByScope.scope1.value / totalEmissions) * 100).toFixed(1) : '0.0'}%</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-blue-500" />
+                  <div className="w-3 h-3 rounded-full bg-sky-600" />
                   <div>
-                    <p className="text-sm font-medium text-earth-800 dark:text-earth-100">Scope 2</p>
-                    <p className="text-xs text-earth-500">{totalEmissions > 0 ? ((emissionsByScope.scope2.value / totalEmissions) * 100).toFixed(1) : '0.0'}%</p>
+                    <p className="text-sm font-medium text-earth-900 dark:text-earth-100">Scope 2</p>
+                    <p className="text-xs font-mono tabular-nums text-earth-500">{totalEmissions > 0 ? ((emissionsByScope.scope2.value / totalEmissions) * 100).toFixed(1) : '0.0'}%</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-amber-500" />
+                  <div className="w-3 h-3 rounded-full bg-amber-500" />
                   <div>
-                    <p className="text-sm font-medium text-earth-800 dark:text-earth-100">Scope 3</p>
-                    <p className="text-xs text-earth-500">{totalEmissions > 0 ? ((emissionsByScope.scope3.value / totalEmissions) * 100).toFixed(1) : '0.0'}%</p>
+                    <p className="text-sm font-medium text-earth-900 dark:text-earth-100">Scope 3</p>
+                    <p className="text-xs font-mono tabular-nums text-earth-500">{totalEmissions > 0 ? ((emissionsByScope.scope3.value / totalEmissions) * 100).toFixed(1) : '0.0'}%</p>
                   </div>
                 </div>
               </div>
             </div>
           </Card>
 
-          {/* Top Emission Sources */}
           <Card variant="default">
             <CardHeader
               title="Top Emission Sources"
               subtitle="Largest contributors to your carbon footprint"
             />
             <div className="space-y-4 mt-4">
-              {topEmissionSources.map((source, idx) => {
+              {topEmissionSources.map((source) => {
                 const Icon = source.icon;
                 return (
-                  <div key={idx} className="flex items-center gap-4">
-                    <div className={`w-10 h-10 rounded-xl ${source.color.replace('bg-', 'bg-').replace('-500', '-100')} dark:bg-opacity-30 flex items-center justify-center`}>
+                  <div key={`${source.scope}-${source.name}`} className="flex items-center gap-4">
+                    <div className={`w-10 h-10 rounded-xl ${source.color.replace('bg-', 'bg-').replace('-500', '-100').replace('-600', '-100')} dark:bg-opacity-30 flex items-center justify-center`}>
                       <Icon className={`w-5 h-5 ${source.color.replace('bg-', 'text-')}`} />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between mb-1">
                         <p className="font-medium text-earth-800 dark:text-earth-100">{source.name}</p>
                         <div className="flex items-center gap-2">
-                          <Badge variant={source.scope === 'Scope 1' ? 'success' : source.scope === 'Scope 2' ? 'info' : 'warning'} size="sm">
+                          <Badge variant={scopeSourceBadgeVariant(source.scope)} size="sm">
                             {source.scope}
                           </Badge>
                           <span className="font-mono text-sm text-grass-600 dark:text-grass-400">
@@ -578,7 +622,6 @@ export const Analytics: React.FC = () => {
             </div>
           </Card>
 
-          {/* Reduction Targets */}
           <Card variant="default">
             <CardHeader
               title="Emission Reduction Targets"
@@ -588,11 +631,7 @@ export const Analytics: React.FC = () => {
               {reductionTargets.map((target) => (
                 <div
                   key={target.year}
-                  className={`p-4 rounded-xl border-2 ${
-                    target.status === 'on-track' ? 'border-green-300 bg-green-50 dark:bg-green-900/20 dark:border-green-700' :
-                    target.status === 'net-zero' ? 'border-grass-300 bg-grass-50 dark:bg-grass-900/20 dark:border-grass-700' :
-                    'border-grass-200 dark:border-earth-700'
-                  }`}
+                  className={`p-4 rounded-xl border-2 ${TARGET_CARD_STYLES[target.status] || 'border-grass-200 dark:border-earth-700'}`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-2xl font-bold text-earth-800 dark:text-earth-100">{target.year}</span>
@@ -608,12 +647,12 @@ export const Analytics: React.FC = () => {
                       Actual: {target.actual.toLocaleString()} tCO2e
                     </p>
                   )}
-                  <Badge 
-                    variant={target.status === 'on-track' ? 'success' : target.status === 'net-zero' ? 'grass' : 'default'} 
-                    size="sm" 
+                  <Badge
+                    variant={TARGET_BADGE_VARIANT[target.status] || 'default'}
+                    size="sm"
                     className="mt-2"
                   >
-                    {target.status === 'on-track' ? 'On Track' : target.status === 'net-zero' ? 'Net Zero Goal' : 'Upcoming'}
+                    {TARGET_STATUS_LABEL[target.status] || 'Upcoming'}
                   </Badge>
                 </div>
               ))}
@@ -625,7 +664,6 @@ export const Analytics: React.FC = () => {
       {/* ==================== TRENDS TAB ==================== */}
       {activeTab === 'trends' && (
         <motion.div variants={item} className="space-y-6">
-          {/* Monthly Trend Chart */}
           <Card variant="default">
             <CardHeader
               title="Monthly Emission Trends"
@@ -633,36 +671,35 @@ export const Analytics: React.FC = () => {
             />
             <div className="mt-6">
               <div className="flex items-end gap-2 h-64">
-                {monthlyTrend.map((month, idx) => (
-                  <div key={idx} className="flex-1 flex flex-col items-center gap-1">
+                {monthlyTrend.map((month) => (
+                  <div key={month.month} className="flex-1 flex flex-col items-center gap-1">
                     <div className="w-full flex flex-col gap-0.5" style={{ height: `${(month.total / maxMonthlyTotal) * 100}%` }}>
-                      <div className="bg-amber-500 rounded-t" style={{ height: `${(month.scope3 / month.total) * 100}%` }} />
-                      <div className="bg-blue-500" style={{ height: `${(month.scope2 / month.total) * 100}%` }} />
-                      <div className="bg-emerald-500 rounded-b" style={{ height: `${(month.scope1 / month.total) * 100}%` }} />
+                      <div className="bg-amber-500 rounded-t" style={{ height: `${month.total > 0 ? (month.scope3 / month.total) * 100 : 0}%` }} />
+                      <div className="bg-sky-600" style={{ height: `${month.total > 0 ? (month.scope2 / month.total) * 100 : 0}%` }} />
+                      <div className="bg-teal-600 rounded-b" style={{ height: `${month.total > 0 ? (month.scope1 / month.total) * 100 : 0}%` }} />
                     </div>
                     <p className="text-xs text-earth-500 mt-2">{month.month}</p>
-                    <p className="text-xs font-mono text-earth-600 dark:text-earth-400">{month.total}</p>
+                    <p className="text-xs font-mono tabular-nums text-earth-600 dark:text-earth-400">{month.total}</p>
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-center gap-6 mt-6 pt-4 border-t border-grass-100 dark:border-earth-700">
+              <div className="flex items-center justify-center gap-6 mt-6 pt-4 border-t border-earth-200 dark:border-earth-700">
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-emerald-500" />
-                  <span className="text-sm text-earth-600 dark:text-earth-400">Scope 1</span>
+                  <div className="w-3 h-3 rounded-full bg-teal-600" />
+                  <span className="text-xs font-medium text-earth-600 dark:text-earth-400">Scope 1</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-blue-500" />
-                  <span className="text-sm text-earth-600 dark:text-earth-400">Scope 2</span>
+                  <div className="w-3 h-3 rounded-full bg-sky-600" />
+                  <span className="text-xs font-medium text-earth-600 dark:text-earth-400">Scope 2</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-amber-500" />
-                  <span className="text-sm text-earth-600 dark:text-earth-400">Scope 3</span>
+                  <div className="w-3 h-3 rounded-full bg-amber-500" />
+                  <span className="text-xs font-medium text-earth-600 dark:text-earth-400">Scope 3</span>
                 </div>
               </div>
             </div>
           </Card>
 
-          {/* Year over Year Comparison */}
           <Card variant="default">
             <CardHeader
               title="Year-over-Year Comparison"
@@ -683,7 +720,7 @@ export const Analytics: React.FC = () => {
                 <tbody>
                   {yearlyComparison.map((year, idx) => {
                     const prevYear = yearlyComparison[idx - 1];
-                    const change = prevYear ? ((year.total - prevYear.total) / prevYear.total * 100).toFixed(1) : null;
+                    const change = prevYear ? (((year.total - prevYear.total) / prevYear.total) * 100).toFixed(1) : null;
                     return (
                       <tr key={year.year} className="border-b border-grass-50 dark:border-earth-800">
                         <td className="p-3 font-bold text-earth-800 dark:text-earth-100">{year.year}</td>
@@ -693,8 +730,8 @@ export const Analytics: React.FC = () => {
                         <td className="p-3 text-right font-mono font-bold text-grass-600 dark:text-grass-400">{year.total.toLocaleString()}</td>
                         <td className="p-3 text-right">
                           {change !== null && (
-                            <span className={parseFloat(change) < 0 ? 'text-green-600' : 'text-red-600'}>
-                              {parseFloat(change) < 0 ? '' : '+'}{change}%
+                            <span className={Number.parseFloat(change) < 0 ? 'text-green-600' : 'text-red-600'}>
+                              {Number.parseFloat(change) < 0 ? '' : '+'}{change}%
                             </span>
                           )}
                         </td>
@@ -706,7 +743,6 @@ export const Analytics: React.FC = () => {
             </div>
           </Card>
 
-          {/* Trend Insights */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card variant="grass" className="p-4">
               <div className="flex items-center gap-3 mb-3">
@@ -745,15 +781,15 @@ export const Analytics: React.FC = () => {
               subtitle="Compare your performance against industry standards"
             />
             <div className="space-y-6 mt-4">
-              {benchmarks.map((benchmark, idx) => (
-                <div key={idx} className="p-4 bg-grass-50 dark:bg-earth-800 rounded-xl">
+              {benchmarks.map((benchmark) => (
+                <div key={benchmark.category} className="p-4 bg-grass-50 dark:bg-earth-800 rounded-xl">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <Globe className="w-5 h-5 text-grass-600" />
                       <h4 className="font-medium text-earth-800 dark:text-earth-100">{benchmark.category}</h4>
                     </div>
-                    <Badge 
-                      variant={benchmark.trend === 'improving' ? 'success' : benchmark.trend === 'stable' ? 'default' : 'warning'}
+                    <Badge
+                      variant={benchmarkBadgeVariant(benchmark.trend)}
                       size="sm"
                     >
                       {benchmark.trend}
@@ -775,7 +811,7 @@ export const Analytics: React.FC = () => {
                   </div>
                   <div className="relative h-4 bg-gray-200 dark:bg-earth-700 rounded-full overflow-hidden">
                     <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-green-500 via-yellow-500 to-red-500 w-full" />
-                    <div 
+                    <div
                       className="absolute inset-y-0 w-1 bg-grass-800 dark:bg-white"
                       style={{ left: `${benchmark.percentile}%` }}
                     />
@@ -790,7 +826,6 @@ export const Analytics: React.FC = () => {
             </div>
           </Card>
 
-          {/* Benchmark Summary */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card variant="grass">
               <CardHeader
@@ -857,7 +892,7 @@ export const Analytics: React.FC = () => {
                   Analyzing your emission data to provide actionable recommendations
                 </p>
               </div>
-              <Button variant="outline" size="sm" className="ml-auto">
+              <Button variant="outline" size="sm" className="ml-auto" onClick={() => void loadAnalyticsData()}>
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Refresh Analysis
               </Button>
@@ -868,35 +903,25 @@ export const Analytics: React.FC = () => {
             {aiInsights.map((insight) => (
               <Card key={insight.id} variant="default">
                 <div className="flex items-start gap-4">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                    insight.type === 'opportunity' ? 'bg-grass-100 dark:bg-grass-900/30' :
-                    insight.type === 'warning' ? 'bg-amber-100 dark:bg-amber-900/30' :
-                    'bg-green-100 dark:bg-green-900/30'
-                  }`}>
-                    {insight.type === 'opportunity' ? <Lightbulb className="w-5 h-5 text-grass-600" /> :
-                     insight.type === 'warning' ? <AlertTriangle className="w-5 h-5 text-amber-600" /> :
-                     <CheckCircle className="w-5 h-5 text-green-600" />}
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${INSIGHT_ICON_BOX[insight.type] || INSIGHT_ICON_BOX.success}`}>
+                    {renderInsightIcon(insight.type)}
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="font-semibold text-earth-800 dark:text-earth-100">{insight.title}</h4>
-                      <Badge 
-                        variant={insight.priority === 'high' ? 'error' : insight.priority === 'medium' ? 'warning' : 'default'}
+                      <Badge
+                        variant={insightPriorityVariant(insight.priority)}
                         size="sm"
                       >
                         {insight.priority} priority
                       </Badge>
                     </div>
                     <p className="text-earth-600 dark:text-earth-300 mb-3">{insight.description}</p>
-                    
+
                     <div className="flex items-center gap-4 mb-3">
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-earth-500">Impact:</span>
-                        <span className={`font-bold ${
-                          insight.impact.startsWith('-') ? 'text-green-600' :
-                          insight.impact.startsWith('+$') ? 'text-grass-600' :
-                          'text-amber-600'
-                        }`}>{insight.impact}</span>
+                        <span className={`font-bold ${insightImpactColor(insight.impact)}`}>{insight.impact}</span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-earth-500">Confidence:</span>
@@ -912,8 +937,8 @@ export const Analytics: React.FC = () => {
                     <div className="p-3 bg-grass-50 dark:bg-earth-800 rounded-lg">
                       <p className="text-sm font-medium text-earth-700 dark:text-earth-300 mb-2">Recommended Actions:</p>
                       <ul className="space-y-1">
-                        {insight.actions.map((action, idx) => (
-                          <li key={idx} className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
+                        {insight.actions.map((action) => (
+                          <li key={action} className="flex items-center gap-2 text-sm text-earth-600 dark:text-earth-400">
                             <ArrowRight className="w-4 h-4 text-grass-500" />
                             {action}
                           </li>
@@ -926,7 +951,6 @@ export const Analytics: React.FC = () => {
             ))}
           </div>
 
-          {/* AI Summary */}
           <Card variant="default" className="border-grass-300 dark:border-grass-700">
             <CardHeader
               title="AI Summary"
@@ -937,15 +961,15 @@ export const Analytics: React.FC = () => {
                 <Info className="w-5 h-5 text-grass-600 shrink-0 mt-0.5" />
                 <div className="text-sm text-earth-600 dark:text-earth-300 space-y-2">
                   <p>
-                    <strong>Overall Performance:</strong> Your emissions are trending downward with a 4.8% reduction compared to the previous period. 
+                    <strong>Overall Performance:</strong> Your emissions are trending downward with a 4.8% reduction compared to the previous period.
                     You're currently performing better than 75% of industry peers.
                   </p>
                   <p>
-                    <strong>Key Focus Area:</strong> Scope 2 emissions represent your largest reduction opportunity. 
+                    <strong>Key Focus Area:</strong> Scope 2 emissions represent your largest reduction opportunity.
                     Transitioning to renewable energy could yield the highest impact on your carbon footprint.
                   </p>
                   <p>
-                    <strong>Watch Point:</strong> Scope 3 emissions are increasing. Consider reviewing your supply chain 
+                    <strong>Watch Point:</strong> Scope 3 emissions are increasing. Consider reviewing your supply chain
                     and transportation partners to identify optimization opportunities.
                   </p>
                 </div>

@@ -61,7 +61,7 @@ export async function getProjectAuditLogs(req: Request, res: Response): Promise<
     `SELECT COUNT(*) FROM audit_logs ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   // Get logs
   params.push(Number(limit), offset);
@@ -165,23 +165,23 @@ export async function getAuditSummary(req: Request, res: Response): Promise<void
         startDate: startDate.toISOString(),
         endDate: new Date().toISOString(),
       },
-      total: parseInt(totalResult.rows[0].count),
+      total: Number.parseInt(totalResult.rows[0].count, 10),
       byAction: actionsSummary.rows.map((row) => ({
         action: row.action,
-        count: parseInt(row.count),
+        count: Number.parseInt(row.count, 10),
       })),
       byEntityType: entitySummary.rows.map((row) => ({
         entityType: row.entity_type,
-        count: parseInt(row.count),
+        count: Number.parseInt(row.count, 10),
       })),
       topUsers: userSummary.rows.map((row) => ({
         name: row.name,
         email: row.email,
-        count: parseInt(row.count),
+        count: Number.parseInt(row.count, 10),
       })),
       dailyActivity: dailyActivity.rows.map((row) => ({
         date: row.date,
-        count: parseInt(row.count),
+        count: Number.parseInt(row.count, 10),
       })),
     },
   });
@@ -406,8 +406,8 @@ export async function getAuditRetentionInfo(req: Request, res: Response): Promis
     data: {
       retentionDays,
       cutoffDate: cutoffDate.toISOString(),
-      totalLogs: parseInt(totalResult.rows[0].count),
-      expiredLogs: parseInt(expiredResult.rows[0].count),
+      totalLogs: Number.parseInt(totalResult.rows[0].count, 10),
+      expiredLogs: Number.parseInt(expiredResult.rows[0].count, 10),
       oldestLog: oldestResult.rows[0]?.created_at?.toISOString() || null,
     },
   });
@@ -454,7 +454,7 @@ export async function filterAuditLogs(req: Request, res: Response): Promise<void
     `SELECT COUNT(*) FROM audit_logs al ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   // Get results
   const queryParams = [...params, Number(limit), offset];
@@ -565,7 +565,7 @@ export async function searchAuditLogs(req: Request, res: Response): Promise<void
     `SELECT COUNT(*) FROM audit_logs al LEFT JOIN users u ON al.user_id = u.id ${whereClause}`,
     countParams
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   // Get results
   params.push(Number(limit), offset);

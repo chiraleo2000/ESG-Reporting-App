@@ -210,7 +210,7 @@ export async function getProjectSignatures(req: Request, res: Response): Promise
      WHERE r.project_id = $1`,
     [projectId]
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   const result = await db.query(
     `SELECT s.id, s.report_id, s.signature_type, s.signature_hash,

@@ -927,4 +927,4 @@ async function seedSugarFactory() {
 }
 
 // Run seed
-seedSugarFactory();
+void seedSugarFactory();

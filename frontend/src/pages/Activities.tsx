@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from '@/lib/motion';
 import {
   Plus,
   Search,
-  Filter,
   Download,
   Upload,
   Zap,
@@ -14,13 +13,9 @@ import {
   Plane,
   Building2,
   Leaf,
-  Calendar,
-  MoreVertical,
   Edit,
-  Copy,
   Trash,
   Calculator,
-  Eye,
   FileSpreadsheet,
   RefreshCw,
   AlertCircle,
@@ -29,29 +24,29 @@ import {
   Sparkles,
   Loader2,
 } from 'lucide-react';
-import { Card, CardHeader } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Input, Select, Checkbox } from '@/components/ui/Input';
-import { Badge, ScopeBadge, StatusBadge } from '@/components/ui/Badge';
+import { Badge, ScopeBadge, TierBadge } from '@/components/ui/Badge';
 import { Modal, ModalFooter } from '@/components/ui/Modal';
-import { EmptyActivities } from '@/components/ui/EmptyState';
-import { FileUpload, FilePreviewList } from '@/components/ui/FileUpload';
+import { Progress } from '@/components/ui/Progress';
+import { FileUpload } from '@/components/ui/FileUpload';
 import { EmissionCalculator } from '@/components/ui/EmissionCalculator';
 import {
   Table,
   TableHeader,
   TableBody,
+  TableFooter,
   TableHead,
   TableRow,
   TableCell,
   TableEmpty,
 } from '@/components/ui/Table';
-import { Tabs, TabsList, TabsTrigger, TabsContent, TabWithBadge } from '@/components/ui/Tabs';
+import { Tabs, TabsList, TabsContent, TabWithBadge } from '@/components/ui/Tabs';
 import { activitiesApi, filesApi, projectsApi, calculationsApi } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
-import { useAuthStore } from '@/store/authStore';
+import { computeLedgerSummary, formatTonnes } from '@/lib/carbonFormat';
 
-// Activity categories with icons
 const activityCategories = [
   { id: 'stationary_combustion', name: 'Stationary Combustion', icon: Factory, scope: 'scope1' },
   { id: 'mobile_combustion', name: 'Mobile Combustion', icon: Truck, scope: 'scope1' },
@@ -69,7 +64,6 @@ const activityCategories = [
   { id: 'use_of_products', name: 'Use of Sold Products', icon: Building2, scope: 'scope3' },
 ];
 
-// Scope 3 categories mapping
 const scope3Categories = [
   { value: 'purchased_goods', label: 'Cat 1: Purchased Goods & Services' },
   { value: 'capital_goods', label: 'Cat 2: Capital Goods' },
@@ -87,17 +81,16 @@ const scope3Categories = [
   { value: 'franchises', label: 'Cat 14: Franchises' },
 ];
 
-// Animation variants
 const container = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.05 },
+    transition: { staggerChildren: 0.04 },
   },
 };
 
 const item = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 12 },
   show: { opacity: 1, y: 0 },
 };
 
@@ -137,63 +130,69 @@ function emptyActivityDescription(activityCount: number): string {
 
 function ActivitySummary({
   projectId,
-  totalEmissions,
-  activityCount,
-  calculatedCount,
+  activities,
   saving,
   onCalculateAll,
 }: Readonly<{
   projectId: string;
-  totalEmissions: number;
-  activityCount: number;
-  calculatedCount: number;
+  activities: Activity[];
   saving: boolean;
   onCalculateAll: () => void;
 }>) {
   if (!projectId) return null;
+  const summary = computeLedgerSummary(activities);
+  const totalTonnes = summary.totalKg / 1000;
+
   return (
     <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-4 gap-4">
       <Card variant="default" padding="sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-grass-100 dark:bg-earth-700 flex items-center justify-center">
-            <Leaf className="w-5 h-5 text-grass-600 dark:text-grass-400" />
+        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Ledger Total (CO₂e)</p>
+        <p className="mt-1 text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">
+          {formatTonnes(totalTonnes, 4)} <span className="text-xs font-normal text-earth-500">tCO₂e</span>
+        </p>
+        <p className="mt-1 text-xs font-mono text-earth-500">
+          {Math.round(summary.totalKg).toLocaleString('en-US')} kgCO₂e
+        </p>
+      </Card>
+
+      <Card variant="default" padding="sm">
+        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Scope Reconciliation</p>
+        <div className="mt-1.5 space-y-1 text-xs font-mono tabular-nums">
+          <div className="flex items-center justify-between">
+            <span className="text-teal-700 dark:text-teal-300">S1 Direct</span>
+            <span>{formatTonnes(summary.scope1Kg / 1000)} t</span>
           </div>
-          <div>
-            <p className="text-sm text-earth-500 dark:text-earth-400">Total Emissions</p>
-            <p className="text-xl font-bold text-earth-800 dark:text-earth-100">
-              {(totalEmissions / 1000).toFixed(2)} <span className="text-sm font-normal">tCO₂e</span>
-            </p>
+          <div className="flex items-center justify-between">
+            <span className="text-sky-700 dark:text-sky-300">S2 Energy</span>
+            <span>{formatTonnes(summary.scope2Kg / 1000)} t</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-amber-700 dark:text-amber-300">S3 Chain</span>
+            <span>{formatTonnes(summary.scope3Kg / 1000)} t</span>
           </div>
         </div>
       </Card>
+
       <Card variant="default" padding="sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-            <Factory className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <p className="text-sm text-earth-500 dark:text-earth-400">Total Activities</p>
-            <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{activityCount}</p>
-          </div>
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Audit Coverage</p>
+          <span className="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">
+            {summary.calculatedCount}/{summary.totalCount}
+          </span>
         </div>
+        <Progress value={summary.coveragePct} max={100} size="sm" variant="grass" />
+        <p className="mt-2 text-xs font-mono text-earth-500">
+          {summary.pendingCount} pending · {summary.errorCount} errors
+        </p>
       </Card>
-      <Card variant="default" padding="sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-            <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
-          </div>
-          <div>
-            <p className="text-sm text-earth-500 dark:text-earth-400">Calculated</p>
-            <p className="text-xl font-bold text-earth-800 dark:text-earth-100">{calculatedCount}</p>
-          </div>
-        </div>
-      </Card>
-      <Card variant="default" padding="sm">
+
+      <Card variant="default" padding="sm" className="flex flex-col justify-between">
+        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 mb-2">Batch Engine</p>
         <Button
           variant="primary"
-          className="w-full h-full"
+          className="w-full"
           onClick={onCalculateAll}
-          disabled={saving || activityCount === 0}
+          disabled={saving || summary.totalCount === 0}
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Calculator className="w-4 h-4" />}
           Calculate All Emissions
@@ -229,35 +228,38 @@ function ActivityTableBody({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-grass-600" />
-        <span className="ml-2 text-earth-500">Loading activities...</span>
+        <Loader2 className="w-7 h-7 animate-spin text-teal-600" />
+        <span className="ml-2 text-sm font-mono text-earth-500">Loading carbon ledger...</span>
       </div>
     );
   }
   if (!selectedProjectId) {
     return (
       <div className="text-center py-12">
-        <Building2 className="w-12 h-12 mx-auto text-earth-400 mb-4" />
-        <h3 className="text-lg font-medium text-earth-700 dark:text-earth-300 mb-2">Select a Project</h3>
-        <p className="text-earth-500">Choose a project to view and manage activities</p>
+        <Building2 className="w-11 h-11 mx-auto text-earth-400 mb-3" />
+        <h3 className="text-base font-medium text-earth-700 dark:text-earth-300 mb-1">Select a Project</h3>
+        <p className="text-sm text-earth-500">Choose a project boundary to view and manage carbon ledger activities</p>
       </div>
     );
   }
+
+  const filteredTotalKg = filteredActivities.reduce((sum, a) => sum + (a.totalEmissionsKgCo2e || 0), 0);
+
   return (
     <Table variant="default">
       <TableHeader>
         <TableRow>
-          <TableHead className="w-12">
+          <TableHead className="w-10">
             <Checkbox
               checked={selectedActivities.length === filteredActivities.length && filteredActivities.length > 0}
               onChange={onToggleAll}
             />
           </TableHead>
-          <TableHead sortable>Activity</TableHead>
-          <TableHead sortable>Type</TableHead>
-          <TableHead sortable>Value</TableHead>
+          <TableHead sortable>Activity & Source</TableHead>
           <TableHead sortable>Scope</TableHead>
-          <TableHead sortable>Emissions</TableHead>
+          <TableHead>Tier / DQI</TableHead>
+          <TableHead numeric sortable>Quantity</TableHead>
+          <TableHead numeric sortable>Emissions (tCO₂e)</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="w-12">Actions</TableHead>
         </TableRow>
@@ -265,7 +267,7 @@ function ActivityTableBody({
       <TableBody>
         {filteredActivities.length === 0 ? (
           <TableEmpty
-            icon={<Leaf className="w-12 h-12" />}
+            icon={<Leaf className="w-11 h-11" />}
             title="No activities found"
             description={emptyActivityDescription(activityCount)}
             colSpan={8}
@@ -284,6 +286,22 @@ function ActivityTableBody({
           ))
         )}
       </TableBody>
+      {filteredActivities.length > 0 && (
+        <TableFooter>
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={5} className="text-xs uppercase tracking-wider text-earth-600 dark:text-earth-300">
+              Filtered Ledger Total ({filteredActivities.length} {filteredActivities.length === 1 ? 'entry' : 'entries'})
+            </TableCell>
+            <TableCell numeric className="text-teal-700 dark:text-teal-300">
+              <div>{(filteredTotalKg / 1000).toFixed(4)} tCO₂e</div>
+              <div className="text-[11px] font-normal text-earth-500">
+                {Math.round(filteredTotalKg).toLocaleString('en-US')} kgCO₂e
+              </div>
+            </TableCell>
+            <TableCell colSpan={2} />
+          </TableRow>
+        </TableFooter>
+      )}
     </Table>
   );
 }
@@ -310,30 +328,31 @@ function ActivityRow({
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-grass-100 dark:bg-earth-700 flex items-center justify-center">
-            <Icon className="w-4 h-4 text-grass-600 dark:text-grass-400" />
+          <div className="w-8 h-8 rounded-lg bg-earth-100 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 flex items-center justify-center shrink-0">
+            <Icon className="w-4 h-4 text-teal-700 dark:text-teal-300" />
           </div>
-          <div>
-            <p className="font-medium text-earth-800 dark:text-earth-100">{activity.name}</p>
-            {activity.description && (
-              <p className="text-xs text-earth-500 line-clamp-1">{activity.description}</p>
-            )}
+          <div className="min-w-0">
+            <p className="font-medium text-earth-900 dark:text-earth-100 truncate">{activity.name}</p>
+            <p className="text-[11px] font-mono text-earth-500 capitalize truncate">
+              {activity.activityType.replace(/_/g, ' ')}
+              {activity.dataSource ? ` · ${activity.dataSource}` : ''}
+            </p>
           </div>
         </div>
       </TableCell>
       <TableCell>
-        <span className="text-sm text-earth-600 dark:text-earth-400 capitalize">
-          {activity.activityType.replace(/_/g, ' ')}
+        <ScopeBadge scope={activity.scope} size="sm" />
+      </TableCell>
+      <TableCell>
+        <TierBadge tier={activity.tierLevel} quality={activity.dataQualityScore} />
+      </TableCell>
+      <TableCell numeric>
+        <span className="font-medium text-earth-900 dark:text-earth-100">
+          {activity.quantity.toLocaleString('en-US')}
         </span>
+        <span className="text-xs text-earth-500 ml-1">{activity.unit}</span>
       </TableCell>
-      <TableCell>
-        <span className="font-medium text-earth-800 dark:text-earth-100">{activity.quantity.toLocaleString()}</span>
-        <span className="text-sm text-earth-500 ml-1">{activity.unit}</span>
-      </TableCell>
-      <TableCell>
-        <ScopeBadge scope={activity.scope} />
-      </TableCell>
-      <TableCell>
+      <TableCell numeric>
         <ActivityEmissions kilograms={activity.totalEmissionsKgCo2e} />
       </TableCell>
       <TableCell>
@@ -351,13 +370,16 @@ function ActivityRow({
 
 function ActivityEmissions({ kilograms }: Readonly<{ kilograms?: number }>) {
   if (!kilograms) {
-    return <span className="text-earth-400">—</span>;
+    return <span className="text-earth-400 font-mono">—</span>;
   }
   return (
-    <>
-      <span className="font-medium text-grass-600 dark:text-grass-400">{(kilograms / 1000).toFixed(4)}</span>
-      <span className="text-xs text-earth-500 ml-1">tCO₂e</span>
-    </>
+    <div>
+      <span className="font-semibold text-teal-700 dark:text-teal-300">{(kilograms / 1000).toFixed(4)}</span>
+      <span className="text-[11px] text-earth-500 ml-1">tCO₂e</span>
+      <div className="text-[11px] text-earth-400">
+        {Math.round(kilograms).toLocaleString('en-US')} kg
+      </div>
+    </div>
   );
 }
 
@@ -369,7 +391,7 @@ function statusVariant(status: string): 'grass' | 'error' | 'default' {
 
 function ActivityStatus({ status }: Readonly<{ status: string }>) {
   return (
-    <Badge variant={statusVariant(status)}>
+    <Badge variant={statusVariant(status)} size="sm">
       {status === 'calculated' && <CheckCircle className="w-3 h-3" />}
       {status === 'pending' && <Clock className="w-3 h-3" />}
       {status === 'error' && <AlertCircle className="w-3 h-3" />}
@@ -379,7 +401,6 @@ function ActivityStatus({ status }: Readonly<{ status: string }>) {
 }
 
 export const Activities: React.FC = () => {
-  // State
   const [activities, setActivities] = useState<Activity[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -400,7 +421,6 @@ export const Activities: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
 
-  // Form state
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -416,17 +436,13 @@ export const Activities: React.FC = () => {
     notes: '',
   });
 
-  // Real-time calculation state
   const [calculatedEmissions, setCalculatedEmissions] = useState(0);
+  const [previewFactor, setPreviewFactor] = useState(0);
 
-  // Get auth state
-  const { token } = useAuthStore();
-
-  // Emission factors for real-time calculation preview
   const emissionFactors: Record<string, Record<string, number>> = {
     stationary_combustion: { 'kWh': 0.184, 'l': 2.68, 'm3': 2.02, 'kg': 2.42 },
     mobile_combustion: { 'l': 2.31, 'km': 0.17 },
-    purchased_electricity: { 'kWh': 0.42, 'MWh': 420 },
+    purchased_electricity: { 'kWh': 0.4561, 'MWh': 456.1 },
     purchased_heat_steam: { 'kWh': 0.18, 'MWh': 180 },
     business_travel: { 'km': 0.195, 'miles': 0.314 },
     employee_commuting: { 'km': 0.17, 'miles': 0.274 },
@@ -440,33 +456,31 @@ export const Activities: React.FC = () => {
     use_of_products: { 'kWh': 0.42 },
   };
 
-  // Load projects on mount
   useEffect(() => {
-    loadProjects();
+    void loadProjects();
   }, []);
 
-  // Load activities when project changes
   useEffect(() => {
     if (selectedProjectId) {
-      loadActivities();
+      void loadActivities();
     }
   }, [selectedProjectId]);
 
-  // Real-time emission calculation
   useEffect(() => {
-    const numValue = parseFloat(formData.quantity) || 0;
+    const numValue = Number.parseFloat(formData.quantity) || 0;
     const activityFactors = emissionFactors[formData.activityType] || {};
     const factor = activityFactors[formData.unit] || 0;
-    setCalculatedEmissions(numValue * factor / 1000); // Convert to tCO2e
+    setPreviewFactor(factor);
+    setCalculatedEmissions((numValue * factor) / 1000);
   }, [formData.quantity, formData.activityType, formData.unit]);
 
   const loadProjects = async () => {
     try {
       const response = await projectsApi.getAll();
       if (response.success && response.data) {
-        const projectData = response.data as Project[];
+        const raw = response.data as { projects?: Project[] } | Project[];
+        const projectData = Array.isArray(raw) ? raw : raw.projects || [];
         setProjects(projectData);
-        // Auto-select first project if available
         if (projectData.length > 0 && !selectedProjectId) {
           setSelectedProjectId(projectData[0].id);
         }
@@ -476,7 +490,7 @@ export const Activities: React.FC = () => {
     }
   };
 
-  const loadActivities = async () => {
+  const loadActivities = useCallback(async () => {
     if (!selectedProjectId) return;
 
     setLoading(true);
@@ -485,7 +499,8 @@ export const Activities: React.FC = () => {
     try {
       const response = await activitiesApi.getByProject(selectedProjectId);
       if (response.success && response.data) {
-        setActivities(response.data as Activity[]);
+        const raw = response.data as { activities?: Activity[] } | Activity[];
+        setActivities(Array.isArray(raw) ? raw : raw.activities || []);
       } else {
         setError(response.error || 'Failed to load activities');
       }
@@ -495,7 +510,7 @@ export const Activities: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedProjectId]);
 
   const handleCreateActivity = async () => {
     if (!selectedProjectId) {
@@ -518,7 +533,7 @@ export const Activities: React.FC = () => {
         scope: formData.scope,
         scope3Category: formData.scope === 'scope3' ? formData.scope3Category : undefined,
         activityType: formData.activityType,
-        quantity: parseFloat(formData.quantity),
+        quantity: Number.parseFloat(formData.quantity),
         unit: formData.unit,
         source: formData.source || undefined,
         tierLevel: formData.tierLevel,
@@ -529,7 +544,6 @@ export const Activities: React.FC = () => {
       const response = await activitiesApi.createForProject(selectedProjectId, payload);
 
       if (response.success) {
-        // Reset form and close modal
         setFormData({
           name: '',
           description: '',
@@ -545,7 +559,6 @@ export const Activities: React.FC = () => {
           notes: '',
         });
         setShowAddModal(false);
-        // Reload activities
         await loadActivities();
       } else {
         setError(response.error || 'Failed to create activity');
@@ -571,7 +584,7 @@ export const Activities: React.FC = () => {
         scope: formData.scope,
         scope3Category: formData.scope === 'scope3' ? formData.scope3Category : undefined,
         activityType: formData.activityType,
-        quantity: parseFloat(formData.quantity),
+        quantity: Number.parseFloat(formData.quantity),
         unit: formData.unit,
         source: formData.source || undefined,
         tierLevel: formData.tierLevel,
@@ -616,9 +629,7 @@ export const Activities: React.FC = () => {
     if (!confirm(`Are you sure you want to delete ${selectedActivities.length} activities?`)) return;
 
     try {
-      for (const id of selectedActivities) {
-        await activitiesApi.delete(id);
-      }
+      await Promise.all(selectedActivities.map((id) => activitiesApi.delete(id)));
       setSelectedActivities([]);
       await loadActivities();
     } catch (err) {
@@ -660,7 +671,7 @@ export const Activities: React.FC = () => {
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
+        a.remove();
       }
     } catch (err) {
       setError('Failed to export activities');
@@ -687,15 +698,12 @@ export const Activities: React.FC = () => {
     setShowEditModal(true);
   };
 
-  // Filter activities
   const filteredActivities = activities.filter((activity) => {
     const matchesSearch =
       activity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (activity.description && activity.description.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesScope =
-      selectedScope === 'all' || activity.scope === selectedScope;
-    const matchesTab =
-      activeTab === 'all' || activity.calculationStatus === activeTab;
+      Boolean(activity.description?.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesScope = selectedScope === 'all' || activity.scope === selectedScope;
+    const matchesTab = activeTab === 'all' || activity.calculationStatus === activeTab;
     return matchesSearch && matchesScope && matchesTab;
   });
 
@@ -725,29 +733,24 @@ export const Activities: React.FC = () => {
     );
   };
 
-  // Calculate totals
-  const totalEmissions = activities.reduce((sum, a) => sum + (a.totalEmissionsKgCo2e || 0), 0);
-  const calculatedCount = activities.filter(a => a.calculationStatus === 'calculated').length;
-
   return (
     <motion.div
       variants={container}
       initial="hidden"
       animate="show"
-      className="space-y-6"
+      className="space-y-5"
     >
       {/* Page Header */}
       <motion.div variants={item} className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-earth-800 dark:text-earth-100">
-            Activities
+          <h1 className="text-2xl font-bold tracking-tight text-earth-900 dark:text-earth-100">
+            Activity Carbon Ledger
           </h1>
-          <p className="text-earth-500 dark:text-earth-400 mt-1">
-            Track and manage emission-generating activities with real-time calculations
+          <p className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+            Double-entry activity log with emission factor traceability, calculation tier, and DQI audit status
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Project Selector */}
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
@@ -758,7 +761,7 @@ export const Activities: React.FC = () => {
                 label: p.name,
               })),
             ]}
-            className="w-64"
+            className="w-56"
           />
           <Button variant="outline" size="sm" onClick={() => setShowCalculatorModal(true)}>
             <Calculator className="w-4 h-4" />
@@ -766,13 +769,13 @@ export const Activities: React.FC = () => {
           </Button>
           <Button variant="outline" size="sm" onClick={() => setShowUploadModal(true)}>
             <Upload className="w-4 h-4" />
-            Import Data
+            Import
           </Button>
-          <Button variant="outline" size="sm" onClick={() => handleExport('csv')}>
+          <Button variant="outline" size="sm" onClick={() => void handleExport('csv')}>
             <Download className="w-4 h-4" />
             Export
           </Button>
-          <Button variant="primary" onClick={() => setShowAddModal(true)} disabled={!selectedProjectId}>
+          <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} disabled={!selectedProjectId}>
             <Plus className="w-4 h-4" />
             Add Activity
           </Button>
@@ -781,9 +784,9 @@ export const Activities: React.FC = () => {
 
       {/* Error Alert */}
       {error && (
-        <motion.div variants={item} className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
-          <div className="flex items-center gap-2 text-red-700 dark:text-red-400">
-            <AlertCircle className="w-5 h-5" />
+        <motion.div variants={item} className="p-3.5 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-lg">
+          <div className="flex items-center gap-2 text-sm text-red-700 dark:text-red-300">
+            <AlertCircle className="w-4 h-4" />
             <span>{error}</span>
             <button onClick={() => setError(null)} className="ml-auto text-red-500 hover:text-red-700">×</button>
           </div>
@@ -792,16 +795,14 @@ export const Activities: React.FC = () => {
 
       <ActivitySummary
         projectId={selectedProjectId}
-        totalEmissions={totalEmissions}
-        activityCount={activities.length}
-        calculatedCount={calculatedCount}
+        activities={activities}
         saving={saving}
-        onCalculateAll={handleCalculateAll}
+        onCalculateAll={() => void handleCalculateAll()}
       />
 
-      {/* Activity Type Quick Stats */}
+      {/* Quick Activity Category Filter/Preset Strip */}
       <motion.div variants={item}>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
           {activityCategories.slice(0, 7).map((category) => {
             const Icon = category.icon;
             const count = activities.filter((a) => a.activityType === category.id).length;
@@ -812,18 +813,18 @@ export const Activities: React.FC = () => {
                 padding="sm"
                 hover
                 className="cursor-pointer"
-                onClick={() => setFormData(prev => ({ ...prev, activityType: category.id, scope: category.scope as any }))}
+                onClick={() => setFormData((prev) => ({ ...prev, activityType: category.id, scope: category.scope as any }))}
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-grass-100 dark:bg-earth-700 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-grass-600 dark:text-grass-400" />
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-earth-100 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4 text-teal-700 dark:text-teal-300" />
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-earth-800 dark:text-earth-100 truncate">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-earth-800 dark:text-earth-100 truncate">
                       {category.name}
                     </p>
-                    <p className="text-xs text-earth-500 dark:text-earth-400">
-                      {count} {count === 1 ? 'entry' : 'entries'}
+                    <p className="text-[11px] font-mono text-earth-500">
+                      {count} {count === 1 ? 'row' : 'rows'}
                     </p>
                   </div>
                 </div>
@@ -833,12 +834,11 @@ export const Activities: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* Filters & Table */}
+      {/* Filters & Ledger Table */}
       <motion.div variants={item}>
         <Card variant="default">
-          {/* Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
               <TabsList variant="default">
                 <TabWithBadge value="all" label="All" badge={statusCounts.all} />
                 <TabWithBadge value="pending" label="Pending" badge={statusCounts.pending} />
@@ -846,13 +846,13 @@ export const Activities: React.FC = () => {
                 <TabWithBadge value="error" label="Errors" badge={statusCounts.error} />
               </TabsList>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <Input
                   placeholder="Search activities..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   icon={<Search className="w-4 h-4" />}
-                  className="w-64"
+                  className="w-60"
                 />
                 <Select
                   value={selectedScope}
@@ -868,21 +868,21 @@ export const Activities: React.FC = () => {
                 <IconButton
                   icon={<RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />}
                   variant="outline"
-                  onClick={loadActivities}
+                  size="sm"
+                  onClick={() => void loadActivities()}
                   disabled={loading}
                 />
               </div>
             </div>
 
             <TabsContent value={activeTab} forceMount>
-              {/* Bulk Actions */}
               {selectedActivities.length > 0 && (
-                <div className="flex items-center gap-4 p-3 mb-4 bg-grass-50 dark:bg-earth-800 rounded-xl">
-                  <span className="text-sm text-earth-600 dark:text-earth-300">
+                <div className="flex items-center gap-4 p-2.5 mb-3 bg-earth-100 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
+                  <span className="text-xs font-mono font-medium text-earth-700 dark:text-earth-300">
                     {selectedActivities.length} selected
                   </span>
                   <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" className="text-red-600" onClick={handleBulkDelete}>
+                    <Button variant="outline" size="sm" className="text-red-600" onClick={() => void handleBulkDelete()}>
                       <Trash className="w-3 h-3" />
                       Delete Selected
                     </Button>
@@ -900,7 +900,7 @@ export const Activities: React.FC = () => {
                 onToggle={toggleActivity}
                 getIcon={getIcon}
                 onEdit={openEditModal}
-                onDelete={handleDeleteActivity}
+                onDelete={(id) => void handleDeleteActivity(id)}
               />
             </TabsContent>
           </Tabs>
@@ -911,29 +911,29 @@ export const Activities: React.FC = () => {
       <Modal
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
-        title="Add Activity"
+        title="Add Activity Ledger Entry"
         size="lg"
       >
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleCreateActivity(); }}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void handleCreateActivity(); }}>
           <Input
             label="Activity Name"
             placeholder="e.g., Office electricity consumption"
             required
             value={formData.name}
-            onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
           />
           <Input
             label="Description"
             placeholder="Additional details about this activity"
             value={formData.description}
-            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
           />
           <div className="grid grid-cols-2 gap-4">
             <Select
               label="Scope"
               required
               value={formData.scope}
-              onChange={(e) => setFormData(prev => ({ ...prev, scope: e.target.value as any }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, scope: e.target.value as any }))}
               options={[
                 { value: 'scope1', label: 'Scope 1 - Direct Emissions' },
                 { value: 'scope2', label: 'Scope 2 - Energy Indirect' },
@@ -945,7 +945,7 @@ export const Activities: React.FC = () => {
                 label="Scope 3 Category"
                 required
                 value={formData.scope3Category}
-                onChange={(e) => setFormData(prev => ({ ...prev, scope3Category: e.target.value }))}
+                onChange={(e) => setFormData((prev) => ({ ...prev, scope3Category: e.target.value }))}
                 options={[
                   { value: '', label: 'Select category...' },
                   ...scope3Categories,
@@ -957,9 +957,9 @@ export const Activities: React.FC = () => {
             label="Activity Type"
             required
             value={formData.activityType}
-            onChange={(e) => setFormData(prev => ({ ...prev, activityType: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, activityType: e.target.value }))}
             options={activityCategories
-              .filter(c => c.scope === formData.scope || formData.scope === 'scope3')
+              .filter((c) => c.scope === formData.scope || formData.scope === 'scope3')
               .map((c) => ({
                 value: c.id,
                 label: c.name,
@@ -972,14 +972,15 @@ export const Activities: React.FC = () => {
               step="any"
               placeholder="0"
               required
+              className="font-mono"
               value={formData.quantity}
-              onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, quantity: e.target.value }))}
             />
             <Select
               label="Unit"
               required
               value={formData.unit}
-              onChange={(e) => setFormData(prev => ({ ...prev, unit: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, unit: e.target.value }))}
               options={[
                 { value: 'kWh', label: 'kWh (Electricity)' },
                 { value: 'MWh', label: 'MWh (Electricity)' },
@@ -999,7 +1000,7 @@ export const Activities: React.FC = () => {
             <Select
               label="Calculation Tier"
               value={formData.tierLevel}
-              onChange={(e) => setFormData(prev => ({ ...prev, tierLevel: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, tierLevel: e.target.value }))}
               options={[
                 { value: 'tier1', label: 'Tier 1 - Default Factors' },
                 { value: 'tier2', label: 'Tier 2 - Country Specific' },
@@ -1009,7 +1010,7 @@ export const Activities: React.FC = () => {
             <Select
               label="Data Quality"
               value={formData.dataQualityScore}
-              onChange={(e) => setFormData(prev => ({ ...prev, dataQualityScore: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, dataQualityScore: e.target.value }))}
               options={[
                 { value: '', label: 'Select quality...' },
                 { value: 'high', label: 'High - Measured Data' },
@@ -1022,39 +1023,35 @@ export const Activities: React.FC = () => {
             label="Data Source"
             placeholder="e.g., Utility invoice, meter reading"
             value={formData.dataSource}
-            onChange={(e) => setFormData(prev => ({ ...prev, dataSource: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, dataSource: e.target.value }))}
           />
 
-          {/* Real-time Emissions Preview */}
-          <motion.div
-            className="p-4 rounded-xl bg-gradient-to-r from-grass-50 to-meadow-50 dark:from-grass-900/20 dark:to-meadow-900/20 border border-grass-200 dark:border-grass-800"
-            animate={{ scale: calculatedEmissions > 0 ? [1, 1.02, 1] : 1 }}
-            transition={{ duration: 0.3 }}
-          >
+          {/* Formula Preview */}
+          <div className="formula-block">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-grass-600" />
-                <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
-                  Estimated Emissions
+                <Sparkles className="w-4 h-4 text-teal-600" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-earth-600 dark:text-earth-300">
+                  Formula Preview
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-2xl font-bold text-grass-600 dark:text-grass-400">
+                <span className="text-xl font-bold text-teal-700 dark:text-teal-300">
                   {calculatedEmissions.toFixed(4)}
                 </span>
-                <span className="text-sm text-earth-500 ml-1">tCO₂e</span>
+                <span className="text-xs text-earth-500 ml-1">tCO₂e</span>
               </div>
             </div>
-            <p className="text-xs text-earth-500 mt-2">
-              Preview based on default emission factors. Actual calculation may vary.
+            <p className="text-[11px] text-earth-500 mt-1.5">
+              {(Number.parseFloat(formData.quantity) || 0).toLocaleString('en-US')} {formData.unit} × {previewFactor} kgCO₂e/{formData.unit} ÷ 1000 = {calculatedEmissions.toFixed(4)} tCO₂e
             </p>
-          </motion.div>
+          </div>
         </form>
         <ModalFooter>
           <Button variant="outline" onClick={() => setShowAddModal(false)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={handleCreateActivity} disabled={saving}>
+          <Button variant="primary" onClick={() => void handleCreateActivity()} disabled={saving}>
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             Add Activity
           </Button>
@@ -1068,26 +1065,26 @@ export const Activities: React.FC = () => {
         title="Edit Activity"
         size="lg"
       >
-        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); handleUpdateActivity(); }}>
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void handleUpdateActivity(); }}>
           <Input
             label="Activity Name"
             placeholder="e.g., Office electricity consumption"
             required
             value={formData.name}
-            onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
           />
           <Input
             label="Description"
             placeholder="Additional details about this activity"
             value={formData.description}
-            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
           />
           <div className="grid grid-cols-2 gap-4">
             <Select
               label="Scope"
               required
               value={formData.scope}
-              onChange={(e) => setFormData(prev => ({ ...prev, scope: e.target.value as any }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, scope: e.target.value as any }))}
               options={[
                 { value: 'scope1', label: 'Scope 1 - Direct Emissions' },
                 { value: 'scope2', label: 'Scope 2 - Energy Indirect' },
@@ -1099,7 +1096,7 @@ export const Activities: React.FC = () => {
                 label="Scope 3 Category"
                 required
                 value={formData.scope3Category}
-                onChange={(e) => setFormData(prev => ({ ...prev, scope3Category: e.target.value }))}
+                onChange={(e) => setFormData((prev) => ({ ...prev, scope3Category: e.target.value }))}
                 options={[
                   { value: '', label: 'Select category...' },
                   ...scope3Categories,
@@ -1111,7 +1108,7 @@ export const Activities: React.FC = () => {
             label="Activity Type"
             required
             value={formData.activityType}
-            onChange={(e) => setFormData(prev => ({ ...prev, activityType: e.target.value }))}
+            onChange={(e) => setFormData((prev) => ({ ...prev, activityType: e.target.value }))}
             options={activityCategories.map((c) => ({
               value: c.id,
               label: c.name,
@@ -1124,14 +1121,15 @@ export const Activities: React.FC = () => {
               step="any"
               placeholder="0"
               required
+              className="font-mono"
               value={formData.quantity}
-              onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, quantity: e.target.value }))}
             />
             <Select
               label="Unit"
               required
               value={formData.unit}
-              onChange={(e) => setFormData(prev => ({ ...prev, unit: e.target.value }))}
+              onChange={(e) => setFormData((prev) => ({ ...prev, unit: e.target.value }))}
               options={[
                 { value: 'kWh', label: 'kWh (Electricity)' },
                 { value: 'MWh', label: 'MWh (Electricity)' },
@@ -1152,7 +1150,7 @@ export const Activities: React.FC = () => {
           <Button variant="outline" onClick={() => { setShowEditModal(false); setEditingActivity(null); }}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={handleUpdateActivity} disabled={saving}>
+          <Button variant="primary" onClick={() => void handleUpdateActivity()} disabled={saving}>
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
             Save Changes
           </Button>
@@ -1167,18 +1165,13 @@ export const Activities: React.FC = () => {
         size="lg"
       >
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+          <div className="p-3.5 rounded-lg bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800">
             <div className="flex items-start gap-3">
-              <FileSpreadsheet className="w-5 h-5 text-blue-600 mt-0.5" />
+              <FileSpreadsheet className="w-5 h-5 text-sky-600 mt-0.5" />
               <div>
-                <p className="font-medium text-blue-800 dark:text-blue-200">
-                  Supported Formats
-                </p>
-                <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
-                  Upload Excel (.xlsx, .xls) or CSV files with activity data.
-                </p>
-                <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
-                  Required columns: name, scope, activity_type, quantity, unit
+                <p className="font-medium text-sky-900 dark:text-sky-100">Supported Formats</p>
+                <p className="text-xs text-sky-700 dark:text-sky-300 mt-1">
+                  Upload Excel (.xlsx, .xls) or CSV workbooks with columns: name, scope, activity_type, quantity, unit.
                 </p>
               </div>
             </div>
@@ -1190,15 +1183,13 @@ export const Activities: React.FC = () => {
             maxFiles={1}
             onUpload={async (files) => {
               setUploadedFiles(files);
-              // TODO: Implement file parsing and bulk create
-              console.log('Uploaded files:', files);
             }}
           />
 
-          <div className="flex items-center gap-4 p-3 rounded-lg bg-earth-50 dark:bg-earth-800">
+          <div className="flex items-center gap-3 p-3 rounded-lg bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
             <Checkbox />
             <div>
-              <p className="text-sm font-medium text-earth-700 dark:text-earth-300">
+              <p className="text-sm font-medium text-earth-800 dark:text-earth-200">
                 Auto-calculate emissions after import
               </p>
               <p className="text-xs text-earth-500">

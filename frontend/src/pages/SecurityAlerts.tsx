@@ -43,7 +43,7 @@ export const SecurityAlerts: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
 
   const handleResolve = async (id: string) => {

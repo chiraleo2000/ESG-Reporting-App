@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { auditLogsApi } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
-import { Card } from '@/components/ui/Card';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
 interface AuditRow {
   id: string;
@@ -25,17 +26,25 @@ export const AuditLog: React.FC = () => {
     }
     let cancelled = false;
     setLoading(true);
-    auditLogsApi.getByProject(currentProject.id).then((response) => {
-      if (cancelled) return;
-      if (!response.success) {
+    void auditLogsApi
+      .getByProject(currentProject.id)
+      .then((response) => {
+        if (cancelled) return;
+        if (!response.success) {
+          setRows([]);
+          setError(response.error || 'Could not load the audit log');
+        } else {
+          setError(null);
+          setRows(Array.isArray(response.data) ? (response.data as AuditRow[]) : []);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
         setRows([]);
-        setError(response.error || 'Could not load the audit log');
-      } else {
-        setError(null);
-        setRows(Array.isArray(response.data) ? response.data as AuditRow[] : []);
-      }
-      setLoading(false);
-    });
+        setError('Could not load the audit log');
+        setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -43,23 +52,69 @@ export const AuditLog: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold text-earth-800 dark:text-earth-100">Audit log</h1>
-      <p className="text-sm text-earth-500">Changes recorded for the project selected in the header.</p>
-      {error && <div role="alert" className="rounded-lg border border-error-500 bg-red-50 px-4 py-3 text-sm text-error-600">{error}</div>}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-earth-900 dark:text-earth-100">Audit log</h1>
+        <p className="text-sm text-earth-500 dark:text-earth-400">
+          Changes recorded for the project selected in the header.
+        </p>
+      </div>
+      {error && (
+        <div role="alert" className="rounded-lg border border-error-500 bg-red-50 dark:bg-red-950/30 px-4 py-3 text-sm text-error-600 dark:text-red-300">
+          {error}
+        </div>
+      )}
       <Card>
-        {loading && <p className="text-sm text-earth-500">Loading audit log…</p>}
+        <CardHeader
+          eyebrow="ISO 14064 Verification Trail"
+          title="Immutable Activity & Calculation Audit"
+          subtitle={currentProject ? `Boundary: ${currentProject.name}` : 'No project boundary selected'}
+          action={
+            rows.length > 0 ? (
+              <Badge variant="default" size="sm">
+                <span className="font-mono">{rows.length}</span> events
+              </Badge>
+            ) : undefined
+          }
+        />
+        {loading && <p className="text-sm font-mono text-earth-500">Loading audit log…</p>}
         {!currentProject && <p className="text-sm text-earth-500">Select a project to load its audit log.</p>}
         {currentProject && !loading && rows.length === 0 && !error && (
           <p className="text-sm text-earth-500">No audit entries for this project yet.</p>
         )}
-        <ul className="divide-y divide-earth-100 dark:divide-earth-700">
-          {rows.map((row) => (
-            <li key={row.id} className="py-3 text-sm">
-              <p className="font-medium">{row.action}{row.entityType ? ` · ${row.entityType}` : ''}</p>
-              <p className="text-earth-500">{row.userName || 'Unknown user'}{row.createdAt ? ` · ${new Date(row.createdAt).toLocaleString()}` : ''}</p>
-            </li>
-          ))}
-        </ul>
+        {rows.length > 0 && (
+          <div className="table-container mt-2">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Timestamp (UTC/Local)</th>
+                  <th>Action</th>
+                  <th>Entity Type</th>
+                  <th>Actor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td className="font-mono tabular-nums text-xs text-earth-500 dark:text-earth-400">
+                      {row.createdAt ? new Date(row.createdAt).toLocaleString() : '—'}
+                    </td>
+                    <td>
+                      <Badge variant="grass" size="sm">
+                        {row.action}
+                      </Badge>
+                    </td>
+                    <td className="font-mono text-xs text-earth-700 dark:text-earth-300">
+                      {row.entityType || '—'}
+                    </td>
+                    <td className="text-sm text-earth-800 dark:text-earth-200">
+                      {row.userName || 'Unknown user'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </Card>
     </div>
   );

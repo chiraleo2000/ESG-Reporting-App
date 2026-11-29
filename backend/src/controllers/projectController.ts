@@ -139,7 +139,7 @@ export async function getProjects(req: Request, res: Response): Promise<void> {
      ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   // Get projects
   params.push(Number(limit), offset);
@@ -240,7 +240,7 @@ export async function getProject(req: Request, res: Response): Promise<void> {
       activitySummary: activitySummary.rows.reduce(
         (acc, row) => ({
           ...acc,
-          [row.scope]: { total: parseInt(row.count), calculated: parseInt(row.calculated_count) },
+          [row.scope]: { total: Number.parseInt(row.count, 10), calculated: Number.parseInt(row.calculated_count, 10) },
         }),
         {}
       ),
@@ -603,21 +603,21 @@ export async function getProjectSummary(req: Request, res: Response): Promise<vo
         (acc, row) => ({
           ...acc,
           [row.scope]: {
-            totalEmissions: parseFloat(row.total_emissions) || 0,
-            activityCount: parseInt(row.activity_count),
+            totalEmissions: Number.parseFloat(row.total_emissions) || 0,
+            activityCount: Number.parseInt(row.activity_count, 10),
           },
         }),
         {}
       ),
       emissionsByCategory: emissionsByCategory.rows.map((row) => ({
         category: row.scope3_category,
-        totalEmissions: parseFloat(row.total_emissions) || 0,
-        activityCount: parseInt(row.activity_count),
+        totalEmissions: Number.parseFloat(row.total_emissions) || 0,
+        activityCount: Number.parseInt(row.activity_count, 10),
       })),
       cfpCfoTotals: cfpCfoTotals.rows.reduce(
         (acc, row) => ({
           ...acc,
-          [row.type.toLowerCase()]: parseFloat(row.total) || 0,
+          [row.type.toLowerCase()]: Number.parseFloat(row.total) || 0,
         }),
         { cfp: 0, cfo: 0 }
       ),
@@ -718,8 +718,8 @@ export async function getProjectComparison(req: Request, res: Response): Promise
   // Calculate comparison metrics
   let comparison = null;
   if (baselineCFO && reportingCFO) {
-    const baselineTotal = parseFloat(baselineCFO.cfo_total);
-    const reportingTotal = parseFloat(reportingCFO.cfo_total);
+    const baselineTotal = Number.parseFloat(baselineCFO.cfo_total);
+    const reportingTotal = Number.parseFloat(reportingCFO.cfo_total);
     const absoluteChange = reportingTotal - baselineTotal;
     const percentageChange = baselineTotal > 0 ? (absoluteChange / baselineTotal) * 100 : 0;
 
@@ -728,15 +728,15 @@ export async function getProjectComparison(req: Request, res: Response): Promise
       reportingYear: project.reporting_year,
       baseline: {
         total: baselineTotal,
-        scope1: parseFloat(baselineCFO.scope1_emissions),
-        scope2: parseFloat(baselineCFO.scope2_location_emissions),
-        scope3: parseFloat(baselineCFO.scope3_upstream_emissions) + parseFloat(baselineCFO.scope3_downstream_emissions),
+        scope1: Number.parseFloat(baselineCFO.scope1_emissions),
+        scope2: Number.parseFloat(baselineCFO.scope2_location_emissions),
+        scope3: Number.parseFloat(baselineCFO.scope3_upstream_emissions) + Number.parseFloat(baselineCFO.scope3_downstream_emissions),
       },
       reporting: {
         total: reportingTotal,
-        scope1: parseFloat(reportingCFO.scope1_emissions),
-        scope2: parseFloat(reportingCFO.scope2_location_emissions),
-        scope3: parseFloat(reportingCFO.scope3_upstream_emissions) + parseFloat(reportingCFO.scope3_downstream_emissions),
+        scope1: Number.parseFloat(reportingCFO.scope1_emissions),
+        scope2: Number.parseFloat(reportingCFO.scope2_location_emissions),
+        scope3: Number.parseFloat(reportingCFO.scope3_upstream_emissions) + Number.parseFloat(reportingCFO.scope3_downstream_emissions),
       },
       change: {
         absolute: absoluteChange,
@@ -809,15 +809,15 @@ export async function getCalculationHistory(req: Request, res: Response): Promis
       cfpHistory: cfpResult.rows.map((row) => ({
         id: row.id,
         productName: row.product_name,
-        cfpTotal: parseFloat(row.cfp_total),
-        cfpPerUnit: parseFloat(row.cfp_per_unit),
+        cfpTotal: Number.parseFloat(row.cfp_total),
+        cfpPerUnit: Number.parseFloat(row.cfp_per_unit),
         createdAt: row.created_at,
       })),
       cfoHistory: cfoResult.rows.map((row) => ({
         id: row.id,
         organizationName: row.organization_name,
         reportingYear: row.reporting_year,
-        cfoTotal: parseFloat(row.cfo_total),
+        cfoTotal: Number.parseFloat(row.cfo_total),
         createdAt: row.created_at,
       })),
       auditHistory: auditResult.rows.map((row) => ({
@@ -832,8 +832,8 @@ export async function getCalculationHistory(req: Request, res: Response): Promis
     pagination: {
       page: Number(page),
       limit: Number(limit),
-      cfpTotal: parseInt(countResult.rows[0].cfp_count),
-      cfoTotal: parseInt(countResult.rows[0].cfo_count),
+      cfpTotal: Number.parseInt(countResult.rows[0].cfp_count, 10),
+      cfoTotal: Number.parseInt(countResult.rows[0].cfo_count, 10),
     },
   });
 }
@@ -867,7 +867,7 @@ export async function getProjectReports(req: Request, res: Response): Promise<vo
     `SELECT COUNT(*) FROM reports ${whereClause}`,
     params
   );
-  const total = parseInt(countResult.rows[0].count);
+  const total = Number.parseInt(countResult.rows[0].count, 10);
 
   // Get reports
   params.push(Number(limit), offset);

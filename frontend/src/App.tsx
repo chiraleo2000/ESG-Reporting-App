@@ -23,6 +23,7 @@ const Calculations = lazy(() => import('@/pages/Calculations').then((module) => 
 const ESGGoals = lazy(() => import('@/pages/ESGGoals').then((module) => ({ default: module.ESGGoals })));
 const HelpGuide = lazy(() => import('@/pages/HelpGuide').then((module) => ({ default: module.HelpGuide })));
 const SecurityAlerts = lazy(() => import('@/pages/SecurityAlerts').then((module) => ({ default: module.SecurityAlerts })));
+const AirQualityPM = lazy(() => import('@/pages/AirQualityPM').then((module) => ({ default: module.AirQualityPM })));
 
 // Protected Route wrapper
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -107,6 +108,7 @@ const App: React.FC = () => {
             <Route path="activities" element={<Activities />} />
             <Route path="activities/*" element={<Activities />} />
             <Route path="calculations" element={<Calculations />} />
+            <Route path="calculations/air-quality" element={<AirQualityPM />} />
             <Route path="calculations/*" element={<Calculations />} />
             <Route path="reports" element={<Reports />} />
             <Route path="reports/*" element={<Reports />} />

@@ -701,6 +701,39 @@ export const dataSourcesApi = {
     }),
 };
 
+// Clean Air Act — PM2.5 & PM10 API
+export const particulatesApi = {
+  getStandards: async () => apiFetch('/particulates/standards'),
+  estimate: async (payload: Record<string, unknown>) =>
+    apiFetch('/particulates/estimate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getProjectSummary: async (projectId: string) =>
+    apiFetch(`/particulates/project/${projectId}/summary`),
+  calculateProjectAll: async (projectId: string, controlTechnology?: string) =>
+    apiFetch(`/particulates/project/${projectId}/calculate-all`, {
+      method: 'POST',
+      body: JSON.stringify(controlTechnology ? { controlTechnology } : {}),
+    }),
+  listMeasurements: async (projectId: string) =>
+    apiFetch(`/particulates/project/${projectId}/measurements`),
+  createMeasurement: async (projectId: string, data: Record<string, unknown>) =>
+    apiFetch(`/particulates/project/${projectId}/measurements`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  importMeasurements: async (projectId: string, measurements: Array<Record<string, unknown>>) =>
+    apiFetch(`/particulates/project/${projectId}/measurements/import`, {
+      method: 'POST',
+      body: JSON.stringify({ measurements }),
+    }),
+  deleteMeasurement: async (projectId: string, measurementId: string) =>
+    apiFetch(`/particulates/project/${projectId}/measurements/${measurementId}`, {
+      method: 'DELETE',
+    }),
+};
+
 // Health check
 export const healthCheck = async (): Promise<boolean> => {
   try {
@@ -727,5 +760,6 @@ export default {
   standards: standardsApi,
   goals: goalsApi,
   dataSources: dataSourcesApi,
+  particulates: particulatesApi,
   healthCheck,
 };

@@ -48,6 +48,7 @@ export const mainTabs: MainTab[] = [
     match: ['/calculations'],
     children: [
       { name: 'Calculator', path: '/calculations' },
+      { name: 'PM2.5 / PM10', path: '/calculations/air-quality' },
       { name: 'History', path: '/calculations/history' },
     ],
   },
@@ -211,6 +212,7 @@ const ROUTE_PURPOSES: ReadonlyArray<readonly [string, string]> = [
   ['/activities', 'Record the fuel, energy, and value-chain activities that feed the calculation.'],
   ['/emission-factors', 'Look up the factors used to turn activity data into emissions.'],
   ['/calculations/history', 'Review carbon footprint results already saved for this project.'],
+  ['/calculations/air-quality', 'Estimate PM2.5 and PM10 dust emissions, abatement efficiency, and Thailand Clean Air Act compliance.'],
   ['/calculations', 'Run a calculation for the current project and inspect the method.'],
   ['/reports', 'Generate a compliance report and download or delete it.'],
   ['/goals', 'Track emission targets and how close the project is to them.'],

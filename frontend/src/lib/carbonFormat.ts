@@ -200,3 +200,39 @@ export function computeLedgerSummary(activities: LedgerActivityLike[]): LedgerSu
     coveragePct,
   };
 }
+
+/**
+ * Thailand Clean Air Act / Pollution Control Department (PCD) & DIW thresholds.
+ */
+export const THAILAND_PCD_LIMITS = {
+  pm25_24h: 37.5,
+  pm25_annual: 15,
+  pm10_24h: 120,
+  pm10_annual: 50,
+  stack_biomass_mg_nm3: 90,
+  stack_general_mg_nm3: 50,
+} as const;
+
+/**
+ * Format particulate matter mass (PM2.5 / PM10) with appropriate g / kg / t unit scaling.
+ */
+export function formatParticulateMass(kg: number): string {
+  const safe = finiteOrZero(kg);
+  if (Math.abs(safe) >= 1000) {
+    return `${formatTonnes(safe / 1000, 3)} t`;
+  }
+  if (Math.abs(safe) > 0 && Math.abs(safe) < 0.01) {
+    return `${(safe * 1000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} g`;
+  }
+  return `${safe.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 })} kg`;
+}
+
+/**
+ * Format ambient dust concentration in µg/m³.
+ */
+export function formatDustConcentration(ugM3: number | null | undefined): string {
+  if (ugM3 === null || ugM3 === undefined || !Number.isFinite(ugM3)) {
+    return '—';
+  }
+  return `${ugM3.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} µg/m³`;
+}

@@ -17,3 +17,4 @@ export { ESGGoals } from './ESGGoals';
 export { DataSources } from './DataSources';
 export { HelpGuide } from './HelpGuide';
 export { SecurityAlerts } from './SecurityAlerts';
+export { AirQualityPM } from './AirQualityPM';

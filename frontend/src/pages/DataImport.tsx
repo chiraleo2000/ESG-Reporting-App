@@ -4,7 +4,17 @@ import { useAppStore } from '@/store/appStore';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 
-const TARGETS = ['Name', 'Scope', 'Activity Type', 'Quantity', 'Unit', 'Description'];
+const TARGETS = [
+  'Name',
+  'Scope',
+  'Activity Type',
+  'Quantity',
+  'Unit',
+  'Control Technology',
+  'PM2.5 (kg)',
+  'PM10 (kg)',
+  'Description',
+];
 
 interface FileRow {
   id: string;

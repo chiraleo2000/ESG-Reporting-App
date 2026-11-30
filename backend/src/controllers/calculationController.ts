@@ -5,6 +5,7 @@ import { generateId, roundTo } from '../utils/helpers';
 import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as ghgService from '../services/ghgService';
+import * as particulateService from '../services/particulateService';
 import type { AuditAction } from '../types';
 
 // Audit log helper
@@ -100,7 +101,16 @@ export async function calculateActivity(req: Request, res: Response): Promise<vo
   // Round to reasonable precision
   totalEmissions = roundTo(totalEmissions, 4);
 
-  // Update activity with calculated emissions
+  // Compute PM2.5 and PM10 particulate emissions alongside CO2e
+  const pmCalc = particulateService.calculateActivityParticulates({
+    activityType: activity.activity_type,
+    quantity: Number.parseFloat(String(activity.quantity)) || 0,
+    unit: activity.unit,
+    nameOrDescription: `${activity.name || ''} ${activity.description || ''}`.trim(),
+    controlTechnology: req.body.controlTechnology || activity.control_technology || 'none',
+  });
+
+  // Update activity with calculated GHG and particulate emissions
   await db.query(
     `UPDATE activities SET
        calculation_status = 'calculated',
@@ -108,10 +118,32 @@ export async function calculateActivity(req: Request, res: Response): Promise<vo
        emission_factor = $2,
        emission_factor_source = $3,
        tier_level = $4,
+       pm25_kg = $5,
+       pm10_kg = $6,
+       pm25_emission_factor = $7,
+       pm10_emission_factor = $8,
+       control_technology = $9,
+       pm25_control_efficiency = $10,
+       pm10_control_efficiency = $11,
+       pm_estimation_method = $12,
        calculated_at = NOW(),
        updated_at = NOW()
-     WHERE id = $5`,
-    [totalEmissions, emissionFactor, emissionFactorSource, tier, activityId]
+     WHERE id = $13`,
+    [
+      totalEmissions,
+      emissionFactor,
+      emissionFactorSource,
+      tier,
+      pmCalc.pm25Kg,
+      pmCalc.pm10Kg,
+      pmCalc.pm25FactorKg,
+      pmCalc.pm10FactorKg,
+      pmCalc.controlTechnology,
+      pmCalc.pm25ControlEfficiencyPct,
+      pmCalc.pm10ControlEfficiencyPct,
+      pmCalc.estimationMethod,
+      activityId,
+    ]
   );
 
   await logAudit(userId, 'CALCULATE', 'activity', activityId, {
@@ -119,6 +151,8 @@ export async function calculateActivity(req: Request, res: Response): Promise<vo
     totalEmissions,
     tierLevel: tier,
     precursorEmissions,
+    pm25Kg: pmCalc.pm25Kg,
+    pm10Kg: pmCalc.pm10Kg,
   }, projectId);
 
   res.json({
@@ -132,6 +166,9 @@ export async function calculateActivity(req: Request, res: Response): Promise<vo
       tierLevel: tier,
       precursorEmissions,
       totalEmissionsKgCo2e: totalEmissions,
+      pm25Kg: pmCalc.pm25Kg,
+      pm10Kg: pmCalc.pm10Kg,
+      controlTechnology: pmCalc.controlTechnology,
     },
   });
 }
@@ -186,6 +223,14 @@ export async function calculateAllActivities(req: Request, res: Response): Promi
 
       totalEmissions = roundTo(totalEmissions, 4);
 
+      const pmCalc = particulateService.calculateActivityParticulates({
+        activityType: activity.activity_type,
+        quantity: Number.parseFloat(String(activity.quantity)) || 0,
+        unit: activity.unit,
+        nameOrDescription: `${activity.name || ''} ${activity.description || ''}`.trim(),
+        controlTechnology: activity.control_technology || 'none',
+      });
+
       // Update activity
       await db.query(
         `UPDATE activities SET
@@ -193,16 +238,39 @@ export async function calculateAllActivities(req: Request, res: Response): Promi
            total_emissions_kg_co2e = $1,
            emission_factor = $2,
            emission_factor_source = $3,
+           pm25_kg = $4,
+           pm10_kg = $5,
+           pm25_emission_factor = $6,
+           pm10_emission_factor = $7,
+           control_technology = $8,
+           pm25_control_efficiency = $9,
+           pm10_control_efficiency = $10,
+           pm_estimation_method = $11,
            calculated_at = NOW(),
            updated_at = NOW()
-         WHERE id = $4`,
-        [totalEmissions, lookupResult.factor, lookupResult.source, activity.id]
+         WHERE id = $12`,
+        [
+          totalEmissions,
+          lookupResult.factor,
+          lookupResult.source,
+          pmCalc.pm25Kg,
+          pmCalc.pm10Kg,
+          pmCalc.pm25FactorKg,
+          pmCalc.pm10FactorKg,
+          pmCalc.controlTechnology,
+          pmCalc.pm25ControlEfficiencyPct,
+          pmCalc.pm10ControlEfficiencyPct,
+          pmCalc.estimationMethod,
+          activity.id,
+        ]
       );
 
       results.calculated.push({
         activityId: activity.id,
         name: activity.name,
         totalEmissionsKgCo2e: totalEmissions,
+        pm25Kg: pmCalc.pm25Kg,
+        pm10Kg: pmCalc.pm10Kg,
       });
     } catch (error: any) {
       await db.query(

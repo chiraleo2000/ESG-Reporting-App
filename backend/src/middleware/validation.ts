@@ -122,6 +122,10 @@ export const createActivitySchema = z.object({
   tierDirection: z.enum(['upstream', 'downstream', 'both']).default('both'),
   dataSource: z.string().max(255).optional().nullable(),
   dataQualityScore: z.coerce.number().min(1).max(5).optional().nullable(),
+  controlTechnology: z.string().max(50).optional().nullable(),
+  pm25Kg: z.coerce.number().nonnegative().optional().nullable(),
+  pm10Kg: z.coerce.number().nonnegative().optional().nullable(),
+  pmEstimationMethod: z.string().max(50).optional().nullable(),
   metadata: z.record(z.string(), z.any()).optional().nullable(),
 });
 

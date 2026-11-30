@@ -108,6 +108,11 @@ vi.mock('../lib/api', () => ({
   auditLogsApi: { getAll: vi.fn().mockResolvedValue({ data: { logs: [] }, success: true }) },
   signaturesApi: { getAll: vi.fn().mockResolvedValue({ data: [], success: true }) },
   standardsApi: { getAll: vi.fn().mockResolvedValue({ data: [], success: true }) },
+  particulatesApi: {
+    getStandards: vi.fn().mockResolvedValue({ data: {}, success: true }),
+    getProjectSummary: vi.fn().mockResolvedValue({ data: {}, success: true }),
+    listMeasurements: vi.fn().mockResolvedValue({ data: [], success: true }),
+  },
   healthCheck: vi.fn().mockResolvedValue({ status: 'ok' }),
 }));
 

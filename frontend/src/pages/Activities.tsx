@@ -45,7 +45,7 @@ import {
 import { Tabs, TabsList, TabsContent, TabWithBadge } from '@/components/ui/Tabs';
 import { activitiesApi, filesApi, projectsApi, calculationsApi } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
-import { computeLedgerSummary, formatTonnes } from '@/lib/carbonFormat';
+import { computeLedgerSummary, formatParticulateMass, formatTonnes } from '@/lib/carbonFormat';
 
 const activityCategories = [
   { id: 'stationary_combustion', name: 'Stationary Combustion', icon: Factory, scope: 'scope1' },
@@ -111,6 +111,9 @@ interface Activity {
   dataQualityScore?: string;
   calculationStatus: string;
   totalEmissionsKgCo2e?: number;
+  pm25Kg?: number | null;
+  pm10Kg?: number | null;
+  controlTechnology?: string;
   emissionFactorUsed?: any;
   createdAt: string;
   updatedAt: string;
@@ -353,7 +356,11 @@ function ActivityRow({
         <span className="text-xs text-earth-500 ml-1">{activity.unit}</span>
       </TableCell>
       <TableCell numeric>
-        <ActivityEmissions kilograms={activity.totalEmissionsKgCo2e} />
+        <ActivityEmissions
+          kilograms={activity.totalEmissionsKgCo2e}
+          pm25Kg={activity.pm25Kg}
+          pm10Kg={activity.pm10Kg}
+        />
       </TableCell>
       <TableCell>
         <ActivityStatus status={activity.calculationStatus} />
@@ -368,10 +375,20 @@ function ActivityRow({
   );
 }
 
-function ActivityEmissions({ kilograms }: Readonly<{ kilograms?: number }>) {
+function ActivityEmissions({
+  kilograms,
+  pm25Kg,
+  pm10Kg,
+}: Readonly<{
+  kilograms?: number;
+  pm25Kg?: number | null;
+  pm10Kg?: number | null;
+}>) {
   if (!kilograms) {
     return <span className="text-earth-400 font-mono">—</span>;
   }
+  const hasPm = (pm25Kg !== null && pm25Kg !== undefined && pm25Kg > 0) ||
+    (pm10Kg !== null && pm10Kg !== undefined && pm10Kg > 0);
   return (
     <div>
       <span className="font-semibold text-teal-700 dark:text-teal-300">{(kilograms / 1000).toFixed(4)}</span>
@@ -379,6 +396,11 @@ function ActivityEmissions({ kilograms }: Readonly<{ kilograms?: number }>) {
       <div className="text-[11px] text-earth-400">
         {Math.round(kilograms).toLocaleString('en-US')} kg
       </div>
+      {hasPm && (
+        <div className="text-[10px] font-mono text-sky-700 dark:text-sky-300">
+          PM2.5 {formatParticulateMass(pm25Kg ?? 0)} · PM10 {formatParticulateMass(pm10Kg ?? 0)}
+        </div>
+      )}
     </div>
   );
 }
@@ -433,6 +455,7 @@ export const Activities: React.FC = () => {
     tierLevel: 'tier1',
     dataSource: '',
     dataQualityScore: '',
+    controlTechnology: 'none',
     notes: '',
   });
 
@@ -539,6 +562,7 @@ export const Activities: React.FC = () => {
         tierLevel: formData.tierLevel,
         dataSource: formData.dataSource || undefined,
         dataQualityScore: formData.dataQualityScore || undefined,
+        controlTechnology: formData.controlTechnology || 'none',
       };
 
       const response = await activitiesApi.createForProject(selectedProjectId, payload);
@@ -556,6 +580,7 @@ export const Activities: React.FC = () => {
           tierLevel: 'tier1',
           dataSource: '',
           dataQualityScore: '',
+          controlTechnology: 'none',
           notes: '',
         });
         setShowAddModal(false);
@@ -590,6 +615,7 @@ export const Activities: React.FC = () => {
         tierLevel: formData.tierLevel,
         dataSource: formData.dataSource || undefined,
         dataQualityScore: formData.dataQualityScore || undefined,
+        controlTechnology: formData.controlTechnology || 'none',
       };
 
       const response = await activitiesApi.update(editingActivity.id, payload);
@@ -693,6 +719,7 @@ export const Activities: React.FC = () => {
       tierLevel: activity.tierLevel || 'tier1',
       dataSource: activity.dataSource || '',
       dataQualityScore: activity.dataQualityScore || '',
+      controlTechnology: activity.controlTechnology || 'none',
       notes: '',
     });
     setShowEditModal(true);
@@ -1025,6 +1052,18 @@ export const Activities: React.FC = () => {
             value={formData.dataSource}
             onChange={(e) => setFormData((prev) => ({ ...prev, dataSource: e.target.value }))}
           />
+          <Select
+            label="PM Abatement / Dust Control Device"
+            value={formData.controlTechnology}
+            onChange={(e) => setFormData((prev) => ({ ...prev, controlTechnology: e.target.value }))}
+            options={[
+              { value: 'none', label: 'None (Uncontrolled)' },
+              { value: 'cyclone', label: 'Cyclone / Multi-cyclone (~25% PM2.5 / ~75% PM10)' },
+              { value: 'wet_scrubber', label: 'Wet Scrubber (~85% PM2.5 / ~95% PM10)' },
+              { value: 'esp', label: 'Electrostatic Precipitator ESP (~94% PM2.5 / ~98% PM10)' },
+              { value: 'baghouse', label: 'Fabric Filter / Baghouse (~98.5% PM2.5 / ~99.5% PM10)' },
+            ]}
+          />
 
           {/* Formula Preview */}
           <div className="formula-block">
@@ -1145,6 +1184,18 @@ export const Activities: React.FC = () => {
               ]}
             />
           </div>
+          <Select
+            label="PM Abatement / Dust Control Device"
+            value={formData.controlTechnology}
+            onChange={(e) => setFormData((prev) => ({ ...prev, controlTechnology: e.target.value }))}
+            options={[
+              { value: 'none', label: 'None (Uncontrolled)' },
+              { value: 'cyclone', label: 'Cyclone / Multi-cyclone (~25% PM2.5 / ~75% PM10)' },
+              { value: 'wet_scrubber', label: 'Wet Scrubber (~85% PM2.5 / ~95% PM10)' },
+              { value: 'esp', label: 'Electrostatic Precipitator ESP (~94% PM2.5 / ~98% PM10)' },
+              { value: 'baghouse', label: 'Fabric Filter / Baghouse (~98.5% PM2.5 / ~99.5% PM10)' },
+            ]}
+          />
         </form>
         <ModalFooter>
           <Button variant="outline" onClick={() => { setShowEditModal(false); setEditingActivity(null); }}>

@@ -34,17 +34,21 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle,
+  Wind,
 } from 'lucide-react';
 import { Card, CardHeader, StatCard } from '@/components/ui/Card';
 import { Badge, ScopeBadge, StatusBadge } from '@/components/ui/Badge';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Progress } from '@/components/ui/Progress';
 import { QuickCalculatorWidget } from '@/components/ui/EmissionCalculator';
-import { projectsApi, calculationsApi, activitiesApi } from '@/lib/api';
+import { projectsApi, calculationsApi, activitiesApi, particulatesApi } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import {
   SCOPE_META,
   SCOPE_HEX,
+  THAILAND_PCD_LIMITS,
+  formatDustConcentration,
+  formatParticulateMass,
   formatTonnes,
   formatPercent,
 } from '@/lib/carbonFormat';
@@ -192,6 +196,33 @@ async function fetchProjectMetrics(project: any): Promise<ProjectMetricsSnapshot
   }
 }
 
+async function fetchDashboardPmSummary(allProjects: any[]) {
+  if (allProjects.length === 0 || typeof particulatesApi?.getProjectSummary !== 'function') {
+    return null;
+  }
+  const pmResults = await Promise.all(
+    allProjects.map((p: any) => particulatesApi.getProjectSummary(p.id).catch(() => null))
+  );
+  let totalPm25Kg = 0;
+  let totalPm10Kg = 0;
+  let ambientPm25UgM3: number | null = null;
+  let ambientPm10UgM3: number | null = null;
+  let overallStatus = 'unknown';
+
+  for (const res of pmResults) {
+    const pmData = res?.success ? (res.data as any) : null;
+    if (!pmData) continue;
+    totalPm25Kg += Number(pmData.totalPm25Kg) || 0;
+    totalPm10Kg += Number(pmData.totalPm10Kg) || 0;
+    if (ambientPm25UgM3 === null && pmData.ambientAverage?.pm25UgM3 !== undefined) {
+      ambientPm25UgM3 = pmData.ambientAverage.pm25UgM3;
+      ambientPm10UgM3 = pmData.ambientAverage.pm10UgM3;
+      overallStatus = pmData.ambientAverage?.compliance?.overallStatus || overallStatus;
+    }
+  }
+  return { totalPm25Kg, totalPm10Kg, ambientPm25UgM3, ambientPm10UgM3, overallStatus };
+}
+
 function DashboardHeader({
   userName,
   isLive,
@@ -284,6 +315,13 @@ export const Dashboard: React.FC = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedYear, setSelectedYear] = useState('2026');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [pmSummary, setPmSummary] = useState<{
+    totalPm25Kg: number;
+    totalPm10Kg: number;
+    ambientPm25UgM3: number | null;
+    ambientPm10UgM3: number | null;
+    overallStatus: string;
+  } | null>(null);
 
   const [data, setData] = useState<DashboardData>({
     totalEmissions: 0,
@@ -382,6 +420,10 @@ export const Dashboard: React.FC = () => {
         monthlyEmissions,
         recentActivities: recentActivitiesList.slice(0, 6),
       });
+      const nextPmSummary = await fetchDashboardPmSummary(allProjects);
+      if (nextPmSummary) {
+        setPmSummary(nextPmSummary);
+      }
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Dashboard error:', err);
@@ -548,6 +590,59 @@ export const Dashboard: React.FC = () => {
                   Open Ledger →
                 </button>
               </div>
+            </div>
+          </div>
+        </Card>
+      </motion.div>
+
+      {/* Clean Air Act PM2.5 / PM10 Particulate Strip */}
+      <motion.div variants={item}>
+        <Card variant="default" padding="md">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300">
+                <Wind className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-earth-900 dark:text-earth-100">
+                    Clean Air Act · PM2.5 &amp; PM10 Inventory
+                  </span>
+                  <Badge
+                    variant={pmSummary?.overallStatus === 'exceeded' ? 'error' : 'info'}
+                    size="sm"
+                  >
+                    Thai PCD {THAILAND_PCD_LIMITS.pm25_24h} / {THAILAND_PCD_LIMITS.pm10_24h} µg/m³
+                  </Badge>
+                </div>
+                <p className="text-xs text-earth-500 mt-0.5">
+                  Process &amp; stack dust inventory plus ambient sensor averages across projects
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-6">
+              <div>
+                <p className="text-[11px] font-mono uppercase text-earth-500">PM2.5 Mass</p>
+                <p className="font-mono text-sm font-bold tabular-nums text-earth-900 dark:text-earth-100">
+                  {formatParticulateMass(pmSummary?.totalPm25Kg ?? 0)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-mono uppercase text-earth-500">PM10 Mass</p>
+                <p className="font-mono text-sm font-bold tabular-nums text-earth-900 dark:text-earth-100">
+                  {formatParticulateMass(pmSummary?.totalPm10Kg ?? 0)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-mono uppercase text-earth-500">Ambient PM2.5 Avg</p>
+                <p className="font-mono text-sm font-bold tabular-nums text-earth-900 dark:text-earth-100">
+                  {formatDustConcentration(pmSummary?.ambientPm25UgM3)}
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => void navigate('/calculations/air-quality')}>
+                Open PM Accounting
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
             </div>
           </div>
         </Card>

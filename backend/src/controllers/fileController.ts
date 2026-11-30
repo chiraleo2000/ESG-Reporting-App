@@ -529,6 +529,9 @@ export async function getActivityTemplate(req: Request, res: Response): Promise<
     { Field: 'Tier Direction', Description: 'Upstream/downstream direction (optional)', 'Valid Values': 'upstream, downstream, both' },
     { Field: 'Data Source', Description: 'Origin of data (optional)', 'Valid Values': 'invoice, estimate, calculation, measured, default' },
     { Field: 'Data Quality Score', Description: 'Quality assessment (optional)', 'Valid Values': 'high, medium, low' },
+    { Field: 'Control Technology', Description: 'PM abatement device (optional)', 'Valid Values': 'none, cyclone, wet_scrubber, esp, baghouse' },
+    { Field: 'PM2.5 (kg)', Description: 'Override PM2.5 mass emission (optional)', 'Valid Values': 'Non-negative numeric value' },
+    { Field: 'PM10 (kg)', Description: 'Override PM10 mass emission (optional)', 'Valid Values': 'Non-negative numeric value' },
   ];
 
   const instructionsSheet = XLSX.utils.json_to_sheet(instructions);
@@ -598,6 +601,11 @@ function parseActivityRow(row: any, rowNumber: number): any {
     throw new Error(`Row ${rowNumber}: Scope 3 Category is required for Scope 3 activities`);
   }
 
+  const pm25Raw = row['PM2.5 (kg)'] ?? row['pm25_kg'] ?? row['pm25Kg'];
+  const pm10Raw = row['PM10 (kg)'] ?? row['pm10_kg'] ?? row['pm10Kg'];
+  const parsedPm25 = pm25Raw !== undefined && pm25Raw !== '' ? Number.parseFloat(String(pm25Raw)) : null;
+  const parsedPm10 = pm10Raw !== undefined && pm10Raw !== '' ? Number.parseFloat(String(pm10Raw)) : null;
+
   return {
     name,
     description: row['Description'] || row['description'] || null,
@@ -611,6 +619,9 @@ function parseActivityRow(row: any, rowNumber: number): any {
     tierDirection: (row['Tier Direction'] || row['tier_direction'] || row['tierDirection'] || 'both').toLowerCase(),
     dataSource: row['Data Source'] || row['data_source'] || row['dataSource'] || 'excel_import',
     dataQualityScore: row['Data Quality Score'] || row['data_quality_score'] || row['dataQualityScore'] || null,
+    controlTechnology: (row['Control Technology'] || row['control_technology'] || row['controlTechnology'] || 'none').toLowerCase(),
+    pm25Kg: parsedPm25 !== null && Number.isFinite(parsedPm25) ? parsedPm25 : null,
+    pm10Kg: parsedPm10 !== null && Number.isFinite(parsedPm10) ? parsedPm10 : null,
   };
 }
 

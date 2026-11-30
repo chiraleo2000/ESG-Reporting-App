@@ -5,7 +5,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-26+-green.svg)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/Tests-982_passing-brightgreen.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-994_passing-brightgreen.svg)](#-testing)
 
 ---
 
@@ -18,6 +18,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 - **🧮 Built-in Calculator** - Tier 1/2/3 calculation methods with formula display
 - **📈 Analytics Dashboard** - Real-time trends, benchmarks, AI-powered insights with dynamic API data
 - **📑 Multi-Standard Compliance** - EU CBAM, UK CBAM, China Carbon Market, K-ESG, MAFF ESG, Thai ESG
+- **🌫️ Thailand Clean Air Act (PM2.5 & PM10)** - Process dust estimation via US EPA AP-42 / EMEP-EEA factors, abatement control efficiencies (Cyclone, Wet Scrubber, ESP, Baghouse), stack CEMS mass conversion, ambient average monitoring/CSV import, and Thailand PCD/DIW/WHO compliance tracking (PRTR-ready)
 - **🎯 ESG Goals & Targets** - SBTi/Paris-aligned goal tracking with progress visualization
 - **🔐 Role-Based Access** - Owner, Director, Editor, Viewer, Auditor roles
 - **📤 Import/Export** - CSV, JSON, Excel, PDF support with file parsing
@@ -128,18 +129,18 @@ esg-reporting-app/
 
 ## 🧪 Testing
 
-**982 total tests** across backend and frontend (850 backend tests across 37 suites + 132 frontend tests across 11 suites).
+**994 total tests** across backend and frontend (859 backend tests across 39 suites + 135 frontend tests across 12 suites).
 
 ### Quick Test Commands
 
 ```bash
-# Backend tests (850 tests, 37 suites)
+# Backend tests (859 tests, 39 suites)
 cd backend && npx jest --forceExit
 
 # Backend with coverage report
 cd backend && npx jest --forceExit --coverage
 
-# Frontend tests (132 tests, 11 suites)
+# Frontend tests (135 tests, 12 suites)
 cd frontend && npx vitest run --coverage
 
 # E2E tests (requires running app)
@@ -264,6 +265,16 @@ docker compose up -d
 ---
 
 ## Changelog
+
+### v0.6.0 (2026-11-30)
+
+- **Thailand Clean Air Act (พ.ร.บ. อากาศสะอาด) · PM2.5 & PM10 Accounting**:
+  - Added database migration `database/migrations/20261130_particulate_matter.sql` and updated `database/schema.sql` with PM2.5/PM10 calculation columns, abatement control technology metadata on `activities`, and the `particulate_measurements` table
+  - Added `backend/src/services/particulateService.ts`, `particulateController.ts`, and `/api/v1/particulates/*` endpoints implementing 22 US EPA AP-42 / EMEP-EEA emission factors, abatement efficiency reduction ($E_{PM} = Q \times EF \times (1 - \eta/100)$), stack CEMS mass conversion (`mg/Nm³` $\to$ `kg`), and Thailand PCD ambient / DIW stack compliance evaluation
+  - Integrated automatic PM2.5/PM10 computation into `calculationController.ts` (`calculateActivity`, `calculateAllActivities`), Excel/CSV template parsing in `fileController.ts`, and Thai-ESG `clean_air_pm` requirements in `standardController.ts`
+  - Built `frontend/src/pages/AirQualityPM.tsx` (`/calculations/air-quality`) with Process PM Estimator, Ambient Average & Stack CEMS recording, and bulk CSV import, plus Dashboard telemetry summary and Activities abatement controls
+  - Added unit tests (`particulateService.test.ts`, `particulateController.test.ts`, `airQualityPM.test.tsx`) bringing verified passing suites to `994` (`859` backend + `135` frontend)
+  - Resolved all SonarLint/SonarQube findings (`0` bugs, `0` vulnerabilities, `0` code smells, `0` security hotspots across `34,059` NCLOC; Quality Gate `OK`, `67.5%` combined LCOV coverage)
 
 ### v0.5.1 (2026-11-29)
 

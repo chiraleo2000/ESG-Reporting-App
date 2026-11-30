@@ -1,10 +1,10 @@
 import { Request, Response } from 'express';
 import { db } from '../config/database';
 import { redisClient as redis } from '../config/redis';
-import { generateId, convertUnits } from '../utils/helpers';
+import { generateId } from '../utils/helpers';
 import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
-import type { Activity, EmissionScope, Scope3Category, TierLevel, TierDirection, AuditAction } from '../types';
+import type { AuditAction } from '../types';
 
 // Audit log helper
 async function logAudit(
@@ -45,6 +45,9 @@ export async function createActivity(req: Request, res: Response): Promise<void>
     tierDirection,
     dataSource,
     dataQualityScore,
+    controlTechnology,
+    pm25Kg,
+    pm10Kg,
     metadata,
     year,
   } = req.body;
@@ -60,9 +63,9 @@ export async function createActivity(req: Request, res: Response): Promise<void>
     `INSERT INTO activities (
       id, project_id, name, description, scope, scope3_category,
       activity_type, activity_data, activity_unit, quantity, unit, source, tier_level, tier_direction,
-      data_source, data_quality_score, metadata, year, created_by
+      data_source, data_quality_score, control_technology, pm25_kg, pm10_kg, metadata, year, created_by
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)
     RETURNING *`,
     [
       activityId,
@@ -81,6 +84,9 @@ export async function createActivity(req: Request, res: Response): Promise<void>
       tierDirection || 'both',
       dataSource || null,
       dataQualityScore || null,
+      controlTechnology || 'none',
+      pm25Kg ?? null,
+      pm10Kg ?? null,
       metadata ? JSON.stringify(metadata) : null,
       year || new Date().getFullYear(),
       userId,
@@ -124,15 +130,15 @@ export async function getActivities(req: Request, res: Response): Promise<void> 
     paramIndex++;
   }
 
-  if (search) {
+  if (typeof search === 'string' && search.length > 0) {
     whereClause += ` AND (name ILIKE $${paramIndex} OR description ILIKE $${paramIndex})`;
     params.push(`%${search}%`);
     paramIndex++;
   }
 
-  if (category) {
+  if (typeof category === 'string' && category.length > 0) {
     whereClause += ` AND (scope3_category = $${paramIndex} OR activity_type ILIKE $${paramIndex})`;
-    params.push(String(category));
+    params.push(category);
     paramIndex++;
   }
 
@@ -222,12 +228,6 @@ export async function updateActivity(req: Request, res: Response): Promise<void>
   const params: any[] = [];
   let paramIndex = 1;
 
-  const allowedFields = [
-    'name', 'description', 'scope', 'scope3_category', 'activity_type',
-    'quantity', 'unit', 'source', 'tier_level', 'tier_direction',
-    'data_source', 'data_quality_score', 'metadata',
-  ];
-
   const fieldMapping: Record<string, string> = {
     name: 'name',
     description: 'description',
@@ -241,6 +241,10 @@ export async function updateActivity(req: Request, res: Response): Promise<void>
     tierDirection: 'tier_direction',
     dataSource: 'data_source',
     dataQualityScore: 'data_quality_score',
+    controlTechnology: 'control_technology',
+    pm25Kg: 'pm25_kg',
+    pm10Kg: 'pm10_kg',
+    pmEstimationMethod: 'pm_estimation_method',
     metadata: 'metadata',
   };
 
@@ -258,9 +262,11 @@ export async function updateActivity(req: Request, res: Response): Promise<void>
 
   // Reset calculation status if quantity or unit changed
   if (updates.quantity !== undefined || updates.unit !== undefined) {
-    updateFields.push(`calculation_status = 'pending'`);
-    updateFields.push(`total_emissions_kg_co2e = NULL`);
-    updateFields.push(`emission_factor_used = NULL`);
+    updateFields.push(
+      `calculation_status = 'pending'`,
+      `total_emissions_kg_co2e = NULL`,
+      `emission_factor_used = NULL`
+    );
   }
 
   updateFields.push(`updated_at = NOW()`);
@@ -343,44 +349,48 @@ export async function bulkCreateActivities(req: Request, res: Response): Promise
   const errors: any[] = [];
 
   await db.transaction(async (client) => {
-    for (let i = 0; i < activities.length; i++) {
-      const activity = activities[i];
-      try {
-        const activityId = generateId();
-        const result = await client.query(
-          `INSERT INTO activities (
-            id, project_id, name, description, scope, scope3_category,
-            activity_type, activity_data, activity_unit, quantity, unit, source, tier_level, tier_direction,
-            data_source, data_quality_score, year, created_by
-          )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
-          RETURNING *`,
-          [
-            activityId,
-            projectId,
-            activity.name,
-            activity.description || null,
-            activity.scope,
-            activity.scope3Category || null,
-            activity.activityType,
-            activity.quantity || 0,
-            activity.unit || 'unit',
-            activity.quantity,
-            activity.unit,
-            activity.source || null,
-            activity.tierLevel || 'tier1',
-            activity.tierDirection || 'both',
-            activity.dataSource || null,
-            activity.dataQualityScore || null,
-            activity.year || new Date().getFullYear(),
-            userId,
-          ]
-        );
-        createdActivities.push(formatActivity(result.rows[0]));
-      } catch (error: any) {
-        errors.push({ index: i, activity: activity.name, error: error.message });
-      }
-    }
+    await Promise.all(
+      activities.map(async (activity, i) => {
+        try {
+          const activityId = generateId();
+          const result = await client.query(
+            `INSERT INTO activities (
+              id, project_id, name, description, scope, scope3_category,
+              activity_type, activity_data, activity_unit, quantity, unit, source, tier_level, tier_direction,
+              data_source, data_quality_score, control_technology, pm25_kg, pm10_kg, year, created_by
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
+            RETURNING *`,
+            [
+              activityId,
+              projectId,
+              activity.name,
+              activity.description || null,
+              activity.scope,
+              activity.scope3Category || null,
+              activity.activityType,
+              activity.quantity || 0,
+              activity.unit || 'unit',
+              activity.quantity,
+              activity.unit,
+              activity.source || null,
+              activity.tierLevel || 'tier1',
+              activity.tierDirection || 'both',
+              activity.dataSource || null,
+              activity.dataQualityScore || null,
+              activity.controlTechnology || 'none',
+              activity.pm25Kg ?? null,
+              activity.pm10Kg ?? null,
+              activity.year || new Date().getFullYear(),
+              userId,
+            ]
+          );
+          createdActivities.push(formatActivity(result.rows[0]));
+        } catch (error: any) {
+          errors.push({ index: i, activity: activity.name, error: error.message });
+        }
+      })
+    );
   });
 
   if (createdActivities.length > 0) {
@@ -673,24 +683,26 @@ export async function exportActivities(req: Request, res: Response): Promise<voi
 
     const csvRows = [headers.join(',')];
     
+    const escapeCsv = (val?: string | null) => `"${(val || '').replaceAll('"', '""')}"`;
+
     for (const activity of activities) {
       const row = [
         activity.id,
-        `"${(activity.name || '').replace(/"/g, '""')}"`,
-        `"${(activity.description || '').replace(/"/g, '""')}"`,
+        escapeCsv(activity.name),
+        escapeCsv(activity.description),
         activity.scope,
         activity.scope3_category || '',
         activity.activity_type,
         activity.quantity,
         activity.unit,
-        `"${(activity.source || '').replace(/"/g, '""')}"`,
+        escapeCsv(activity.source),
         activity.tier_level,
         activity.tier_direction,
         activity.calculation_status,
         activity.total_emissions_kg_co2e || '',
         activity.ef_source || '',
         activity.ef_factor || '',
-        `"${(activity.data_source || '').replace(/"/g, '""')}"`,
+        escapeCsv(activity.data_source),
         activity.data_quality_score || '',
         activity.created_at,
         activity.updated_at
@@ -733,6 +745,14 @@ function formatActivity(row: any): any {
     dataQualityScore: row.data_quality_score,
     calculationStatus: row.calculation_status,
     totalEmissionsKgCo2e: row.total_emissions_kg_co2e ? Number.parseFloat(row.total_emissions_kg_co2e) : null,
+    pm25Kg: row.pm25_kg !== null && row.pm25_kg !== undefined ? Number.parseFloat(row.pm25_kg) : null,
+    pm10Kg: row.pm10_kg !== null && row.pm10_kg !== undefined ? Number.parseFloat(row.pm10_kg) : null,
+    pm25EmissionFactor: row.pm25_emission_factor !== null && row.pm25_emission_factor !== undefined ? Number.parseFloat(row.pm25_emission_factor) : null,
+    pm10EmissionFactor: row.pm10_emission_factor !== null && row.pm10_emission_factor !== undefined ? Number.parseFloat(row.pm10_emission_factor) : null,
+    controlTechnology: row.control_technology || 'none',
+    pm25ControlEfficiency: row.pm25_control_efficiency !== null && row.pm25_control_efficiency !== undefined ? Number.parseFloat(row.pm25_control_efficiency) : 0,
+    pm10ControlEfficiency: row.pm10_control_efficiency !== null && row.pm10_control_efficiency !== undefined ? Number.parseFloat(row.pm10_control_efficiency) : 0,
+    pmEstimationMethod: row.pm_estimation_method || null,
     emissionFactorUsed: row.emission_factor_used,
     metadata: row.metadata,
     createdAt: row.created_at,

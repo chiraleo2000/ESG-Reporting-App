@@ -127,6 +127,11 @@ vi.mock('../lib/api', () => ({
     getSummary: vi.fn().mockResolvedValue({ data: {}, success: true }),
     bulkUpdateProgress: vi.fn().mockResolvedValue({ data: {}, success: true }),
   },
+  particulatesApi: {
+    getStandards: vi.fn().mockResolvedValue({ data: {}, success: true }),
+    getProjectSummary: vi.fn().mockResolvedValue({ data: {}, success: true }),
+    listMeasurements: vi.fn().mockResolvedValue({ data: [], success: true }),
+  },
   authApi: {
     login: vi.fn().mockResolvedValue({ data: {}, success: true }),
     register: vi.fn().mockResolvedValue({ data: {}, success: true }),

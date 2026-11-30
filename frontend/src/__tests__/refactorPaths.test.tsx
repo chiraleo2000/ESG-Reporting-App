@@ -92,6 +92,11 @@ vi.mock('@/lib/api', () => ({
       ],
     }),
   },
+  particulatesApi: {
+    getStandards: vi.fn().mockResolvedValue({ success: true, data: {} }),
+    getProjectSummary: vi.fn().mockResolvedValue({ success: true, data: { totalPm25Kg: 10, totalPm10Kg: 20, ambientAverage: { pm25UgM3: 22, pm10UgM3: 60, compliance: { overallStatus: 'compliant' } } } }),
+    listMeasurements: vi.fn().mockResolvedValue({ success: true, data: [] }),
+  },
 }));
 
 function mount(node: React.ReactNode) {

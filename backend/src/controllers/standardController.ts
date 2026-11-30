@@ -445,6 +445,7 @@ function getStandardSections(standardId: ReportStandard): Section[] {
     ],
     thai_esg: [
       { id: 'set_disclosure', name: 'SET Disclosure', description: 'Stock Exchange of Thailand requirements', required: true },
+      { id: 'clean_air_pm', name: 'Thailand Clean Air Act (PM2.5 / PM10 & PRTR)', description: 'Particulate matter inventory (PM2.5 & PM10), control efficiency, and PCD ambient/stack limits', required: true },
       { id: 'energy', name: 'Energy Management', description: 'Energy consumption and efficiency', required: true },
       { id: 'water', name: 'Water Management', description: 'Water usage and discharge', required: true },
       { id: 'social', name: 'Social Indicators', description: 'Employee and community data', required: true },

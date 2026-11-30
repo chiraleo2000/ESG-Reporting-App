@@ -173,6 +173,102 @@ export async function calculateActivity(req: Request, res: Response): Promise<vo
   });
 }
 
+async function calculatePendingActivity(
+  activity: any,
+  includePrecursors: boolean
+): Promise<{ status: 'calculated' | 'error'; item: any }> {
+  try {
+    const lookupResult = await ghgService.lookupEmissionFactor(
+      activity.activity_type,
+      activity.unit,
+      activity.scope
+    );
+
+    let totalEmissions = activity.quantity * lookupResult.factor;
+
+    if (activity.tier_level === 'tier2plus') {
+      totalEmissions *= config.tier2PlusMultiplier;
+    }
+
+    if (includePrecursors && activity.scope === 'scope3') {
+      const precursorEmissions = await ghgService.calculatePrecursors(
+        activity.id,
+        activity.activity_type,
+        activity.quantity,
+        activity.unit
+      );
+      totalEmissions += precursorEmissions;
+    }
+
+    totalEmissions = roundTo(totalEmissions, 4);
+
+    const pmCalc = particulateService.calculateActivityParticulates({
+      activityType: activity.activity_type,
+      quantity: Number.parseFloat(String(activity.quantity)) || 0,
+      unit: activity.unit,
+      nameOrDescription: `${activity.name || ''} ${activity.description || ''}`.trim(),
+      controlTechnology: activity.control_technology || 'none',
+    });
+
+    await db.query(
+      `UPDATE activities SET
+         calculation_status = 'calculated',
+         total_emissions_kg_co2e = $1,
+         emission_factor = $2,
+         emission_factor_source = $3,
+         pm25_kg = $4,
+         pm10_kg = $5,
+         pm25_emission_factor = $6,
+         pm10_emission_factor = $7,
+         control_technology = $8,
+         pm25_control_efficiency = $9,
+         pm10_control_efficiency = $10,
+         pm_estimation_method = $11,
+         calculated_at = NOW(),
+         updated_at = NOW()
+       WHERE id = $12`,
+      [
+        totalEmissions,
+        lookupResult.factor,
+        lookupResult.source,
+        pmCalc.pm25Kg,
+        pmCalc.pm10Kg,
+        pmCalc.pm25FactorKg,
+        pmCalc.pm10FactorKg,
+        pmCalc.controlTechnology,
+        pmCalc.pm25ControlEfficiencyPct,
+        pmCalc.pm10ControlEfficiencyPct,
+        pmCalc.estimationMethod,
+        activity.id,
+      ]
+    );
+
+    return {
+      status: 'calculated',
+      item: {
+        activityId: activity.id,
+        name: activity.name,
+        totalEmissionsKgCo2e: totalEmissions,
+        pm25Kg: pmCalc.pm25Kg,
+        pm10Kg: pmCalc.pm10Kg,
+      },
+    };
+  } catch (error: any) {
+    await db.query(
+      `UPDATE activities SET calculation_status = 'error', updated_at = NOW() WHERE id = $1`,
+      [activity.id]
+    );
+    return {
+      status: 'error',
+      item: {
+        activityId: activity.id,
+        name: activity.name,
+        error: error.message,
+      },
+    };
+  }
+}
+
 /**
  * Calculate all pending activities for a project
  */
@@ -188,100 +284,20 @@ export async function calculateAllActivities(req: Request, res: Response): Promi
     [projectId]
   );
 
+  const outcomes = await Promise.all(
+    activitiesResult.rows.map((activity) => calculatePendingActivity(activity, includePrecursors))
+  );
+
   const results = {
     calculated: [] as any[],
     errors: [] as any[],
   };
 
-  for (const activity of activitiesResult.rows) {
-    try {
-      // Lookup emission factor
-      const lookupResult = await ghgService.lookupEmissionFactor(
-        activity.activity_type,
-        activity.unit,
-        activity.scope
-      );
-
-      let totalEmissions = activity.quantity * lookupResult.factor;
-
-      // Apply tier multiplier
-      if (activity.tier_level === 'tier2plus') {
-        totalEmissions *= config.tier2PlusMultiplier;
-      }
-
-      // Calculate precursors
-      let precursorEmissions = 0;
-      if (includePrecursors && activity.scope === 'scope3') {
-        precursorEmissions = await ghgService.calculatePrecursors(
-          activity.id,
-          activity.activity_type,
-          activity.quantity,
-          activity.unit
-        );
-        totalEmissions += precursorEmissions;
-      }
-
-      totalEmissions = roundTo(totalEmissions, 4);
-
-      const pmCalc = particulateService.calculateActivityParticulates({
-        activityType: activity.activity_type,
-        quantity: Number.parseFloat(String(activity.quantity)) || 0,
-        unit: activity.unit,
-        nameOrDescription: `${activity.name || ''} ${activity.description || ''}`.trim(),
-        controlTechnology: activity.control_technology || 'none',
-      });
-
-      // Update activity
-      await db.query(
-        `UPDATE activities SET
-           calculation_status = 'calculated',
-           total_emissions_kg_co2e = $1,
-           emission_factor = $2,
-           emission_factor_source = $3,
-           pm25_kg = $4,
-           pm10_kg = $5,
-           pm25_emission_factor = $6,
-           pm10_emission_factor = $7,
-           control_technology = $8,
-           pm25_control_efficiency = $9,
-           pm10_control_efficiency = $10,
-           pm_estimation_method = $11,
-           calculated_at = NOW(),
-           updated_at = NOW()
-         WHERE id = $12`,
-        [
-          totalEmissions,
-          lookupResult.factor,
-          lookupResult.source,
-          pmCalc.pm25Kg,
-          pmCalc.pm10Kg,
-          pmCalc.pm25FactorKg,
-          pmCalc.pm10FactorKg,
-          pmCalc.controlTechnology,
-          pmCalc.pm25ControlEfficiencyPct,
-          pmCalc.pm10ControlEfficiencyPct,
-          pmCalc.estimationMethod,
-          activity.id,
-        ]
-      );
-
-      results.calculated.push({
-        activityId: activity.id,
-        name: activity.name,
-        totalEmissionsKgCo2e: totalEmissions,
-        pm25Kg: pmCalc.pm25Kg,
-        pm10Kg: pmCalc.pm10Kg,
-      });
-    } catch (error: any) {
-      await db.query(
-        `UPDATE activities SET calculation_status = 'error', updated_at = NOW() WHERE id = $1`,
-        [activity.id]
-      );
-      results.errors.push({
-        activityId: activity.id,
-        name: activity.name,
-        error: error.message,
-      });
+  for (const outcome of outcomes) {
+    if (outcome.status === 'calculated') {
+      results.calculated.push(outcome.item);
+    } else {
+      results.errors.push(outcome.item);
     }
   }
 
@@ -930,46 +946,44 @@ export async function calculatePrecursors(req: Request, res: Response): Promise<
     throw new BadRequestError('Materials array is required');
   }
 
-  const results: any[] = [];
-  let totalPrecursorEmissions = 0;
+  const resolvedItems = await Promise.all(
+    materials.map(async (material, i) => {
+      const route = productionRoutes?.[i] || 'default';
+      const quantity = quantities?.[i] || 1;
 
-  for (let i = 0; i < materials.length; i++) {
-    const material = materials[i];
-    const route = productionRoutes?.[i] || 'default';
-    const quantity = quantities?.[i] || 1;
+      // Look up precursor factor
+      const factorResult = await db.query(
+        `SELECT * FROM precursor_factors 
+         WHERE material_type ILIKE $1 AND production_route ILIKE $2
+         LIMIT 1`,
+        [`%${material}%`, `%${route}%`]
+      );
 
-    // Look up precursor factor
-    const factorResult = await db.query(
-      `SELECT * FROM precursor_factors 
-       WHERE material_type ILIKE $1 AND production_route ILIKE $2
-       LIMIT 1`,
-      [`%${material}%`, `%${route}%`]
-    );
+      let factor = 2; // Default kg CO2 per kg
+      let source = 'default_estimate';
 
-    let factor = 0;
-    let source: string;
+      if (factorResult.rows.length > 0) {
+        factor = Number.parseFloat(factorResult.rows[0].factor_kg_co2_per_kg);
+        source = factorResult.rows[0].source;
+      }
 
-    if (factorResult.rows.length > 0) {
-      factor = Number.parseFloat(factorResult.rows[0].factor_kg_co2_per_kg);
-      source = factorResult.rows[0].source;
-    } else {
-      // Use default factor if not found
-      factor = 2; // Default kg CO2 per kg
-      source = 'default_estimate';
-    }
+      const emissions = quantity * factor;
+      return {
+        emissions,
+        entry: {
+          material,
+          productionRoute: route,
+          quantity,
+          factor,
+          source,
+          emissions: roundTo(emissions, 4),
+        },
+      };
+    })
+  );
 
-    const emissions = quantity * factor;
-    totalPrecursorEmissions += emissions;
-
-    results.push({
-      material,
-      productionRoute: route,
-      quantity,
-      factor,
-      source,
-      emissions: roundTo(emissions, 4),
-    });
-  }
+  const results = resolvedItems.map((item) => item.entry);
+  const totalPrecursorEmissions = resolvedItems.reduce((sum, item) => sum + item.emissions, 0);
 
   res.json({
     success: true,
@@ -1194,8 +1208,10 @@ export async function compareYears(req: Request, res: Response): Promise<void> {
   }
 
   const project = projectResult.rows[0];
-  const baseline = Number.parseInt(String(baselineYear)) || project.baseline_year;
-  const reporting = Number.parseInt(String(reportingYear)) || project.reporting_year;
+  const parsedBaseline = typeof baselineYear === 'string' ? Number.parseInt(baselineYear, 10) : Number.NaN;
+  const parsedReporting = typeof reportingYear === 'string' ? Number.parseInt(reportingYear, 10) : Number.NaN;
+  const baseline = Number.isNaN(parsedBaseline) ? project.baseline_year : parsedBaseline;
+  const reporting = Number.isNaN(parsedReporting) ? project.reporting_year : parsedReporting;
 
   // Get CFO results for both years
   const cfoResults = await db.query(
@@ -1217,6 +1233,13 @@ export async function compareYears(req: Request, res: Response): Promise<void> {
   const absoluteChange = reportingTotal - baselineTotal;
   const percentageChange = baselineTotal > 0 ? (absoluteChange / baselineTotal) * 100 : 0;
 
+  let direction: 'increase' | 'decrease' | 'unchanged' = 'unchanged';
+  if (absoluteChange > 0) {
+    direction = 'increase';
+  } else if (absoluteChange < 0) {
+    direction = 'decrease';
+  }
+
   res.json({
     success: true,
     data: {
@@ -1237,9 +1260,7 @@ export async function compareYears(req: Request, res: Response): Promise<void> {
       comparison: {
         absoluteChange: roundTo(absoluteChange, 4),
         percentageChange: roundTo(percentageChange, 2),
-        direction: absoluteChange > 0
-          ? 'increase'
-          : (absoluteChange < 0 ? 'decrease' : 'unchanged'),
+        direction,
       },
     },
   });

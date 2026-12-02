@@ -1,5 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { config } from '../config';
+import { NotFoundError } from '../middleware/errorHandler';
+import { sendSuccess } from '../utils/response';
 
 const router = Router();
 
@@ -168,16 +170,18 @@ const apiDocumentation = {
 
 // Main help endpoint
 router.get('/', (req: Request, res: Response) => {
-  res.json({
-    success: true,
-    message: 'Welcome to ESG Reporting API. Use /api/help for full documentation.',
-    quickLinks: {
-      help: '/api/help',
-      demo: '/api/help/demo',
-      health: '/health',
-      api: '/api/v1',
+  sendSuccess(
+    res,
+    {
+      quickLinks: {
+        help: '/api/help',
+        demo: '/api/help/demo',
+        health: '/health',
+        api: '/api/v1',
+      },
     },
-  });
+    { message: 'Welcome to ESG Reporting API. Use /api/help for full documentation.' }
+  );
 });
 
 // Full documentation
@@ -188,8 +192,7 @@ router.get('/help', (req: Request, res: Response) => {
 // Demo quick start guide — credentials only in development/test
 router.get('/help/demo', (req: Request, res: Response) => {
   if (!config.isDevelopment && !config.isTest) {
-    res.status(404).json({ success: false, error: 'Demo guide is not available in this environment' });
-    return;
+    throw new NotFoundError('Demo guide is not available in this environment');
   }
   res.json({
     success: true,

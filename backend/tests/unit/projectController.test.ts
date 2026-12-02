@@ -161,6 +161,31 @@ describe('Project Controller', () => {
       expect(redis.del).toHaveBeenCalled();
     });
 
+    it('passes reportingStandards as a real array (not a JSON string) to the enum[] column', async () => {
+      req.body = { reportingStandards: ['eu_cbam', 'thai_esg'] };
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [mockProject], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 }); // audit
+
+      await updateProject(req as Request, res as Response);
+
+      const [sql, params] = (mockDb.query as jest.Mock).mock.calls[0];
+      expect(sql).toContain('$7::report_standard[]');
+      expect(params[6]).toEqual(['eu_cbam', 'thai_esg']);
+    });
+
+    it('leaves reporting standards untouched (null param) on a partial update', async () => {
+      req.body = { description: 'only description' };
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [mockProject], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 }); // audit
+
+      await updateProject(req as Request, res as Response);
+
+      const params = (mockDb.query as jest.Mock).mock.calls[0][1];
+      expect(params[6]).toBeNull();
+    });
+
     it('should throw NotFoundError', async () => {
       req.body = { name: 'X' };
       (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [], rowCount: 0 });

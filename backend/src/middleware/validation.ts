@@ -84,6 +84,8 @@ const reportingStandardEnum = z.enum([
   'eu_cbam', 'uk_cbam', 'china_carbon_market', 'k_esg', 'maff_esg', 'thai_esg'
 ]);
 
+// Base fields carry NO defaults: Zod applies defaults even inside `.partial()`,
+// which would silently overwrite stored values on a partial update.
 const projectBaseSchema = z.object({
   name: z.string().min(1).max(255),
   description: z.string().max(1000).optional().nullable(),
@@ -91,16 +93,18 @@ const projectBaseSchema = z.object({
   industry: z.string().max(100).optional().nullable(),
   country: z.string().max(100).optional().nullable(),
   region: z.string().max(100).optional().nullable(),
-  reportingStandards: z.array(reportingStandardEnum).default([]),
+  reportingStandards: z.array(reportingStandardEnum),
   baselineYear: yearSchema,
   reportingYear: yearSchema,
   settings: z.record(z.string(), z.any()).optional(),
 });
 
-export const createProjectSchema = projectBaseSchema.refine((data) => data.baselineYear <= data.reportingYear, {
-  message: 'Baseline year must be less than or equal to reporting year',
-  path: ['baselineYear'],
-});
+export const createProjectSchema = projectBaseSchema
+  .extend({ reportingStandards: z.array(reportingStandardEnum).default([]) })
+  .refine((data) => data.baselineYear <= data.reportingYear, {
+    message: 'Baseline year must be less than or equal to reporting year',
+    path: ['baselineYear'],
+  });
 
 export const updateProjectSchema = projectBaseSchema.partial();
 
@@ -291,4 +295,62 @@ export const dataSourceFilterSchema = z.object({
   enabled: z.coerce.boolean().optional(),
   search: z.string().optional(),
   status: z.enum(['pending', 'success', 'error', 'running']).optional(),
+});
+
+// ============================================================================
+// EMBEDDING VALIDATION SCHEMAS
+// ============================================================================
+
+const requiredText = (label: string) => z.string({ error: `${label} is required` }).min(1, `${label} is required`);
+
+export const embeddingSearchSchema = z.object({
+  query: requiredText('Query'),
+  threshold: z.coerce.number().min(0).max(1).optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  projectId: z.string().optional(),
+  sourceType: z.string().optional(),
+});
+
+export const storeDocumentSchema = z.object({
+  projectId: z.string().optional(),
+  sourceType: requiredText('Source type'),
+  sourceId: z.string().optional(),
+  sourceUrl: z.string().optional(),
+  title: z.string().optional(),
+  content: requiredText('Content'),
+  metadata: z.record(z.string(), z.any()).optional(),
+  tags: z.array(z.string()).optional(),
+  language: z.string().optional(),
+});
+
+export const similarActivitiesSchema = z.object({
+  query: requiredText('Query'),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+export const suggestEmissionFactorsSchema = z.object({
+  description: requiredText('Description'),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+export const embedActivitySchema = z.object({
+  activityId: requiredText('Activity ID'),
+  searchableContent: requiredText('Searchable content'),
+});
+
+export const embedEmissionFactorSchema = z.object({
+  emissionFactorId: requiredText('Emission factor ID'),
+  searchableContent: requiredText('Searchable content'),
+});
+
+export const storeConversationSchema = z.object({
+  sessionId: requiredText('Session ID'),
+  role: requiredText('Role'),
+  content: requiredText('Content'),
+  projectId: z.string().optional(),
+  modelName: z.string().optional(),
+  modelProvider: z.string().optional(),
+  promptTokens: z.coerce.number().int().nonnegative().optional(),
+  completionTokens: z.coerce.number().int().nonnegative().optional(),
+  responseTimeMs: z.coerce.number().int().nonnegative().optional(),
 });

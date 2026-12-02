@@ -1,11 +1,12 @@
-import express, { Application, Request, Response, NextFunction } from 'express';
+import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { config } from './config';
+import { config, db, cache } from './config';
 import { requestLogger } from './utils/logger';
-import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { AppError, errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { globalApiLimiter } from './middleware/rateLimit';
+import { requestId, REQUEST_ID_HEADER } from './middleware/requestId';
 import routes from './routes';
 
 // Create Express application
@@ -18,6 +19,9 @@ app.set('query parser', 'extended');
 if (config.trustProxy) {
   app.set('trust proxy', 1);
 }
+
+// Correlation id first so every later log line / error envelope can carry it
+app.use(requestId);
 
 // Security middleware — hardened Helmet defaults.
 // API responses are JSON; deny-all CSP still stops a reflected HTML payload.
@@ -40,7 +44,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-// CORS configuration — explicit allowlist only
+// CORS configuration — explicit allowlist (CORS_ORIGIN, comma separated) only
 app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser / same-origin requests without Origin header
@@ -48,11 +52,12 @@ app.use(cors({
     if (config.cors.origin.includes(origin) || config.cors.origin.includes('*')) {
       return callback(null, true);
     }
-    return callback(new Error(`CORS blocked for origin: ${origin}`));
+    return callback(new AppError(`CORS blocked for origin: ${origin}`, 403, 'CORS_FORBIDDEN'));
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', REQUEST_ID_HEADER],
+  exposedHeaders: [REQUEST_ID_HEADER, 'RateLimit', 'RateLimit-Policy', 'Retry-After'],
   maxAge: 600,
 }));
 
@@ -69,13 +74,32 @@ if (config.isDevelopment) {
   app.use(requestLogger);
 }
 
-// Health check endpoint
+// Liveness probe — cheap, never touches dependencies (used by Docker / k8s).
+// Infrastructure probes intentionally keep a flat shape outside the API envelope.
 app.get('/health', (req: Request, res: Response) => {
   res.json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
+    uptime: Math.round(process.uptime()),
     version: process.env.npm_package_version || '1.0.0',
     environment: config.nodeEnv,
+  });
+});
+
+// Readiness probe — verifies dependencies; 503 when the database is unreachable.
+app.get('/health/ready', async (req: Request, res: Response) => {
+  const [database, redis] = await Promise.all([
+    db.healthCheck().catch(() => false),
+    cache.healthCheck().catch(() => false),
+  ]);
+  const ready = database; // Redis is optional (cache only)
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ready' : 'unavailable',
+    timestamp: new Date().toISOString(),
+    checks: {
+      database: database ? 'up' : 'down',
+      redis: redis ? 'up' : 'down',
+    },
   });
 });
 

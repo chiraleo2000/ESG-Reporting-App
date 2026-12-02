@@ -1,0 +1,12 @@
+# =============================================================================
+# Test override: relaxes rate limits so repeated API / UI test runs from one IP
+# are not throttled. NEVER use this for a real deployment.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build
+# =============================================================================
+services:
+  backend:
+    environment:
+      RATE_LIMIT_MAX: "100000"
+      AUTH_RATE_LIMIT_MAX: "10000"
+      MFA_RATE_LIMIT_MAX: "10000"

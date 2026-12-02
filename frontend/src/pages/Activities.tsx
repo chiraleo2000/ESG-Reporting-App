@@ -108,7 +108,7 @@ interface Activity {
   tierLevel?: string;
   tierDirection?: string;
   dataSource?: string;
-  dataQualityScore?: string;
+  dataQualityScore?: string | number;
   calculationStatus: string;
   totalEmissionsKgCo2e?: number;
   pm25Kg?: number | null;
@@ -718,7 +718,7 @@ export const Activities: React.FC = () => {
       source: activity.source || '',
       tierLevel: activity.tierLevel || 'tier1',
       dataSource: activity.dataSource || '',
-      dataQualityScore: activity.dataQualityScore || '',
+      dataQualityScore: activity.dataQualityScore ? String(activity.dataQualityScore) : '',
       controlTechnology: activity.controlTechnology || 'none',
       notes: '',
     });
@@ -1040,9 +1040,9 @@ export const Activities: React.FC = () => {
               onChange={(e) => setFormData((prev) => ({ ...prev, dataQualityScore: e.target.value }))}
               options={[
                 { value: '', label: 'Select quality...' },
-                { value: 'high', label: 'High - Measured Data' },
-                { value: 'medium', label: 'Medium - Invoiced Data' },
-                { value: 'low', label: 'Low - Estimated Data' },
+                { value: '1', label: 'High (1) - Measured Data' },
+                { value: '3', label: 'Medium (3) - Invoiced Data' },
+                { value: '5', label: 'Low (5) - Estimated Data' },
               ]}
             />
           </div>

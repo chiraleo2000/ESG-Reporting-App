@@ -77,11 +77,51 @@ describe('Report Controller', () => {
         data: expect.objectContaining({
           id: 'mock-report-id',
           standard: 'eu_cbam',
-          status: 'generated',
+          status: 'pending_review',
         }),
       });
     });
 
+    it('reads projectId from the body (POST /reports/generate) and defaults the standard', async () => {
+      req.params = {};
+      req.body = { projectId: 'proj-9', format: 'pdf' };
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [{ id: 'proj-9', reporting_standards: ['thai_esg', 'eu_cbam'] }], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [{ count: '5' }], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 });
+
+      await generateReport(req as Request, res as Response);
+
+      expect((mockDb.query as jest.Mock).mock.calls[0][1]).toEqual(['proj-9']);
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(res.json).toHaveBeenCalledWith({
+        success: true,
+        data: expect.objectContaining({ standard: 'thai_esg' }),
+      });
+    });
+
+    it('handles enum arrays returned as raw postgres text', async () => {
+      req.body = { format: 'pdf' };
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [{ id: 'proj-1', reporting_standards: '{eu_cbam,thai_esg}' }], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [{ count: '5' }], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 });
+
+      await generateReport(req as Request, res as Response);
+
+      expect(res.json).toHaveBeenCalledWith({
+        success: true,
+        data: expect.objectContaining({ standard: 'eu_cbam' }),
+      });
+    });
+    it('rejects when no standard is given and the project has none configured', async () => {
+      req.body = {};
+      (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [{ id: 'proj-1', reporting_standards: [] }], rowCount: 1 });
+
+      await expect(generateReport(req as Request, res as Response)).rejects.toThrow(/No reporting standard/);
+    });
     it('should reject standard not configured for project', async () => {
       req.body = { standard: 'china_carbon_market' };
       (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [{ id: 'proj-1', reporting_standards: ['eu_cbam'] }], rowCount: 1 });

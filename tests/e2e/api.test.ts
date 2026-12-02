@@ -52,11 +52,13 @@ describe('ESG Reporting App - API E2E Tests', () => {
 
     it('should verify API info endpoint', async () => {
       const response = await api.get('/');
+      expect(response.status).toBeLessThan(500);
       
       console.log(`   API Info Status: ${response.status}`);
       
       if (response.status === 200) {
-        console.log(`   API Name: ${response.data.name}`);
+        expect(response.data.success).toBe(true);
+        console.log(`   API Name: ${response.data.data.name}`);
       }
     });
 
@@ -286,6 +288,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
       const response = await api.put(`/activities/${createdActivityId}`, {
         quantity: 1500,
       });
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Update Activity Status: ${response.status}`);
 
@@ -298,6 +301,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
   describe('6. Emission Factors', () => {
     it('should list emission factors', async () => {
       const response = await api.get('/emission-factors');
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   List EF Status: ${response.status}`);
 
@@ -309,6 +313,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
 
     it('should search emission factors', async () => {
       const response = await api.get('/emission-factors/search?query=electricity');
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Search EF Status: ${response.status}`);
 
@@ -327,6 +332,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
       }
 
       const response = await api.get(`/calculate/project/${createdProjectId}/totals`);
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Get Totals Status: ${response.status}`);
 
@@ -342,6 +348,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
       }
 
       const response = await api.post(`/calculate/project/${createdProjectId}/calculate-all`);
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Calculate All Status: ${response.status}`);
 
@@ -379,6 +386,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
       const response = await api.post(`/reports/project/${createdProjectId}/generate`, {
         standard: 'eu_cbam',
       });
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Generate Report Status: ${response.status}`);
 
@@ -393,6 +401,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
   describe('9. Standards', () => {
     it('should list available standards', async () => {
       const response = await api.get('/standards');
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   List Standards Status: ${response.status}`);
 
@@ -404,6 +413,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
 
     it('should get EU CBAM standard details', async () => {
       const response = await api.get('/standards/eu_cbam');
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   EU CBAM Status: ${response.status}`);
 
@@ -416,6 +426,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
   describe('10. Audit Log', () => {
     it('should list audit logs', async () => {
       const response = await api.get('/audit-logs');
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Audit Logs Status: ${response.status}`);
 
@@ -434,6 +445,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
       }
 
       const response = await api.delete(`/activities/${createdActivityId}`);
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Delete Activity Status: ${response.status}`);
 
@@ -449,6 +461,7 @@ describe('ESG Reporting App - API E2E Tests', () => {
       }
 
       const response = await api.delete(`/projects/${createdProjectId}`);
+      expect(response.status).toBeLessThan(500);
 
       console.log(`   Delete Project Status: ${response.status}`);
 

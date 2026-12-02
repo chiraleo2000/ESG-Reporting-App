@@ -16,6 +16,7 @@ router.use(authenticate);
 
 router.post(
   '/generate',
+  authorizeProjectMember('editor', 'projectId'),
   asyncHandler(reportController.generateReport)
 );
 

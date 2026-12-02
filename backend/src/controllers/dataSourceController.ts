@@ -8,6 +8,7 @@
 import { Request, Response } from 'express';
 import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import * as dataSourceService from '../services/dataSourceService';
+import { buildPagination } from '../utils/response';
 import type { ConnectorType } from '../integrations';
 
 /**
@@ -67,12 +68,7 @@ export async function getDataSources(req: Request, res: Response): Promise<void>
     success: true,
     data: result.items,
     count: result.items.length,
-    pagination: {
-      page: result.page,
-      limit: result.limit,
-      total: result.total,
-      totalPages: Math.ceil(result.total / result.limit),
-    },
+    pagination: buildPagination(result.page, result.limit, result.total),
   });
 }
 

@@ -7,7 +7,7 @@
 
 -- ============================================
 -- SUGAR FACTORY USER
--- Password: Sugar@2024 (bcrypt with 10 rounds)
+-- Password: Demo@123 (bcrypt with 10 rounds)
 -- ============================================
 
 INSERT INTO users (id, email, password_hash, name, role, organization, department, is_active, email_verified)

@@ -6,11 +6,36 @@ import { useAppStore } from '../store/appStore';
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:2047/api/v1';
 
 // Types
-interface ApiResponse<T> {
+
+/** Pagination block returned by list endpoints. */
+export interface ApiPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+/**
+ * Common response envelope used by every call in this module.
+ *
+ * The backend answers with
+ *   success: { success: true,  data?, message?, pagination?, meta? }
+ *   error:   { success: false, error: { code, message, details? }, requestId? }
+ * and `apiFetch` flattens the error branch so callers always read
+ * `response.error` as a ready-to-display string (plus `errorCode` /
+ * `details` / `requestId` / `status` when they need more).
+ */
+export interface ApiResponse<T> {
   success: boolean;
   data?: T;
-  error?: string;
   message?: string;
+  pagination?: ApiPagination;
+  meta?: Record<string, unknown>;
+  error?: string;
+  errorCode?: string;
+  details?: unknown;
+  requestId?: string;
+  status?: number;
 }
 
 interface LoginCredentials {
@@ -119,14 +144,48 @@ interface ReportGenerateOptions {
 
 const REQUEST_TIMEOUT_MS = 20000;
 
-function errorText(data: { message?: unknown; error?: unknown }, status: number): string {
-  if (typeof data?.message === 'string' && data.message) return data.message;
-  if (typeof data?.error === 'string' && data.error) return data.error;
-  if (data?.error && typeof data.error === 'object' && 'message' in data.error) {
-    const message = (data.error as { message?: unknown }).message;
-    if (typeof message === 'string' && message) return message;
+type ErrorPayload = { message?: unknown; error?: unknown; requestId?: unknown };
+type ErrorBody = { code?: unknown; message?: unknown; details?: unknown };
+
+const errorBody = (data: ErrorPayload): ErrorBody | null =>
+  data?.error && typeof data.error === 'object' ? (data.error as ErrorBody) : null;
+
+/** "field: message" summaries for validation details (first three only). */
+function detailSummary(details: unknown): string {
+  if (!Array.isArray(details)) return '';
+  const parts = details
+    .slice(0, 3)
+    .map((item) => {
+      if (!item || typeof item !== 'object') return '';
+      const { field, message } = item as { field?: unknown; message?: unknown };
+      if (typeof message !== 'string' || !message) return '';
+      return typeof field === 'string' && field ? `${field}: ${message}` : message;
+    })
+    .filter(Boolean);
+  return parts.length > 0 ? ` (${parts.join('; ')})` : '';
+}
+
+function errorText(data: ErrorPayload, status: number): string {
+  const body = errorBody(data);
+  if (typeof body?.message === 'string' && body.message) {
+    return body.message + detailSummary(body.details);
   }
+  if (typeof data?.error === 'string' && data.error) return data.error;
+  if (typeof data?.message === 'string' && data.message) return data.message;
   return `HTTP error! status: ${status}`;
+}
+
+/** Flatten an error envelope into the shape every caller consumes. */
+function failureFrom<T>(data: ErrorPayload, status: number): ApiResponse<T> {
+  const body = errorBody(data);
+  return {
+    success: false,
+    error: errorText(data, status),
+    status,
+    ...(typeof body?.code === 'string' ? { errorCode: body.code } : {}),
+    ...(body?.details === undefined ? {} : { details: body.details }),
+    ...(typeof data?.requestId === 'string' ? { requestId: data.requestId } : {}),
+  };
 }
 
 type StoredAuth = { token: string | null; refreshToken: string | null };
@@ -228,12 +287,17 @@ async function unauthorizedResponse<T>(endpoint: string, options: RequestInit): 
   const nextToken = await refreshAccessToken();
   if (nextToken) return apiFetch<T>(endpoint, options, 1);
   clearStoredSession();
-  return { success: false, error: 'Session expired. Please sign in again.' };
+  return {
+    success: false,
+    error: 'Session expired. Please sign in again.',
+    errorCode: 'SESSION_EXPIRED',
+    status: 401,
+  };
 }
 
 async function httpFailure<T>(
   response: Response,
-  data: { message?: unknown; error?: unknown },
+  data: ErrorPayload,
   isGet: boolean,
   endpoint: string,
   options: RequestInit,
@@ -242,7 +306,7 @@ async function httpFailure<T>(
   if (isGet && response.status >= 500 && attempt === 0) {
     return apiFetch<T>(endpoint, options, attempt + 1);
   }
-  return { success: false, error: errorText(data, response.status) };
+  return failureFrom<T>(data, response.status);
 }
 
 // Base fetch wrapper with auth, timeout, one GET retry, and one 401 refresh
@@ -255,8 +319,10 @@ async function apiFetch<T = any>(
   const isGet = method === 'GET';
   const token = getAuthToken();
 
+  // JSON by default; FormData bodies need the browser to set the multipart boundary itself.
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...options.headers,
   };
 
@@ -284,7 +350,8 @@ async function apiFetch<T = any>(
       return httpFailure<T>(response, data, isGet, endpoint, options, attempt);
     }
 
-    return data;
+    // Every endpoint answers with the common envelope; wrap anything that does not.
+    return typeof data?.success === 'boolean' ? data : { success: true, data };
   } catch (error) {
     if (isGet && attempt === 0) {
       return apiFetch<T>(endpoint, options, attempt + 1);
@@ -556,13 +623,8 @@ export const filesApi = {
     formData.append('file', file);
     if (projectId) formData.append('projectId', projectId);
 
-    const token = getAuthToken();
-    const response = await fetch(`${API_BASE_URL}/files/upload`, {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: formData,
-    });
-    return response.json();
+    // Goes through apiFetch so uploads get the same auth refresh, timeout and error envelope
+    return apiFetch('/files/upload', { method: 'POST', body: formData });
   },
 
   listByProject: async (projectId: string) => apiFetch(`/files/project/${projectId}`),

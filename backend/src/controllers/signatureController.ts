@@ -6,6 +6,7 @@ import { NotFoundError, BadRequestError, ForbiddenError } from '../middleware/er
 import { logger } from '../utils/logger';
 import * as signatureService from '../services/signatureService';
 import type { AuditAction } from '../types';
+import { buildPagination } from '../utils/response';
 
 // Audit log helper
 async function logAudit(
@@ -241,12 +242,7 @@ export async function getProjectSignatures(req: Request, res: Response): Promise
       isRevoked: Boolean(row.revoked_at),
       createdAt: row.signed_at || row.created_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { NotFoundError } from '../middleware/errorHandler';
 import * as securityAlertService from '../services/securityAlertService';
+import { buildPagination } from '../utils/response';
 
 export async function listAlerts(req: Request, res: Response): Promise<void> {
   const { page = 1, limit = 50, resolved, severity } = req.query;
@@ -14,12 +15,7 @@ export async function listAlerts(req: Request, res: Response): Promise<void> {
   res.json({
     success: true,
     data: result.alerts,
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total: result.total,
-      totalPages: Math.ceil(result.total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), result.total),
   });
 }
 

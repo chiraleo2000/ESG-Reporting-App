@@ -6,6 +6,7 @@ import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as serpAPIService from '../services/serpAPIService';
 import type { AuditAction } from '../types';
+import { buildPagination } from '../utils/response';
 
 // Audit log helper
 async function logAudit(
@@ -119,12 +120,7 @@ export async function getGridEmissionFactors(req: Request, res: Response): Promi
       validTo: row.valid_to,
       createdAt: row.created_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 
@@ -301,12 +297,7 @@ export async function getPrecursorFactors(req: Request, res: Response): Promise<
       isDefault: row.is_default,
       createdAt: row.created_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 

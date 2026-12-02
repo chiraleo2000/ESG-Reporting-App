@@ -185,6 +185,7 @@ test.describe('ESG Goals - Create Flow', () => {
 
   test('should create a new ESG goal via the form', async () => {
     await page.goto('/goals');
+    await expect(page.locator('body')).toBeVisible();
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(3000);
 

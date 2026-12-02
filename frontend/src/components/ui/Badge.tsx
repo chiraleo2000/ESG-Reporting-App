@@ -163,13 +163,28 @@ const QUALITY_CODES: Record<string, string> = {
 // Scientific Tier & Data Quality Indicator (DQI) Badge
 interface TierBadgeProps {
   tier?: string;
-  quality?: string;
+  quality?: string | number | null;
   className?: string;
+}
+
+/**
+ * The API stores the data-quality score as a 1 (best) to 5 (worst) number; older callers pass
+ * 'high' | 'medium' | 'low'. Accept both and normalise to the label.
+ */
+export function normalizeQuality(quality: string | number | null | undefined): string {
+  if (quality === null || quality === undefined || quality === '') return '';
+  const numeric = Number(quality);
+  if (Number.isFinite(numeric)) {
+    if (numeric <= 2) return 'high';
+    if (numeric === 3) return 'medium';
+    return 'low';
+  }
+  return String(quality).toLowerCase();
 }
 
 export const TierBadge: React.FC<TierBadgeProps> = ({ tier, quality, className }) => {
   const tierLabel = tier ? tier.replace(/^tier/i, 'T') : 'T1';
-  const qualityNormalized = (quality || '').toLowerCase();
+  const qualityNormalized = normalizeQuality(quality);
   const qualityStyle = QUALITY_STYLES[qualityNormalized] || DEFAULT_QUALITY_STYLE;
   const qualityCode = QUALITY_CODES[qualityNormalized] || null;
 

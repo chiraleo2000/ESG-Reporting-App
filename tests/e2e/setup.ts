@@ -11,7 +11,7 @@ export const TEST_CONFIG = {
   FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:2048',
   BACKEND_URL: process.env.BACKEND_URL || 'http://localhost:2047',
   HEADLESS: process.env.HEADLESS !== 'false',
-  TIMEOUT: parseInt(process.env.TEST_TIMEOUT || '30000', 10),
+  TIMEOUT: Number.parseInt(process.env.TEST_TIMEOUT || '30000', 10),
 };
 
 // Test data

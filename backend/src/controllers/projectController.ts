@@ -5,6 +5,7 @@ import { generateId } from '../utils/helpers';
 import { BadRequestError, NotFoundError, ForbiddenError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import type { Project, ProjectStatus, ReportStandard, AuditAction } from '../types';
+import { buildPagination } from '../utils/response';
 
 // Audit log helper
 async function logAudit(
@@ -174,12 +175,7 @@ export async function getProjects(req: Request, res: Response): Promise<void> {
   res.json({
     success: true,
     data: projects,
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 
@@ -276,7 +272,8 @@ export async function updateProject(req: Request, res: Response): Promise<void> 
        facility_name = COALESCE($4, facility_name),
        facility_location = COALESCE($5, facility_location),
        industry = COALESCE($6, industry),
-       reporting_standards = COALESCE($7, reporting_standards),
+       reporting_standards = COALESCE($7::report_standard[], reporting_standards),
+       standards = COALESCE($7::report_standard[], standards),
        default_standard = COALESCE($8, default_standard),
        baseline_year = COALESCE($9, baseline_year),
        reporting_year = COALESCE($10, reporting_year),
@@ -291,7 +288,8 @@ export async function updateProject(req: Request, res: Response): Promise<void> 
       facilityName,
       facilityLocation,
       industry,
-      reportingStandards ? JSON.stringify(reportingStandards) : null,
+      // Pass the JS array straight through: node-postgres serialises it as a Postgres array
+      reportingStandards ?? null,
       defaultStandard,
       baselineYear,
       reportingYear,
@@ -896,11 +894,6 @@ export async function getProjectReports(req: Request, res: Response): Promise<vo
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }

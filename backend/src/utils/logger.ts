@@ -60,6 +60,7 @@ export const requestLogger = (req: any, res: any, next: any) => {
       status: res.statusCode,
       duration: `${duration}ms`,
       ip: req.ip,
+      requestId: res.locals?.requestId,
     });
   });
   

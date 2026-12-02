@@ -67,6 +67,9 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should respond to API root', async () => {
       const res = await api.get('/');
       expect([200, 404]).toContain(res.status);
+      if (res.status === 200) {
+        expect(res.data.success).toBe(true);
+      }
     });
   });
 
@@ -173,6 +176,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         name: 'Somchai Kasetsin (E2E)',
         department: 'Operations',
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Profile updated`);
       }
@@ -231,7 +235,10 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
       const res = await api.put(`/projects/${projectId}`, {
         description: 'Updated: Sugar factory with Scope 1, 2, 3 emissions tracked.',
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
+        expect(res.data.success).toBe(true);
+        expect(res.data.data.description).toContain('Updated');
         console.log(`   ✅ Project updated`);
       }
     });
@@ -252,6 +259,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         unit: 'liters',
         year: 2024,
       });
+      expect(res.status).toBeLessThan(500);
 
       console.log(`   Scope 1 Activity Status: ${res.status}`);
       if (res.status === 201) {
@@ -273,6 +281,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         unit: 'liters',
         year: 2024,
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 201) {
         activityIds.push(res.data.data.id);
         console.log(`   ✅ Diesel activity created`);
@@ -292,6 +301,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         unit: 'kWh',
         year: 2024,
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 201) {
         activityIds.push(res.data.data.id);
         console.log(`   ✅ Scope 2 electricity activity created`);
@@ -312,6 +322,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         unit: 'kg',
         year: 2024,
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 201) {
         activityIds.push(res.data.data.id);
         console.log(`   ✅ Scope 3 purchased goods activity created`);
@@ -330,6 +341,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         unit: 'tonne-km',
         year: 2024,
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 201) {
         activityIds.push(res.data.data.id);
         console.log(`   ✅ Scope 3 shipping activity created`);
@@ -348,6 +360,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         unit: 'passenger-km',
         year: 2024,
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 201) {
         activityIds.push(res.data.data.id);
         console.log(`   ✅ Scope 3 commuting activity created`);
@@ -368,6 +381,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should filter activities by scope', async () => {
       if (!projectId) return;
       const res = await api.get(`/activities/project/${projectId}?scope=scope1`);
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const scope1 = res.data.data || [];
         console.log(`   ✅ Scope 1 activities: ${scope1.length}`);
@@ -380,6 +394,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         quantity: 2500,
         notes: 'Updated during E2E test',
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Activity updated`);
       }
@@ -392,6 +407,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
   describe('10. Emission Factors', () => {
     it('should list emission factors', async () => {
       const res = await api.get('/emission-factors');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const count = res.data.data?.length || res.data.data?.factors?.length || 0;
         console.log(`   ✅ Found ${count} emission factor(s)`);
@@ -400,6 +416,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
 
     it('should search emission factors for electricity', async () => {
       const res = await api.get('/emission-factors/search?query=electricity');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const results = res.data.data?.length || 0;
         console.log(`   ✅ Search 'electricity': ${results} result(s)`);
@@ -408,6 +425,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
 
     it('should get grid emission factors', async () => {
       const res = await api.get('/emission-factors/grid');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Grid emission factors loaded`);
       }
@@ -421,6 +439,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should calculate all activities for the project', async () => {
       if (!projectId) return;
       const res = await api.post(`/calculate/project/${projectId}/calculate-all`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Calculate All Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ All activities calculated`);
@@ -433,6 +452,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should get project emission totals', async () => {
       if (!projectId) return;
       const res = await api.get(`/calculate/project/${projectId}/totals`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Totals Status: ${res.status}`);
       if (res.status === 200 && res.data.data) {
         const totals = res.data.data;
@@ -446,6 +466,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should calculate individual activity', async () => {
       if (activityIds.length === 0) return;
       const res = await api.post(`/calculate/activity/${activityIds[0]}`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Calculate Single Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ Single activity calculated`);
@@ -460,6 +481,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         functionalUnitQuantity: 100000,
         reportStandard: 'thai_esg',
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   CFP Status: ${res.status}`);
       if ([200, 201].includes(res.status)) {
         console.log(`   ✅ CFP calculated`);
@@ -473,6 +495,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         reportingBoundary: 'Operational Control',
         reportStandard: 'thai_esg',
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   CFO Status: ${res.status}`);
       if ([200, 201].includes(res.status)) {
         console.log(`   ✅ CFO calculated`);
@@ -490,6 +513,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         standard: 'thai_esg',
         title: 'Thai ESG Report - E2E Test',
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   Thai ESG Report Status: ${res.status}`);
       if ([200, 201].includes(res.status)) {
         if (res.data.data?.id) reportId = res.data.data.id;
@@ -503,6 +527,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         standard: 'eu_cbam',
         title: 'EU CBAM Report - E2E Test',
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   EU CBAM Report Status: ${res.status}`);
       if ([200, 201].includes(res.status)) {
         console.log(`   ✅ EU CBAM report generated`);
@@ -515,6 +540,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         standard: 'china_carbon_market',
         title: 'China Carbon Market Report - E2E Test',
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   China Carbon Market Report Status: ${res.status}`);
       if ([200, 201].includes(res.status)) {
         console.log(`   ✅ China Carbon Market report generated`);
@@ -523,6 +549,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
 
     it('should list reports', async () => {
       const res = await api.get('/reports');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const count = res.data.data?.length || 0;
         console.log(`   ✅ Found ${count} report(s)`);
@@ -532,6 +559,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should get report by ID', async () => {
       if (!reportId) return;
       const res = await api.get(`/reports/${reportId}`);
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Report fetched: ${res.data.data?.title || 'N/A'}`);
       }
@@ -561,6 +589,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         priority: 'high',
         parisAligned: true,
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   Create Goal 1 Status: ${res.status}`);
       if ([200, 201].includes(res.status) && res.data.data?.id) {
         goalIds.push(res.data.data.id);
@@ -585,6 +614,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         sbtiAligned: true,
         parisAligned: true,
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   Create Goal 2 Status: ${res.status}`);
       if ([200, 201].includes(res.status) && res.data.data?.id) {
         goalIds.push(res.data.data.id);
@@ -607,6 +637,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         targetUnit: 'certification',
         priority: 'high',
       });
+      expect(res.status).toBeLessThan(500);
       console.log(`   Create Goal 3 Status: ${res.status}`);
       if ([200, 201].includes(res.status) && res.data.data?.id) {
         goalIds.push(res.data.data.id);
@@ -628,6 +659,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should get single goal', async () => {
       if (!projectId || goalIds.length === 0) return;
       const res = await api.get(`/goals/project/${projectId}/${goalIds[0]}`);
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Goal fetched: ${res.data.data?.name || 'N/A'}`);
       }
@@ -639,6 +671,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         notes: 'Updated during E2E test - solar installer quotes received',
         estimatedCost: 2800000,
       });
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Goal updated`);
       }
@@ -647,6 +680,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should update goal progress from emissions', async () => {
       if (!projectId || goalIds.length === 0) return;
       const res = await api.post(`/goals/project/${projectId}/${goalIds[0]}/progress`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Update Progress Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ Progress updated: ${res.data.data?.progressPercentage || 'N/A'}%`);
@@ -656,6 +690,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should bulk update all goals progress', async () => {
       if (!projectId) return;
       const res = await api.post(`/goals/project/${projectId}/bulk-progress`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Bulk Progress Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ Bulk progress updated: ${res.data.data?.updated || 'N/A'} goals`);
@@ -665,6 +700,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should get goals summary', async () => {
       if (!projectId) return;
       const res = await api.get(`/goals/project/${projectId}/summary`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Summary Status: ${res.status}`);
       if (res.status === 200 && res.data.data) {
         const s = res.data.data;
@@ -677,6 +713,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should filter goals by category', async () => {
       if (!projectId) return;
       const res = await api.get(`/goals/project/${projectId}?category=emission_reduction`);
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const goals = res.data.data?.goals || res.data.data || [];
         console.log(`   ✅ Emission reduction goals: ${goals.length}`);
@@ -690,6 +727,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
   describe('14. Standards', () => {
     it('should list available standards', async () => {
       const res = await api.get('/standards');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const standards = Object.keys(res.data.data || {});
         console.log(`   ✅ Standards: ${standards.join(', ')}`);
@@ -698,6 +736,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
 
     it('should get Thai ESG standard details', async () => {
       const res = await api.get('/standards/thai_esg');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Thai ESG standard loaded`);
       }
@@ -705,6 +744,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
 
     it('should get China Carbon Market standard details', async () => {
       const res = await api.get('/standards/china_carbon_market');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ China Carbon Market standard loaded`);
       }
@@ -713,6 +753,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should validate project against standard', async () => {
       if (!projectId) return;
       const res = await api.get(`/standards/validate/${projectId}/thai_esg`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Validate Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ Validation: ${res.data.data?.isValid ? 'PASS' : 'Issues found'}`);
@@ -726,6 +767,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
   describe('15. Audit Logs', () => {
     it('should list audit logs', async () => {
       const res = await api.get('/audit-logs');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const logs = res.data.data || [];
         console.log(`   ✅ Found ${logs.length} audit log(s)`);
@@ -735,6 +777,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should filter audit logs by project', async () => {
       if (!projectId) return;
       const res = await api.get(`/audit-logs?projectId=${projectId}`);
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const logs = res.data.data || [];
         console.log(`   ✅ Project audit logs: ${logs.length}`);
@@ -749,6 +792,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should export project data', async () => {
       if (!projectId) return;
       const res = await api.get(`/projects/${projectId}/export`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Export Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ Project data exported`);
@@ -758,6 +802,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should get project statistics', async () => {
       if (!projectId) return;
       const res = await api.get(`/projects/${projectId}/stats`);
+      expect(res.status).toBeLessThan(500);
       console.log(`   Stats Status: ${res.status}`);
       if (res.status === 200) {
         console.log(`   ✅ Project stats: ${JSON.stringify(res.data.data).substring(0, 200)}`);
@@ -776,6 +821,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
         email: 'manager@thaisugar.co.th',
         password: 'Demo@123',
       });
+      expect(res.status).toBeLessThan(500);
 
       if (res.status === 200) {
         demoToken = res.data.data.token;
@@ -795,6 +841,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
       });
 
       const res = await demoApi.get('/projects');
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         const projects = Array.isArray(res.data.data) ? res.data.data : [];
         const sugarProject = projects.find((p: any) => p.name?.includes('Sugar'));
@@ -814,6 +861,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should delete goals', async () => {
       for (const goalId of goalIds) {
         const res = await api.delete(`/goals/project/${projectId}/${goalId}`);
+        expect(res.status).toBeLessThan(500);
         if (res.status === 200) {
           console.log(`   ✅ Goal ${goalId.substring(0, 8)}... deleted`);
         }
@@ -823,6 +871,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should delete activities', async () => {
       for (const actId of activityIds) {
         const res = await api.delete(`/activities/${actId}`);
+        expect(res.status).toBeLessThan(500);
         if (res.status === 200) {
           console.log(`   ✅ Activity ${actId.substring(0, 8)}... deleted`);
         }
@@ -832,6 +881,7 @@ describe('ESG Reporting - Full Feature E2E Test Suite', () => {
     it('should delete project', async () => {
       if (!projectId) return;
       const res = await api.delete(`/projects/${projectId}`);
+      expect(res.status).toBeLessThan(500);
       if (res.status === 200) {
         console.log(`   ✅ Project deleted`);
       }

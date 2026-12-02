@@ -36,6 +36,15 @@ const envSchema = z.object({
   // CORS
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   
+  // Rate limiting (global /api limiter plus stricter auth/MFA limiters)
+  RATE_LIMIT_WINDOW_MS: z.string().default('900000'), // 15 minutes
+  RATE_LIMIT_MAX: z.string().optional(),
+  AUTH_RATE_LIMIT_MAX: z.string().default('20'),
+  MFA_RATE_LIMIT_MAX: z.string().default('10'),
+
+  // Graceful shutdown: max time to wait for in-flight requests
+  SHUTDOWN_TIMEOUT_MS: z.string().default('10000'),
+
   // File Upload
   MAX_FILE_SIZE_MB: z.string().default('100'),
   UPLOAD_DIR: z.string().default('./uploads'),
@@ -123,6 +132,19 @@ export const config = {
     origin: env.CORS_ORIGIN.split(',').map((o) => o.trim()),
   },
   
+  // Rate limiting
+  rateLimit: {
+    windowMs: Number.parseInt(env.RATE_LIMIT_WINDOW_MS, 10),
+    maxRequests: env.RATE_LIMIT_MAX
+      ? Number.parseInt(env.RATE_LIMIT_MAX, 10)
+      : (env.NODE_ENV === 'production' ? 500 : 2000),
+    authMax: Number.parseInt(env.AUTH_RATE_LIMIT_MAX, 10),
+    mfaMax: Number.parseInt(env.MFA_RATE_LIMIT_MAX, 10),
+  },
+
+  // Graceful shutdown
+  shutdownTimeoutMs: Number.parseInt(env.SHUTDOWN_TIMEOUT_MS, 10),
+
   // File Upload
   upload: {
     maxFileSizeMB: Number.parseInt(env.MAX_FILE_SIZE_MB, 10),

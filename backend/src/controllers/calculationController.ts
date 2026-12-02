@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { db } from '../config/database';
 import { config } from '../config/env';
 import { generateId, roundTo } from '../utils/helpers';
-import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
+import { BadRequestError, NotFoundError, UnauthorizedError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as ghgService from '../services/ghgService';
 import * as particulateService from '../services/particulateService';
@@ -33,7 +33,7 @@ async function logAudit(
  */
 export async function calculateActivity(req: Request, res: Response): Promise<void> {
   const { projectId, activityId } = (req.params as Record<string, string>);
-  if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+  if (!req.user) throw new UnauthorizedError();
   const userId = req.user.id;
   const { emissionFactorId, customEmissionFactor, tierLevel, includePrecursors } = req.body;
 
@@ -274,7 +274,7 @@ async function calculatePendingActivity(
  */
 export async function calculateAllActivities(req: Request, res: Response): Promise<void> {
   const { projectId } = (req.params as Record<string, string>);
-  if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+  if (!req.user) throw new UnauthorizedError();
   const userId = req.user.id;
   const { includePrecursors = false } = req.body;
 
@@ -324,7 +324,7 @@ export async function calculateAllActivities(req: Request, res: Response): Promi
  */
 export async function calculateCFP(req: Request, res: Response): Promise<void> {
   const { projectId } = (req.params as Record<string, string>);
-  if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+  if (!req.user) throw new UnauthorizedError();
   const userId = req.user.id;
   const { productName, functionalUnit, productionVolume, allocationMethod, includeBiogenic } = req.body;
 
@@ -463,7 +463,7 @@ export async function calculateCFP(req: Request, res: Response): Promise<void> {
  */
 export async function calculateCFO(req: Request, res: Response): Promise<void> {
   const { projectId } = (req.params as Record<string, string>);
-  if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+  if (!req.user) throw new UnauthorizedError();
   const userId = req.user.id;
   const { organizationName, consolidationMethod, operationalBoundary, reportingYear } = req.body;
 
@@ -814,7 +814,7 @@ function addOrganizationEmissions(
  */
 export async function calculateBoth(req: Request, res: Response): Promise<void> {
   const { projectId } = (req.params as Record<string, string>);
-  if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+  if (!req.user) throw new UnauthorizedError();
   const userId = req.user.id;
   const { 
     productName, 

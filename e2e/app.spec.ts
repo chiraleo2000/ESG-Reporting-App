@@ -1,411 +1,129 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { DEMO_ADMIN, loginViaUi, openSignIn, registerViaUi } from './helpers';
 
 /**
- * ESG Reporting Application - E2E UI Tests
- * Complete user journey testing with Playwright
+ * ESG Reporting Application - core UI journeys
+ * Authentication, protected routing, each main area, responsive layout, accessibility basics.
  */
 
-// Test data - static user for reliable testing
-const TEST_USER_INPUT = process.env.E2E_TEST_PASSWORD || 'SecureTest@123!';
+const NEW_USER_PASSWORD = process.env.E2E_TEST_PASSWORD || 'SecureTest@123!';
 
-const testUser = {
-  email: 'e2e_test_user@example.com',
-  pass: TEST_USER_INPUT,
-  name: 'E2E Test User',
-  organization: 'Test Organization',
-};
+test.describe('Authentication', () => {
+  test('login page shows the sign-in form with labelled fields', async ({ page }) => {
+    await openSignIn(page);
+    await expect(page.locator('input[type="email"]')).toBeVisible();
+    await expect(page.locator('input[type="password"]').first()).toBeVisible();
+    await expect(page.locator('button[type="submit"]')).toBeEnabled();
+    expect(await page.locator('label').count()).toBeGreaterThan(0);
+  });
 
-// Dynamic user for registration tests
-const dynamicTestUser = {
-  email: `e2e_playwright_${Date.now()}@test.com`,
-  pass: TEST_USER_INPUT,
-  name: 'E2E Playwright User',
-  organization: 'Test Organization',
-};
+  test('registers a new user, who can then sign in', async ({ page }) => {
+    const user = {
+      name: 'E2E Playwright User',
+      email: `e2e_playwright_${Date.now()}@test.com`,
+      password: NEW_USER_PASSWORD,
+      company: 'Test Organization',
+    };
+    await registerViaUi(page, user);
+    // The form switches back to "Sign In" with a confirmation, then the new user can sign in.
+    await expect(page.getByText(/account created successfully/i)).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('input[type="email"]')).toHaveValue(user.email);
+    await page.locator('input[type="password"]').first().fill(user.password);
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByRole('tab', { name: 'Home', selected: true })).toBeVisible({ timeout: 20000 });
+  });
 
-const testProject = {
-  name: 'Playwright Test Project',
-  description: 'Project created by E2E Playwright tests',
-  organization: 'Test Org',
-  country: 'Thailand',
-  baselineYear: '2023',
-  targetYear: '2030',
-};
+  test('registration rejects mismatched passwords', async ({ page }) => {
+    await registerViaUi(page, {
+      name: 'Mismatch User',
+      email: `mismatch_${Date.now()}@test.com`,
+      password: NEW_USER_PASSWORD,
+      confirmPassword: 'Different@123',
+    });
+    await expect(page.getByText('Passwords do not match')).toBeVisible();
+    await expect(page).toHaveURL(/\/login/);
+  });
+  test('signs in with the demo admin account', async ({ page }) => {
+    await loginViaUi(page);
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByRole('heading', { name: /carbon monitoring/i })).toBeVisible();
+  });
 
-// Helper to check if we're on login page
-async function isOnLoginPage(page: Page): Promise<boolean> {
-  const url = page.url();
-  return url.includes('/login') || url.endsWith('/');
-}
+  test('rejects invalid credentials and stays on the login page', async ({ page }) => {
+    await openSignIn(page);
+    await page.locator('input[type="email"]').fill('invalid@test.com');
+    await page.locator('input[type="password"]').first().fill('wrongpassword');
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByText(/invalid email or password/i)).toBeVisible({ timeout: 10000 });
+    await expect(page).toHaveURL(/\/login/);
+  });
 
-// Helper to login
-async function performLogin(page: Page, email: string, password: string): Promise<boolean> {
-  await page.goto('/login');
-  
-  // Switch to login mode if on register mode
-  const loginTab = page.locator('button:has-text("Sign In"), button:has-text("Login")').first();
-  if (await loginTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await loginTab.click();
-    await page.waitForTimeout(500);
+  test('signed-out visitors are redirected from protected routes to login', async ({ page }) => {
+    for (const route of ['/projects', '/activities', '/reports', '/analytics', '/settings']) {
+      await page.goto(route);
+      await expect(page).toHaveURL(/\/login/);
+    }
+  });
+});
+
+test.describe('Signed-in areas', () => {
+  test.beforeEach(async ({ page }) => {
+    await loginViaUi(page, DEMO_ADMIN.email, DEMO_ADMIN.password);
+  });
+
+  const areas: Array<{ name: string; route: string; tab: string; text: RegExp }> = [
+    { name: 'dashboard', route: '/dashboard', tab: 'Home', text: /carbon monitoring/i },
+    { name: 'projects', route: '/projects', tab: 'Measure', text: /project/i },
+    { name: 'activities', route: '/activities', tab: 'Measure', text: /activit/i },
+    { name: 'reports', route: '/reports', tab: 'Report', text: /report/i },
+    { name: 'analytics', route: '/analytics', tab: 'Insights', text: /analytics|insight|trend/i },
+    { name: 'settings', route: '/settings', tab: 'Account', text: /settings|profile|account/i },
+  ];
+
+  for (const area of areas) {
+    test(`${area.name} page renders its content`, async ({ page }) => {
+      await page.goto(area.route);
+      await expect(page).toHaveURL(new RegExp(area.route));
+      await expect(page.getByRole('tab', { name: area.tab, selected: true })).toBeVisible();
+      await expect(page.getByRole('heading').first()).toBeVisible();
+      await expect(page.getByText(area.text).first()).toBeVisible();
+      await expect(page.getByText(/something went wrong|application error/i)).toHaveCount(0);
+    });
   }
-  
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', password);
-  await page.click('button[type="submit"]');
-  
-  // Wait for navigation or response
-  await page.waitForTimeout(2000);
-  
-  // Check if we're still on login page (failed) or elsewhere (success)
-  return !await isOnLoginPage(page);
-}
 
-test.describe('ESG Reporting App - Authentication Flow', () => {
-  test('should display login page', async ({ page }) => {
-    await page.goto('/');
-    
-    // Should redirect to login or show login form
-    await expect(page).toHaveURL(/login|signin|\//);
-    
-    // Check for login elements
-    const loginForm = page.locator('form, [data-testid="login-form"]');
-    await expect(loginForm).toBeVisible({ timeout: 10000 });
+  test('main navigation exposes every top-level tab', async ({ page }) => {
+    for (const name of ['Home', 'Measure', 'Calculate', 'Report', 'Insights', 'Connect', 'Account']) {
+      await expect(page.getByRole('tab', { name })).toBeVisible();
+    }
   });
 
-  test('should register a new user', async ({ page }) => {
-    await page.goto('/');
-    
-    // Make sure we're on register mode
-    const registerTab = page.locator('button:has-text("Create Account"), button:has-text("Register")').first();
-    if (await registerTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await registerTab.click();
-      await page.waitForTimeout(500);
-    }
-    
-    // Fill registration form
-    const nameInput = page.locator('input[name="name"]');
-    if (await nameInput.isVisible()) {
-      await nameInput.fill(dynamicTestUser.name);
-    }
-    
-    await page.fill('input[name="email"], input[type="email"]', dynamicTestUser.email);
-    await page.fill('input[name="password"], input[type="password"]', dynamicTestUser.pass);
-    
-    // Submit form
-    await page.click('button[type="submit"]');
-    
-    // Wait for navigation or success message
-    await page.waitForTimeout(2000);
-  });
-
-  test('should login with valid credentials', async ({ page }) => {
-    await page.goto('/login');
-    
-    // Switch to login mode
-    const loginTab = page.locator('button:has-text("Sign In")').first();
-    if (await loginTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await loginTab.click();
-      await page.waitForTimeout(500);
-    }
-    
-    // Fill login form
-    await page.fill('input[type="email"]', dynamicTestUser.email);
-    await page.fill('input[type="password"]', dynamicTestUser.pass);
-    
-    // Submit
-    await page.click('button[type="submit"]');
-    
-    // Should redirect to dashboard
-    await page.waitForTimeout(2000);
-  });
-
-  test('should show error for invalid login', async ({ page }) => {
-    await page.goto('/login');
-    
-    // Switch to login mode
-    const loginTab = page.locator('button:has-text("Sign In")').first();
-    if (await loginTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await loginTab.click();
-      await page.waitForTimeout(500);
-    }
-    
-    await page.fill('input[type="email"]', 'invalid@test.com');
-    await page.fill('input[type="password"]', 'wrongpassword');
-    await page.click('button[type="submit"]');
-    
-    // Wait for API response
-    await page.waitForTimeout(3000);
-    
-    // Check that we're still on the login page (login failed)
-    const url = page.url();
-    expect(url).toContain('login');
+  test('signed-in session survives a page reload', async ({ page }) => {
+    await page.reload();
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible();
   });
 });
 
-test.describe('ESG Reporting App - Dashboard', () => {
-  test('should display dashboard after login', async ({ page }) => {
-    // Register and login with new user
-    await page.goto('/login');
-    
-    // First register
-    const email = `dashboard_test_${Date.now()}@test.com`;
-    await page.fill('input[name="name"]', 'Dashboard Test User');
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', TEST_USER_INPUT);
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(3000);
-    
-    // Go to dashboard - should either show dashboard or login form
-    await page.goto('/dashboard');
-    await page.waitForTimeout(1000);
-    
-    // Check we have some visible body content
-    const body = page.locator('body');
-    await expect(body).toBeVisible();
-    
-    // Page should have loaded something
-    const url = page.url();
-    expect(url).toMatch(/dashboard|login/);
-  });
-
-  test('should show navigation menu', async ({ page }) => {
-    // Navigate and check for nav elements
-    await page.goto('/');
-    await page.waitForTimeout(1000);
-    
-    // Either we see nav (logged in) or form (login page)
-    const hasContent = page.locator('nav, form, .sidebar').first();
-    await expect(hasContent).toBeVisible({ timeout: 10000 });
-  });
+test.describe('Responsive layout (no horizontal overflow)', () => {
+  const sizes = [
+    { name: 'mobile', width: 375, height: 667 },
+    { name: 'tablet', width: 768, height: 1024 },
+    { name: 'desktop', width: 1920, height: 1080 },
+  ];
+  for (const size of sizes) {
+    test(`login page fits a ${size.name} viewport`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await openSignIn(page);
+      const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
+      expect(bodyWidth).toBeLessThanOrEqual(size.width);
+    });
+  }
 });
 
-test.describe('ESG Reporting App - Projects', () => {
-  test('should navigate to projects page', async ({ page }) => {
-    await page.goto('/projects');
-    await page.waitForTimeout(1000);
-    
-    // Will either show projects page or redirect to login
-    const pageContent = page.locator('body');
-    await expect(pageContent).toBeVisible();
-    
-    // Check URL is either /projects or /login (redirect)
-    const url = page.url();
-    expect(url).toMatch(/projects|login/);
-  });
-
-  test('should create a new project', async ({ page }) => {
-    // Register first
+test.describe('Accessibility basics', () => {
+  test('page has a title and a top-level heading', async ({ page }) => {
     await page.goto('/login');
-    const email = `project_test_${Date.now()}@test.com`;
-    await page.fill('input[name="name"]', 'Project Test User');
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', TEST_USER_INPUT);
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(2000);
-    
-    await page.goto('/projects');
-    await page.waitForTimeout(2000);
-    
-    // Click create button if visible
-    const createBtn = page.locator('button:has-text("Create"), button:has-text("New"), button:has-text("Add")').first();
-    if (await createBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await createBtn.click();
-      await page.waitForTimeout(1000);
-    }
-  });
-
-  test('should display project list', async ({ page }) => {
-    await page.goto('/projects');
-    await page.waitForTimeout(2000);
-    
-    // Check for project cards or list or login redirect
-    const content = page.locator('body');
-    await expect(content).toBeVisible();
-    
-    const projectList = page.locator('.project-card, .project-item, [data-testid="project"], table tbody tr');
-    const count = await projectList.count();
-    console.log(`Found ${count} projects`);
-  });
-});
-
-test.describe('ESG Reporting App - Activities', () => {
-  test('should navigate to activities page', async ({ page }) => {
-    await page.goto('/activities');
-    await page.waitForTimeout(1000);
-    
-    // Check for page content or redirect
-    const url = page.url();
-    expect(url).toMatch(/activities|login/);
-  });
-
-  test('should display scope filters', async ({ page }) => {
-    // Register and go to activities
-    await page.goto('/login');
-    const email = `activities_test_${Date.now()}@test.com`;
-    await page.fill('input[name="name"]', 'Activities Test User');
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', TEST_USER_INPUT);
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(2000);
-    
-    await page.goto('/activities');
-    await page.waitForTimeout(2000);
-    
-    // Check for scope filter options if on activities page
-    const url = page.url();
-    if (url.includes('/activities')) {
-      const scopeFilters = page.locator('select, [role="combobox"], .filter, button').first();
-      await expect(scopeFilters).toBeVisible({ timeout: 5000 });
-    }
-  });
-});
-
-test.describe('ESG Reporting App - Reports', () => {
-  test('should navigate to reports page', async ({ page }) => {
-    await page.goto('/reports');
-    await page.waitForTimeout(1000);
-    
-    // Will redirect to login if not authenticated
-    const url = page.url();
-    expect(url).toMatch(/reports|login/);
-  });
-
-  test('should show standards selection for reports', async ({ page }) => {
-    // Register and go to reports
-    await page.goto('/login');
-    const email = `reports_test_${Date.now()}@test.com`;
-    await page.fill('input[name="name"]', 'Reports Test User');
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', TEST_USER_INPUT);
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(2000);
-    
-    await page.goto('/reports');
-    await page.waitForTimeout(2000);
-    
-    // Check for standard options if on reports page
-    const url = page.url();
-    if (url.includes('/reports')) {
-      const standardOptions = page.locator('select option, [role="option"], .standard-option, button');
-      const count = await standardOptions.count();
-      console.log(`Found ${count} standard options`);
-    }
-  });
-});
-
-test.describe('ESG Reporting App - Analytics', () => {
-  test('should navigate to analytics page', async ({ page }) => {
-    await page.goto('/analytics');
-    await page.waitForTimeout(1000);
-    
-    const url = page.url();
-    expect(url).toMatch(/analytics|login/);
-  });
-
-  test('should display charts and visualizations', async ({ page }) => {
-    // Register and go to analytics
-    await page.goto('/login');
-    const email = `analytics_test_${Date.now()}@test.com`;
-    await page.fill('input[name="name"]', 'Analytics Test User');
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', TEST_USER_INPUT);
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(2000);
-    
-    await page.goto('/analytics');
-    await page.waitForTimeout(3000);
-    
-    // Check for chart elements if on analytics page
-    const url = page.url();
-    if (url.includes('/analytics')) {
-      const charts = page.locator('canvas, svg.recharts-surface, .chart, [data-testid="chart"]');
-      const count = await charts.count();
-      console.log(`Found ${count} chart elements`);
-    }
-  });
-});
-
-test.describe('ESG Reporting App - Settings', () => {
-  test('should navigate to settings page', async ({ page }) => {
-    await page.goto('/settings');
-    await page.waitForTimeout(1000);
-    
-    const url = page.url();
-    expect(url).toMatch(/settings|login/);
-  });
-
-  test('should show user profile section', async ({ page }) => {
-    // Register and go to settings
-    await page.goto('/login');
-    const email = `settings_test_${Date.now()}@test.com`;
-    await page.fill('input[name="name"]', 'Settings Test User');
-    await page.fill('input[type="email"]', email);
-    await page.fill('input[type="password"]', TEST_USER_INPUT);
-    await page.click('button[type="submit"]');
-    await page.waitForTimeout(2000);
-    
-    await page.goto('/settings');
-    await page.waitForTimeout(2000);
-    
-    // Check for profile section if on settings page
-    const url = page.url();
-    if (url.includes('/settings')) {
-      const profileSection = page.locator('.profile, [data-testid="profile"], form').first();
-      await expect(profileSection).toBeVisible({ timeout: 5000 });
-    }
-  });
-});
-
-test.describe('ESG Reporting App - Responsive Design', () => {
-  test('should be responsive on mobile viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
-    
-    // Page should load without horizontal scroll
-    const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
-    expect(bodyWidth).toBeLessThanOrEqual(375);
-  });
-
-  test('should be responsive on tablet viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto('/');
-    
-    const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
-    expect(bodyWidth).toBeLessThanOrEqual(768);
-  });
-
-  test('should be responsive on desktop viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto('/');
-    
-    // Desktop should load properly
-    const body = page.locator('body');
-    await expect(body).toBeVisible();
-  });
-});
-
-test.describe('ESG Reporting App - Accessibility', () => {
-  test('should have proper page title', async ({ page }) => {
-    await page.goto('/');
-    
-    const title = await page.title();
-    expect(title.length).toBeGreaterThan(0);
-    console.log(`Page title: ${title}`);
-  });
-
-  test('should have proper heading structure', async ({ page }) => {
-    await page.goto('/');
-    
-    const h1 = page.locator('h1');
-    await expect(h1.first()).toBeVisible({ timeout: 10000 });
-  });
-
-  test('should have form labels', async ({ page }) => {
-    await page.goto('/login');
-    
-    const labels = page.locator('label');
-    const count = await labels.count();
-    expect(count).toBeGreaterThan(0);
-    console.log(`Found ${count} form labels`);
+    expect((await page.title()).length).toBeGreaterThan(0);
+    await expect(page.locator('h1').first()).toBeVisible();
   });
 });

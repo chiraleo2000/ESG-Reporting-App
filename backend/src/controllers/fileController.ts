@@ -850,10 +850,6 @@ export async function reparseFile(req: Request, res: Response): Promise<void> {
 
     await logAudit(userId, 'REPARSE', 'file', id, { status: 'error', error: error.message }, file.project_id);
 
-    res.status(400).json({
-      success: false,
-      error: 'Failed to parse file',
-      message: error.message,
-    });
+    throw new BadRequestError(`Failed to parse file: ${error.message}`);
   }
 }

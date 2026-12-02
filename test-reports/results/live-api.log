@@ -1,0 +1,766 @@
+﻿node.exe :   console.log
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  console.log:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    🚀 Starting E2E Tests
+
+      at Object.<anonymous> (setup.ts:27:11)
+
+  console.log
+       Frontend URL: http://localhost:2048
+
+      at Object.<anonymous> (setup.ts:28:11)
+
+  console.log
+       Backend URL: http://localhost:2047
+
+      at Object.<anonymous> (setup.ts:29:11)
+
+  console.log
+       Headless: true
+
+      at Object.<anonymous> (setup.ts:30:11)
+
+  console.log
+    
+    🏭 Full Feature E2E Tests - Sugar Factory Scenario
+
+      at Object.<anonymous> (full-feature.test.ts:49:13)
+
+  console.log
+       Backend: http://localhost:2047
+
+      at Object.<anonymous> (full-feature.test.ts:50:13)
+
+  console.log
+       ✅ Backend healthy - DB: undefined, Redis: undefined
+
+      at Object.<anonymous> (full-feature.test.ts:64:15)
+
+  console.log
+       ✅ Registered: full-e2e-1796226710041@sugarfactory-test.com
+
+      at Object.<anonymous> (full-feature.test.ts:94:17)
+
+  console.log
+       ✅ Login successful
+
+      at Object.<anonymous> (full-feature.test.ts:134:15)
+
+  console.log
+       ✅ Profile: Somchai Test (viewer)
+
+      at Object.<anonymous> (full-feature.test.ts:170:17)
+
+  console.log
+       Create Project Status: 201
+
+      at Object.<anonymous> (full-feature.test.ts:203:15)
+
+  console.log
+       ✅ Project created: 5bb059c4-836a-496b-89af-77a88c0d5b3b
+
+      at Object.<anonymous> (full-feature.test.ts:209:17)
+
+  console.log
+       ✅ Found 1 project(s)
+
+      at Object.<anonymous> (full-feature.test.ts:220:15)
+
+  console.log
+       ✅ Project fetched: Thai Sugar Factory E2E - 1796226710961
+
+      at Object.<anonymous> (full-feature.test.ts:229:17)
+
+  console.log
+       ✅ Project updated
+
+      at Object.<anonymous> (full-feature.test.ts:242:17)
+
+  console.log
+       Scope 1 Activity Status: 201
+
+      at Object.<anonymous> (full-feature.test.ts:264:15)
+
+  console.log
+       ✅ Scope 1 activity created: 4dd07cf5-f0e9-4c1a-9328-c95e78e4a37e
+
+      at Object.<anonymous> (full-feature.test.ts:267:17)
+
+  console.log
+       ✅ Diesel activity created
+
+      at Object.<anonymous> (full-feature.test.ts:287:17)
+
+  console.log
+       ✅ Scope 2 electricity activity created
+
+      at Object.<anonymous> (full-feature.test.ts:307:17)
+
+  console.log
+       ✅ Scope 3 purchased goods activity created
+
+      at Object.<anonymous> (full-feature.test.ts:328:17)
+
+  console.log
+       ✅ Scope 3 shipping activity created
+
+      at Object.<anonymous> (full-feature.test.ts:347:17)
+
+  console.log
+       ✅ Scope 3 commuting activity created
+
+      at Object.<anonymous> (full-feature.test.ts:366:17)
+
+  console.log
+       ✅ Found 6 activities
+
+      at Object.<anonymous> (full-feature.test.ts:377:15)
+
+  console.log
+       ✅ Scope 1 activities: 2
+
+      at Object.<anonymous> (full-feature.test.ts:387:17)
+
+  console.log
+       ✅ Activity updated
+
+      at Object.<anonymous> (full-feature.test.ts:399:17)
+
+  console.log
+       Calculate All Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:443:15)
+
+  console.log
+       Totals Status: 200
+
+      at Object.<anonymous> (full-feature.test.ts:456:15)
+
+  console.log
+       ✅ Scope 1: N/A kgCO2e
+
+      at Object.<anonymous> (full-feature.test.ts:459:17)
+
+  console.log
+       ✅ Scope 2: N/A kgCO2e
+
+      at Object.<anonymous> (full-feature.test.ts:460:17)
+
+  console.log
+       ✅ Scope 3: N/A kgCO2e
+
+      at Object.<anonymous> (full-feature.test.ts:461:17)
+
+  console.log
+       ✅ Total: N/A kgCO2e
+
+      at Object.<anonymous> (full-feature.test.ts:462:17)
+
+  console.log
+       Calculate Single Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:470:15)
+
+  console.log
+       CFP Status: 422
+
+      at Object.<anonymous> (full-feature.test.ts:485:15)
+
+  console.log
+       CFO Status: 422
+
+      at Object.<anonymous> (full-feature.test.ts:499:15)
+
+  console.log
+       Thai ESG Report Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:517:15)
+
+  console.log
+       EU CBAM Report Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:531:15)
+
+  console.log
+       China Carbon Market Report Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:544:15)
+
+  console.log
+       Create Goal 1 Status: 201
+
+      at Object.<anonymous> (full-feature.test.ts:593:15)
+
+  console.log
+       ✅ Goal created: a27bb50b-3282-4f2b-a60f-5ed3856ca2ea
+
+      at Object.<anonymous> (full-feature.test.ts:596:17)
+
+  console.log
+       Create Goal 2 Status: 201
+
+      at Object.<anonymous> (full-feature.test.ts:618:15)
+
+  console.log
+       ✅ Carbon intensity goal created
+
+      at Object.<anonymous> (full-feature.test.ts:621:17)
+
+  console.log
+       Create Goal 3 Status: 201
+
+      at Object.<anonymous> (full-feature.test.ts:641:15)
+
+  console.log
+       ✅ Certification goal created
+
+      at Object.<anonymous> (full-feature.test.ts:644:17)
+
+  console.log
+       List Goals Status: 200
+
+      at Object.<anonymous> (full-feature.test.ts:651:15)
+
+  console.log
+       ✅ Found 3 goal(s)
+
+      at Object.<anonymous> (full-feature.test.ts:654:17)
+
+  console.log
+       ✅ Goal fetched: Reduce Scope 2 by 50% - Solar PV
+
+      at Object.<anonymous> (full-feature.test.ts:664:17)
+
+  console.log
+       ✅ Goal updated
+
+      at Object.<anonymous> (full-feature.test.ts:676:17)
+
+  console.log
+       Update Progress Status: 200
+
+      at Object.<anonymous> (full-feature.test.ts:684:15)
+
+  console.log
+       ✅ Progress updated: 100%
+
+      at Object.<anonymous> (full-feature.test.ts:686:17)
+
+  console.log
+       Bulk Progress Status: 200
+
+      at Object.<anonymous> (full-feature.test.ts:694:15)
+
+  console.log
+       ✅ Bulk progress updated: [object Object],[object Object] goals
+
+      at Object.<anonymous> (full-feature.test.ts:696:17)
+
+  console.log
+       Summary Status: 200
+
+      at Object.<anonymous> (full-feature.test.ts:704:15)
+
+  console.log
+       ✅ Summary: 3 goals, avg 33.33% progress
+
+      at Object.<anonymous> (full-feature.test.ts:707:17)
+
+  console.log
+       SBTi aligned: 1
+
+      at Object.<anonymous> (full-feature.test.ts:708:45)
+
+  console.log
+       Paris aligned: 2
+
+      at Object.<anonymous> (full-feature.test.ts:709:46)
+
+  console.log
+       ✅ Emission reduction goals: 1
+
+      at Object.<anonymous> (full-feature.test.ts:719:17)
+
+  console.log
+       ✅ Standards: 0, 1, 2, 3, 4, 5
+
+      at Object.<anonymous> (full-feature.test.ts:733:17)
+
+  console.log
+       ✅ Thai ESG standard loaded
+
+      at Object.<anonymous> (full-feature.test.ts:741:17)
+
+  console.log
+       ✅ China Carbon Market standard loaded
+
+      at Object.<anonymous> (full-feature.test.ts:749:17)
+
+  console.log
+       Validate Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:757:15)
+
+  console.log
+       Export Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:796:15)
+
+  console.log
+       Stats Status: 404
+
+      at Object.<anonymous> (full-feature.test.ts:806:15)
+
+  console.log
+       ✅ Sugar factory manager login successful
+
+      at Object.<anonymous> (full-feature.test.ts:828:17)
+
+  console.log
+       ℹ️ Sugar factory project not yet seeded
+
+      at Object.<anonymous> (full-feature.test.ts:851:19)
+
+  console.log
+       ✅ Goal a27bb50b... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:866:19)
+
+  console.log
+       ✅ Goal d22d38ab... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:866:19)
+
+  console.log
+       ✅ Goal e5c331b9... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:866:19)
+
+  console.log
+       ✅ Activity 4dd07cf5... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:876:19)
+
+  console.log
+       ✅ Activity 791ff203... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:876:19)
+
+  console.log
+       ✅ Activity 46dc81d6... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:876:19)
+
+  console.log
+       ✅ Activity eba2dddd... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:876:19)
+
+  console.log
+       ✅ Activity b908f7cd... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:876:19)
+
+  console.log
+       ✅ Activity 147902ef... deleted
+
+      at Object.<anonymous> (full-feature.test.ts:876:19)
+
+  console.log
+    
+    🏁 Full Feature E2E Tests Completed
+
+      at Object.<anonymous> (full-feature.test.ts:892:13)
+
+  console.log
+    ✅ E2E Tests Completed
+
+      at Object.<anonymous> (setup.ts:34:11)
+
+PASS ./full-feature.test.ts
+  ESG Reporting - Full Feature E2E Test Suite
+    1. Health & Connectivity
+      √ should verify backend health endpoint (34 ms)
+      √ should respond to API root (4 ms)
+    2. User Registration
+      √ should register a new user (267 ms)
+      √ should reject duplicate registration (3 ms)
+      √ should reject weak password (4 ms)
+    3. Authentication
+      √ should login with valid credentials (266 ms)
+      √ should reject invalid password (301 ms)
+      √ should reject non-existent user (5 ms)
+      √ should require auth for protected routes (2 ms)
+    4. User Profile
+      √ should get current user profile (4 ms)
+      √ should update user profile (2 ms)
+    5. Project Management
+      √ should create a sugar factory project (16 ms)
+      √ should list projects (5 ms)
+      √ should get project by ID (5 ms)
+      √ should update project (11 ms)
+    6. Activity Management - Scope 1 (Direct)
+      √ should create Scope 1 activity - Boiler Fuel Oil (15 ms)
+      √ should create Scope 1 activity - Diesel Equipment (11 ms)
+    7. Activity Management - Scope 2 (Electricity)
+      √ should create Scope 2 activity - Grid Electricity (12 ms)
+    8. Activity Management - Scope 3 (Value Chain)
+      √ should create Scope 3 activity - Purchased Sugar Cane (10 ms)
+      √ should create Scope 3 activity - Export Shipping to China (10 ms)
+      √ should create Scope 3 activity - Employee Commuting (12 ms)
+    9. Activity Listing & Updates
+      √ should list all project activities (4 ms)
+      √ should filter activities by scope (7 ms)
+      √ should update an activity quantity (13 ms)
+    10. Emission Factors
+      √ should list emission factors (3 ms)
+      √ should search emission factors for electricity (2 ms)
+      √ should get grid emission factors (2 ms)
+    11. Calculations
+      √ should calculate all activities for the project (3 ms)
+      √ should get project emission totals (5 ms)
+      √ should calculate individual activity (3 ms)
+      √ should calculate CFP (Carbon Footprint of Product) (4 ms)
+      √ should calculate CFO (Carbon Footprint of Organization) (3 ms)
+    12. Reports
+      √ should generate Thai ESG report (2 ms)
+      √ should generate EU CBAM report (3 ms)
+      √ should generate China Carbon Market report (3 ms)
+      √ should list reports (2 ms)
+      √ should get report by ID
+    13. ESG Goals - Create & Manage
+      √ should create emission reduction goal (12 ms)
+      √ should create carbon intensity goal (10 ms)
+      √ should create TGO certification goal (10 ms)
+      √ should list goals for project (5 ms)
+      √ should get single goal (4 ms)
+      √ should update goal (10 ms)
+      √ should update goal progress from emissions (10 ms)
+      √ should bulk update all goals progress (14 ms)
+      √ should get goals summary (8 ms)
+      √ should filter goals by category (6 ms)
+    14. Standards
+      √ should list available standards (3 ms)
+      √ should get Thai ESG standard details (3 ms)
+      √ should get China Carbon Market standard details (2 ms)
+      √ should validate project against standard (3 ms)
+    15. Audit Logs
+      √ should list audit logs (3 ms)
+      √ should filter audit logs by project (3 ms)
+    16. Data Operations
+      √ should export project data (3 ms)
+      √ should get project statistics (2 ms)
+    17. Verify Sugar Factory Seed Data
+      √ should login as sugar factory manager (79 ms)
+      √ should verify sugar factory project exists (5 ms)
+    18. Cleanup
+      √ should delete goals (30 ms)
+      √ should delete activities (66 ms)
+      √ should delete project (3 ms)
+
+  console.log
+    🚀 Starting E2E Tests
+
+      at Object.<anonymous> (setup.ts:27:11)
+
+  console.log
+       Frontend URL: http://localhost:2048
+
+      at Object.<anonymous> (setup.ts:28:11)
+
+  console.log
+       Backend URL: http://localhost:2047
+
+      at Object.<anonymous> (setup.ts:29:11)
+
+  console.log
+       Headless: true
+
+      at Object.<anonymous> (setup.ts:30:11)
+
+  console.log
+    
+    🚀 Starting API E2E Tests
+
+      at Object.<anonymous> (api.test.ts:21:13)
+
+  console.log
+       Backend URL: http://localhost:2047
+
+      at Object.<anonymous> (api.test.ts:22:13)
+
+  console.log
+       API Prefix: /api/v1
+
+      at Object.<anonymous> (api.test.ts:23:13)
+
+  console.log
+       Health Status: healthy
+
+      at Object.<anonymous> (api.test.ts:47:15)
+
+  console.log
+       API Info Status: 200
+
+      at Object.<anonymous> (api.test.ts:57:15)
+
+  console.log
+       API Name: ESG Reporting API
+
+      at Object.<anonymous> (api.test.ts:61:17)
+
+  console.log
+       Frontend Status: 200
+
+      at Object.<anonymous> (api.test.ts:68:17)
+
+  console.log
+       Registration Status: 201
+
+      at Object.<anonymous> (api.test.ts:85:15)
+
+  console.log
+       ✅ User created: api-test-1796226711574@example.com
+
+      at Object.<anonymous> (api.test.ts:91:17)
+
+  console.log
+       Login Status: 200
+
+      at Object.<anonymous> (api.test.ts:130:15)
+
+  console.log
+       ✅ Login successful
+
+      at Object.<anonymous> (api.test.ts:139:15)
+
+  console.log
+       Profile Status: 200
+
+      at Object.<anonymous> (api.test.ts:154:15)
+
+  console.log
+       ✅ Profile loaded: API Test User
+
+      at Object.<anonymous> (api.test.ts:158:17)
+
+  console.log
+       Create Project Status: 201
+
+      at Object.<anonymous> (api.test.ts:175:15)
+
+  console.log
+       ✅ Project created: 8690e411-aad4-41f0-8eed-57f32cd49ffd
+
+      at Object.<anonymous> (api.test.ts:180:17)
+
+  console.log
+       List Projects Status: 200
+
+      at Object.<anonymous> (api.test.ts:189:15)
+
+  console.log
+       ✅ Found 1 project(s)
+
+      at Object.<anonymous> (api.test.ts:195:15)
+
+  console.log
+       Get Project Status: 200
+
+      at Object.<anonymous> (api.test.ts:206:15)
+
+  console.log
+       Update Project Status: 200
+
+      at Object.<anonymous> (api.test.ts:228:15)
+
+  console.log
+       ✅ Project updated
+
+      at Object.<anonymous> (api.test.ts:232:17)
+
+  console.log
+       Create Activity Status: 201
+
+      at Object.<anonymous> (api.test.ts:255:15)
+
+  console.log
+       ✅ Activity created: ea0aaba6-4b56-4927-80e8-5f7dafad916c
+
+      at Object.<anonymous> (api.test.ts:260:17)
+
+  console.log
+       List Activities Status: 200
+
+      at Object.<anonymous> (api.test.ts:274:15)
+
+  console.log
+       ✅ Found 1 activity(ies)
+
+      at Object.<anonymous> (api.test.ts:279:15)
+
+  console.log
+       Update Activity Status: 200
+
+      at Object.<anonymous> (api.test.ts:293:15)
+
+  console.log
+       ✅ Activity updated
+
+      at Object.<anonymous> (api.test.ts:296:17)
+
+  console.log
+       List EF Status: 404
+
+      at Object.<anonymous> (api.test.ts:306:15)
+
+  console.log
+       Search EF Status: 400
+
+      at Object.<anonymous> (api.test.ts:318:15)
+
+  console.log
+       Get Totals Status: 200
+
+      at Object.<anonymous> (api.test.ts:337:15)
+
+  console.log
+       ✅ Totals retrieved
+
+      at Object.<anonymous> (api.test.ts:340:17)
+
+  console.log
+       Calculate All Status: 404
+
+      at Object.<anonymous> (api.test.ts:353:15)
+
+  console.log
+       ℹ️ Response: {"success":false,"error":{"code":"NOT_FOUND","message":"Route POST 
+/api/v1/calculate/project/8690e411-aad4-41f0-8eed-57f32cd49ffd/calculate-all not fo
+
+      at Object.<anonymous> (api.test.ts:358:17)
+
+  console.log
+       List Reports Status: 404
+
+      at Object.<anonymous> (api.test.ts:367:15)
+
+  console.log
+       ℹ️ Report list route not available
+
+      at Object.<anonymous> (api.test.ts:376:17)
+
+  console.log
+       Generate Report Status: 404
+
+      at Object.<anonymous> (api.test.ts:391:15)
+
+  console.log
+       ℹ️ Response: {"success":false,"error":{"code":"NOT_FOUND","message":"Route POST 
+/api/v1/reports/project/8690e411-aad4-41f0-8eed-57f32cd49ffd/generate not found"},"
+
+      at Object.<anonymous> (api.test.ts:396:17)
+
+  console.log
+       List Standards Status: 200
+
+      at Object.<anonymous> (api.test.ts:406:15)
+
+  console.log
+       ✅ Available standards: 0, 1, 2, 3, 4, 5
+
+      at Object.<anonymous> (api.test.ts:410:17)
+
+  console.log
+       EU CBAM Status: 200
+
+      at Object.<anonymous> (api.test.ts:418:15)
+
+  console.log
+       ✅ EU CBAM standard loaded
+
+      at Object.<anonymous> (api.test.ts:421:17)
+
+  console.log
+       Audit Logs Status: 404
+
+      at Object.<anonymous> (api.test.ts:431:15)
+
+  console.log
+       Delete Activity Status: 200
+
+      at Object.<anonymous> (api.test.ts:450:15)
+
+  console.log
+       ✅ Activity deleted
+
+      at Object.<anonymous> (api.test.ts:453:17)
+
+  console.log
+       Delete Project Status: 403
+
+      at Object.<anonymous> (api.test.ts:466:15)
+
+  console.log
+    
+    ✅ API E2E Tests Completed
+
+      at Object.<anonymous> (api.test.ts:475:13)
+
+  console.log
+    ✅ E2E Tests Completed
+
+      at Object.<anonymous> (setup.ts:34:11)
+
+PASS ./api.test.ts
+  ESG Reporting App - API E2E Tests
+    1. Health Check
+      √ should verify backend is running (5 ms)
+      √ should verify API info endpoint (4 ms)
+      √ should verify frontend is accessible (5 ms)
+    2. User Registration
+      √ should register a new user (264 ms)
+      √ should reject duplicate registration (3 ms)
+    3. User Authentication
+      √ should login with valid credentials (259 ms)
+      √ should reject invalid credentials (246 ms)
+      √ should get current user profile (3 ms)
+    4. Project Management
+      √ should create a new project (11 ms)
+      √ should list all projects (4 ms)
+      √ should get project by ID (4 ms)
+      √ should update project (10 ms)
+    5. Activity Management
+      √ should create activity for project (14 ms)
+      √ should list project activities (4 ms)
+      √ should update activity (10 ms)
+    6. Emission Factors
+      √ should list emission factors (3 ms)
+      √ should search emission factors (2 ms)
+    7. Calculations
+      √ should calculate project totals (3 ms)
+      √ should calculate all activities (3 ms)
+    8. Reports
+      √ should list reports (3 ms)
+      √ should generate report for project (2 ms)
+    9. Standards
+      √ should list available standards (2 ms)
+      √ should get EU CBAM standard details (1 ms)
+    10. Audit Log
+      √ should list audit logs (3 ms)
+    11. Cleanup
+      √ should delete activity (9 ms)
+      √ should delete project (3 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       86 passed, 86 total
+Snapshots:   0 total
+Time:        4.521 s, estimated 6 s
+Ran all test suites matching /api.test|full-feature/i.
+Test results written to: ..\..\test-reports\results\live-api.json
+Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after 
+all tests finished?

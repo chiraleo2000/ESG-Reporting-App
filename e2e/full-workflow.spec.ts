@@ -271,7 +271,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
     await page.waitForTimeout(2000);
 
     // Check activities page loaded - look for h1 containing Activities
-    const activitiesTitle = page.locator('h1').filter({ hasText: 'Activities' });
+    const activitiesTitle = page.locator('h1').filter({ hasText: 'Activity Carbon Ledger' });
     await expect(activitiesTitle).toBeVisible({ timeout: 15000 });
 
     // Check for project selector - look for select element
@@ -322,6 +322,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 
   test('Step 5: Run emissions calculations', async () => {
     await navigateWithAuth(page, '/activities');
+    await expect(page.locator('body')).toBeVisible();
     await page.waitForTimeout(2000);
 
     // Look for Calculate All button
@@ -359,67 +360,34 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 
   test('Step 6: Navigate to Reports and generate a report', async () => {
     await navigateWithAuth(page, '/reports');
-    await page.waitForTimeout(1000);
 
-    // Check reports page loaded - look for h1 containing Reports
-    const reportsTitle = page.locator('h1').filter({ hasText: 'Reports' });
-    await expect(reportsTitle).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('h1').filter({ hasText: 'Compliance & ESG Reports' })).toBeVisible({ timeout: 15000 });
 
-    // Check for any card-like elements (rounded corners styling)
-    const contentCards = page.locator('[class*="rounded"]');
-    const cardCount = await contentCards.count();
-    console.log(`Found ${cardCount} UI cards on reports page`);
+    // Open the Generate Report dialog from the page header.
+    await page.getByRole('button', { name: 'Generate Report' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Generate Report' })).toBeVisible();
 
-    // Click Generate Report button
-    const generateBtn = page.locator('button').filter({ hasText: /Generate Report/ }).first();
-    if (await generateBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await generateBtn.click();
-      await page.waitForTimeout(1000);
+    // The submit button stays disabled until a report type and a project are chosen.
+    const submit = page.getByRole('button', { name: 'Generate Report' }).last();
+    await expect(submit).toBeDisabled();
 
-      // Modal should open - check for any modal-like overlay
-      const modal = page.locator('[role="dialog"], [class*="modal"], [class*="fixed"]').first();
-      if (await modal.isVisible({ timeout: 3000 }).catch(() => false)) {
-        // Select a report type by clicking on GHG Inventory option
-        const reportTypeBtn = page.locator('button').filter({ hasText: /GHG|Carbon|Inventory/ }).first();
-        if (await reportTypeBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await reportTypeBtn.click();
-        }
+    await page.getByRole('button', { name: /GHG Inventory Report/ }).last().click();
+    const projectSelect = page.getByLabel('Project', { exact: true });
+    await projectSelect.selectOption({ index: 1 });
+    await expect(submit).toBeEnabled();
 
-        // Select project from dropdown
-        const projectSelect = page.locator('select').first();
-        if (await projectSelect.isVisible({ timeout: 2000 }).catch(() => false)) {
-          const options = projectSelect.locator('option');
-          const optionCount = await options.count();
-          if (optionCount > 1) {
-            await projectSelect.selectOption({ index: 1 });
-          }
-        }
+    const generated = page.waitForResponse(
+      (res) => res.url().includes('/reports') && res.request().method() === 'POST'
+    );
+    await submit.click();
+    const response = await generated;
+    expect(response.status()).toBeLessThan(300);
+    expect((await response.json()).success).toBe(true);
 
-        // Try to generate or close the modal
-        const generateReportBtn = page.locator('button').filter({ hasText: /Generate/ }).last();
-        if (await generateReportBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-          // Check if button is enabled before clicking
-          const isEnabled = await generateReportBtn.isEnabled().catch(() => false);
-          if (isEnabled) {
-            await generateReportBtn.click();
-            await page.waitForTimeout(3000);
-          } else {
-            console.log('Generate button is disabled, closing modal...');
-            const closeBtn = page.locator('button').filter({ hasText: /Cancel|Close/ }).first();
-            if (await closeBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-              await closeBtn.click();
-            }
-          }
-        } else {
-          const closeBtn = page.locator('button').filter({ hasText: /Cancel|Close/ });
-          if (await closeBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-            await closeBtn.click();
-          }
-        }
-      }
-    }
+    // The dialog closes and the new report is listed.
+    await expect(page.getByRole('heading', { name: 'Generate Report' })).toBeHidden();
+    await expect(page.getByText(/GHG Inventory Report - /).first()).toBeVisible();
   });
-
   test('Step 7: Verify data persistence across navigation', async () => {
     // Navigate to dashboard
     await navigateWithAuth(page, '/dashboard');
@@ -434,8 +402,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
     const dashboardContent = page.locator('[class*="rounded"]');
     const cardCount = await dashboardContent.count();
     console.log(`Found ${cardCount} UI elements on dashboard page`);
-    // Dashboard might still be loading, so we use a more lenient check
-    expect(cardCount).toBeGreaterThanOrEqual(0);
+    expect(cardCount).toBeGreaterThan(0);
 
     // Navigate to projects
     await navigateWithAuth(page, '/projects');
@@ -451,7 +418,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
     await page.waitForTimeout(1000);
 
     // Activities page should load
-    const activitiesHeading = page.locator('h1').filter({ hasText: 'Activities' });
+    const activitiesHeading = page.locator('h1').filter({ hasText: 'Activity Carbon Ledger' });
     await expect(activitiesHeading).toBeVisible({ timeout: 15000 });
   });
 
@@ -491,6 +458,7 @@ test.describe('GHG Calculation Workflow', () => {
 
   test('Can calculate Scope 1 emissions', async ({ page }) => {
     await page.goto('/activities');
+    await expect(page.locator('body')).toBeVisible();
     await page.waitForTimeout(2000);
 
     // Open calculator if available
@@ -575,6 +543,7 @@ test.describe('Reporting Standards Workflow', () => {
 
   test('Can select Thai ESG standard for reporting', async ({ page }) => {
     await page.goto('/reports');
+    await expect(page.locator('body')).toBeVisible();
     await page.waitForTimeout(2000);
 
     // Look for Thai ESG option
@@ -587,6 +556,7 @@ test.describe('Reporting Standards Workflow', () => {
 
   test('Can select K-ESG standard for reporting', async ({ page }) => {
     await page.goto('/reports');
+    await expect(page.locator('body')).toBeVisible();
     await page.waitForTimeout(2000);
 
     // Look for K-ESG option
@@ -625,6 +595,7 @@ test.describe('Data Export Workflow', () => {
 
   test('Can export report as PDF', async ({ page }) => {
     await page.goto('/reports');
+    await expect(page.locator('body')).toBeVisible();
     await page.waitForTimeout(2000);
 
     // Look for download button on a report

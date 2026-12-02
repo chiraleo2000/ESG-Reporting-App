@@ -73,8 +73,8 @@ export function useActivities(projectId: string | null, filters: ActivityFilters
       
       if (response.success && response.data) {
         setActivities(response.data as Activity[]);
-        if ((response as any).pagination) {
-          setPagination((response as any).pagination);
+        if (response.pagination) {
+          setPagination(response.pagination);
         }
       } else {
         setError(response.error || 'Failed to fetch activities');

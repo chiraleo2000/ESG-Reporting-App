@@ -3,6 +3,10 @@
  * Covers: searchDocuments, storeDocument, findSimilarActivities,
  * suggestEmissionFactors, embedActivity, embedEmissionFactor,
  * storeConversation, getConversationHistory, getEmbeddingStats, cleanupCache
+ *
+ * Request-body validation lives in middleware/validation.ts (see the schema
+ * tests at the bottom); controllers throw and let the central error handler
+ * build the error envelope.
  */
 
 // Mock the database pool
@@ -42,6 +46,16 @@ import {
   getEmbeddingStats,
   cleanupCache,
 } from '../../src/controllers/embeddingController';
+import { UnauthorizedError } from '../../src/middleware/errorHandler';
+import {
+  embeddingSearchSchema,
+  storeDocumentSchema,
+  similarActivitiesSchema,
+  suggestEmissionFactorsSchema,
+  embedActivitySchema,
+  embedEmissionFactorSchema,
+  storeConversationSchema,
+} from '../../src/middleware/validation';
 
 function mockRequest(overrides: any = {}): any {
   return {
@@ -60,8 +74,6 @@ function mockResponse(): any {
   return res;
 }
 
-const nextFn = jest.fn();
-
 describe('Embedding Controller', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -75,34 +87,34 @@ describe('Embedding Controller', () => {
       const req = mockRequest({ body: { query: 'emission factors for steel' } });
       const res = mockResponse();
 
-      await searchDocuments(req, res, nextFn);
+      await searchDocuments(req, res);
 
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.json).toHaveBeenCalledWith({
         success: true,
         data: expect.objectContaining({
           query: 'emission factors for steel',
           count: 1,
         }),
+      });
+    });
+
+    it('should apply default threshold and limit', async () => {
+      const req = mockRequest({ body: { query: 'steel' } });
+
+      await searchDocuments(req, mockResponse());
+
+      expect(mockEmbeddingService.searchDocuments).toHaveBeenCalledWith('steel', expect.objectContaining({
+        threshold: 0.7,
+        limit: 10,
       }));
     });
 
-    it('should return 400 when query is missing', async () => {
-      const req = mockRequest({ body: {} });
-      const res = mockResponse();
-
-      await searchDocuments(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
-    });
-
-    it('should call next on error', async () => {
+    it('should propagate service errors to the central error handler', async () => {
       mockEmbeddingService.searchDocuments.mockRejectedValueOnce(new Error('Search error'));
       const req = mockRequest({ body: { query: 'test' } });
-      const res = mockResponse();
 
-      await searchDocuments(req, res, nextFn);
-
-      expect(nextFn).toHaveBeenCalled();
+      await expect(searchDocuments(req, mockResponse())).rejects.toThrow('Search error');
     });
   });
 
@@ -110,37 +122,20 @@ describe('Embedding Controller', () => {
   // storeDocument
   // ==========================================================================
   describe('storeDocument', () => {
-    it('should store a document', async () => {
+    it('should store a document and answer 201 with the common envelope', async () => {
       const req = mockRequest({
         body: { content: 'Test content', sourceType: 'report', title: 'Test Doc' },
       });
       const res = mockResponse();
 
-      await storeDocument(req, res, nextFn);
+      await storeDocument(req, res);
 
       expect(res.status).toHaveBeenCalledWith(201);
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      expect(res.json).toHaveBeenCalledWith({
         success: true,
-        data: expect.objectContaining({ id: 'doc-1' }),
-      }));
-    });
-
-    it('should return 400 when content is missing', async () => {
-      const req = mockRequest({ body: { sourceType: 'report' } });
-      const res = mockResponse();
-
-      await storeDocument(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
-    });
-
-    it('should return 400 when sourceType is missing', async () => {
-      const req = mockRequest({ body: { content: 'Test' } });
-      const res = mockResponse();
-
-      await storeDocument(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
+        data: { id: 'doc-1' },
+        message: 'Document stored and embedded successfully',
+      });
     });
   });
 
@@ -152,21 +147,12 @@ describe('Embedding Controller', () => {
       const req = mockRequest({ body: { query: 'diesel combustion', limit: 5 } });
       const res = mockResponse();
 
-      await findSimilarActivities(req, res, nextFn);
+      await findSimilarActivities(req, res);
 
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
         success: true,
         data: expect.objectContaining({ count: 1 }),
       }));
-    });
-
-    it('should return 400 when query is missing', async () => {
-      const req = mockRequest({ body: {} });
-      const res = mockResponse();
-
-      await findSimilarActivities(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
     });
   });
 
@@ -178,21 +164,12 @@ describe('Embedding Controller', () => {
       const req = mockRequest({ body: { description: 'natural gas heating', limit: 3 } });
       const res = mockResponse();
 
-      await suggestEmissionFactors(req, res, nextFn);
+      await suggestEmissionFactors(req, res);
 
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
         success: true,
         data: expect.objectContaining({ count: 1 }),
       }));
-    });
-
-    it('should return 400 when description is missing', async () => {
-      const req = mockRequest({ body: {} });
-      const res = mockResponse();
-
-      await suggestEmissionFactors(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
     });
   });
 
@@ -204,21 +181,12 @@ describe('Embedding Controller', () => {
       const req = mockRequest({ body: { activityId: 'a-1', searchableContent: 'diesel gen' } });
       const res = mockResponse();
 
-      await embedActivity(req, res, nextFn);
+      await embedActivity(req, res);
 
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      expect(res.json).toHaveBeenCalledWith({
         success: true,
         message: 'Activity embedded successfully',
-      }));
-    });
-
-    it('should return 400 when fields missing', async () => {
-      const req = mockRequest({ body: { activityId: 'a-1' } });
-      const res = mockResponse();
-
-      await embedActivity(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
+      });
     });
   });
 
@@ -230,21 +198,12 @@ describe('Embedding Controller', () => {
       const req = mockRequest({ body: { emissionFactorId: 'ef-1', searchableContent: 'diesel 2.68' } });
       const res = mockResponse();
 
-      await embedEmissionFactor(req, res, nextFn);
+      await embedEmissionFactor(req, res);
 
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      expect(res.json).toHaveBeenCalledWith({
         success: true,
         message: 'Emission factor embedded successfully',
-      }));
-    });
-
-    it('should return 400 when fields missing', async () => {
-      const req = mockRequest({ body: {} });
-      const res = mockResponse();
-
-      await embedEmissionFactor(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
+      });
     });
   });
 
@@ -259,27 +218,16 @@ describe('Embedding Controller', () => {
       });
       const res = mockResponse();
 
-      await storeConversation(req, res, nextFn);
+      await storeConversation(req, res);
 
       expect(res.status).toHaveBeenCalledWith(201);
+      expect(res.json).toHaveBeenCalledWith({ success: true, data: { id: 'conv-1' } });
     });
 
-    it('should return 401 when user not authenticated', async () => {
+    it('should throw UnauthorizedError when user not authenticated', async () => {
       const req = mockRequest({ body: { sessionId: 's-1', role: 'user', content: 'Hello' }, user: undefined });
-      const res = mockResponse();
 
-      await storeConversation(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(401);
-    });
-
-    it('should return 400 when required fields missing', async () => {
-      const req = mockRequest({ body: { sessionId: 's-1' }, user: { id: 'u-1' } });
-      const res = mockResponse();
-
-      await storeConversation(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
+      await expect(storeConversation(req, mockResponse())).rejects.toBeInstanceOf(UnauthorizedError);
     });
   });
 
@@ -291,21 +239,12 @@ describe('Embedding Controller', () => {
       const req = mockRequest({ params: { sessionId: 's-1' }, query: { limit: '20' } });
       const res = mockResponse();
 
-      await getConversationHistory(req, res, nextFn);
+      await getConversationHistory(req, res);
 
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
         success: true,
         data: expect.objectContaining({ sessionId: 's-1', count: 1 }),
       }));
-    });
-
-    it('should return 400 when sessionId missing', async () => {
-      const req = mockRequest({ params: {}, query: {} });
-      const res = mockResponse();
-
-      await getConversationHistory(req, res, nextFn);
-
-      expect(res.status).toHaveBeenCalledWith(400);
     });
   });
 
@@ -314,10 +253,9 @@ describe('Embedding Controller', () => {
   // ==========================================================================
   describe('getEmbeddingStats', () => {
     it('should return embedding statistics', async () => {
-      const req = mockRequest();
       const res = mockResponse();
 
-      await getEmbeddingStats(req, res, nextFn);
+      await getEmbeddingStats(mockRequest(), res);
 
       expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
         success: true,
@@ -331,15 +269,47 @@ describe('Embedding Controller', () => {
   // ==========================================================================
   describe('cleanupCache', () => {
     it('should cleanup expired cache entries', async () => {
-      const req = mockRequest();
       const res = mockResponse();
 
-      await cleanupCache(req, res, nextFn);
+      await cleanupCache(mockRequest(), res);
 
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      expect(res.json).toHaveBeenCalledWith({
         success: true,
-        data: expect.objectContaining({ deletedCount: 5 }),
-      }));
+        data: { deletedCount: 5 },
+        message: 'Cleaned up 5 expired cache entries',
+      });
     });
+  });
+});
+
+// ============================================================================
+// Request validation (applied by routes/embeddingRoutes.ts)
+// ============================================================================
+describe('Embedding request schemas', () => {
+  it.each([
+    ['search', embeddingSearchSchema, {}],
+    ['store document (no content)', storeDocumentSchema, { sourceType: 'report' }],
+    ['store document (no sourceType)', storeDocumentSchema, { content: 'x' }],
+    ['similar activities', similarActivitiesSchema, {}],
+    ['suggest emission factors', suggestEmissionFactorsSchema, {}],
+    ['embed activity', embedActivitySchema, { activityId: 'a-1' }],
+    ['embed emission factor', embedEmissionFactorSchema, {}],
+    ['store conversation', storeConversationSchema, { sessionId: 's-1' }],
+  ])('rejects an incomplete %s body', (_label, schema, body) => {
+    expect(schema.safeParse(body).success).toBe(false);
+  });
+
+  it('accepts a complete store document body', () => {
+    const result = storeDocumentSchema.safeParse({ content: 'Test', sourceType: 'report', tags: ['a'] });
+    expect(result.success).toBe(true);
+  });
+
+  it('reports which field is missing', () => {
+    const result = embeddingSearchSchema.safeParse({});
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0].path).toEqual(['query']);
+      expect(result.error.issues[0].message).toBe('Query is required');
+    }
   });
 });

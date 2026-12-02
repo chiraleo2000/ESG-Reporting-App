@@ -1,26 +1,28 @@
 import rateLimit from 'express-rate-limit';
 import { config } from '../config';
+import { TooManyRequestsError } from './errorHandler';
 
-export const globalApiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: config.isProduction ? 500 : 2000,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: 'Too many requests, please try again later' },
-});
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
 
-export const authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: 'Too many authentication attempts' },
-});
+/**
+ * Build a limiter that reports through the shared error handler so a 429
+ * uses the same envelope as every other error.
+ */
+const createLimiter = (max: number, message: string, windowMs: number = FIFTEEN_MINUTES_MS) =>
+  rateLimit({
+    windowMs,
+    limit: max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, _res, next) => next(new TooManyRequestsError(message)),
+  });
 
-export const mfaRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, error: 'Too many MFA attempts' },
-});
+export const globalApiLimiter = createLimiter(
+  config.rateLimit.maxRequests,
+  'Too many requests, please try again later',
+  config.rateLimit.windowMs
+);
+
+export const authRateLimiter = createLimiter(config.rateLimit.authMax, 'Too many authentication attempts');
+
+export const mfaRateLimiter = createLimiter(config.rateLimit.mfaMax, 'Too many MFA attempts');

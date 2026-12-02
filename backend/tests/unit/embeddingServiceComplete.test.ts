@@ -55,9 +55,9 @@ describe('EmbeddingService', () => {
     it('should handle no active model found', async () => {
       mockQuery.mockResolvedValueOnce({ rows: [], rowCount: 0 });
 
-      await service.initialize();
-
       // Should not throw, just have null model
+      await expect(service.initialize()).resolves.toBeUndefined();
+      expect(mockQuery).toHaveBeenCalledTimes(1);
     });
   });
 

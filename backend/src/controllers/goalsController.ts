@@ -4,6 +4,7 @@ import { generateId, roundTo } from '../utils/helpers';
 import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import type { AuditAction } from '../types';
+import { buildPagination } from '../utils/response';
 
 // Audit log helper
 async function logAudit(
@@ -171,12 +172,7 @@ export async function getGoals(req: Request, res: Response): Promise<void> {
   res.json({
     success: true,
     data: result.rows.map(formatGoal),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 

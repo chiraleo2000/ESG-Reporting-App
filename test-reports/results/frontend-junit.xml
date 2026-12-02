@@ -1,0 +1,930 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="141" failures="0" errors="0" time="7.6403215">
+    <testsuite name="src/__tests__/airQualityPM.test.tsx" timestamp="2026-12-02T15:50:51.415Z" hostname="WIN-HVD9TLHMU8B" tests="3" failures="0" errors="0" skipped="0" time="0.3655282">
+        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; formats particulate mass and ambient dust concentration cleanly" time="0.0385849">
+        </testcase>
+        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; parses ambient average and stack CEMS CSV datasets cleanly" time="0.0044863">
+        </testcase>
+        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; renders AirQualityPM, estimates process PM, switches tabs, records monitoring entry, and imports CSV" time="0.3193819">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/apiFetch.test.ts" timestamp="2026-12-02T15:50:51.422Z" hostname="WIN-HVD9TLHMU8B" tests="10" failures="0" errors="0" skipped="0" time="0.0837075">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; retries one GET after a server error and does not retry a second 401" time="0.0477938">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; refreshes once on 401 and stops if the retry is still unauthorized" time="0.0033764">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; flattens the common error envelope into a displayable string plus metadata" time="0.0031471">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; includes validation details in the error text" time="0.002207">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; still understands legacy string errors" time="0.0016943">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; marks an unrecoverable 401 as an expired session" time="0.0026564">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; passes pagination through and wraps bodies that are not envelopes" time="0.0023413">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; uploads FormData through apiFetch without forcing a JSON content type" time="0.0082428">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; reports a timeout" time="0.0045048">
+        </testcase>
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; reads non-json bodies, parent aborts, and a failed refresh" time="0.0048759">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/carbonFormat.test.ts" timestamp="2026-12-02T15:50:51.425Z" hostname="WIN-HVD9TLHMU8B" tests="6" failures="0" errors="0" skipped="0" time="0.0408847">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; defines distinct colors and labels for Scope 1, 2, and 3" time="0.0036236">
+        </testcase>
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; normalizes scope strings via getScopeMeta" time="0.000505">
+        </testcase>
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; formats tonnes with sub-tonne 4-decimal precision and explicit precision" time="0.0321161">
+        </testcase>
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; converts kgCO2e to paired tonnes and kg labels" time="0.0007882">
+        </testcase>
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; computes safe percentages and fixed factor precision" time="0.0005881">
+        </testcase>
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; reconciles ledger totals and audit coverage across activities" time="0.0006752">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/components.test.tsx" timestamp="2026-12-02T15:50:51.427Z" hostname="WIN-HVD9TLHMU8B" tests="19" failures="0" errors="0" skipped="0" time="0.0508195">
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should format numbers correctly" time="0.0318526">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should convert kg to tonnes" time="0.0005487">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should calculate emissions correctly" time="0.0003948">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 1 activities correctly" time="0.0007798">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 2 activities correctly" time="0.0005329">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 3 activities correctly" time="0.0003504">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope 3 Categories &gt; should have all 14 Scope 3 categories" time="0.0001687">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope 3 Categories &gt; should have correct category IDs" time="0.0013987">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct electricity emission factor" time="0.0002487">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct natural gas emission factor" time="0.0001444">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct business travel emission factor" time="0.0001266">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should have 6 reporting standards" time="0.0002871">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should include EU CBAM" time="0.0029004">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should include Thai ESG" time="0.0002038">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Data Validation &gt; should validate positive quantities" time="0.0001589">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Data Validation &gt; should validate email format" time="0.0003232">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Date Formatting &gt; should format dates correctly" time="0.0061711">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Calculation Tiers &gt; should return correct tier multipliers" time="0.000293">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Calculation Tiers &gt; should default to 1.0 for unknown tier" time="0.0001102">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/hooks.test.tsx" timestamp="2026-12-02T15:50:51.433Z" hostname="WIN-HVD9TLHMU8B" tests="4" failures="0" errors="0" skipped="0" time="0.0982837">
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useProjects CRUD and error branches" time="0.0483308">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useActivities null projectId, fetch, CRUD, and error branches" time="0.0291878">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useCalculations totals, batch/single calc, CFP/CFO, and failure paths" time="0.004994">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useReports fetch, generate, download, delete, and failure paths" time="0.0125469">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/pages.test.tsx" timestamp="2026-12-02T15:50:51.436Z" hostname="WIN-HVD9TLHMU8B" tests="23" failures="0" errors="0" skipped="0" time="0.5039466">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Dashboard" time="0.2789709">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Analytics" time="0.0119257">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Activities" time="0.0322365">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export ESGGoals" time="0.011047">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Reports" time="0.0112433">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Login" time="0.0125438">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Projects" time="0.0050313">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Signatures" time="0.0074903">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export AuditLog" time="0.005784">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Calculations" time="0.0169084">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Settings" time="0.0219653">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export DataImport" time="0.0035726">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export DataExport" time="0.0088175">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export EmissionFactors" time="0.0133231">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export AIAssistant" time="0.0040122">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Barrel file re-exports &gt; should re-export all 15 pages from index" time="0.0259561">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should define all 6 reporting standards" time="0.001305">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should define emission scopes correctly" time="0.0009052">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should validate GHG Protocol scope definitions" time="0.0003636">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should have all 5 user roles" time="0.000308">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format currency values" time="0.0260653">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format percentage values" time="0.0003056">
+        </testcase>
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format CO2e values" time="0.0002265">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/refactorPaths.test.tsx" timestamp="2026-12-02T15:50:51.441Z" hostname="WIN-HVD9TLHMU8B" tests="2" failures="0" errors="0" skipped="0" time="4.3281027">
+        <testcase classname="src/__tests__/refactorPaths.test.tsx" name="refactored paths &gt; keeps route purposes specific before general prefixes" time="0.0035733">
+        </testcase>
+        <testcase classname="src/__tests__/refactorPaths.test.tsx" name="refactored paths &gt; renders the refactored screens and runs their data paths" time="4.3215678">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/shell.test.tsx" timestamp="2026-12-02T15:50:51.446Z" hostname="WIN-HVD9TLHMU8B" tests="3" failures="0" errors="0" skipped="0" time="0.2076381">
+        <testcase classname="src/__tests__/shell.test.tsx" name="light shell &gt; does not depend on framer-motion" time="0.0042611">
+        </testcase>
+        <testcase classname="src/__tests__/shell.test.tsx" name="light shell &gt; exposes seven primary tabs and moves with the arrow keys" time="0.1415322">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/shell.test.tsx" name="connection wizard &gt; keeps save disabled until a connection test succeeds" time="0.0588281">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/uiComponentsAndFeatures.test.tsx" timestamp="2026-12-02T15:50:51.448Z" hostname="WIN-HVD9TLHMU8B" tests="13" failures="0" errors="0" skipped="0" time="0.8322824">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Badge, StatusBadge, ScopeBadge, and TierBadge variants" time="0.0603463">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders static &amp; clickable Card, CardHeader, and StatCard" time="0.0083612">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Table, sortable TableHead, numeric TableCell, TableFooter, and TableEmpty" time="0.0136812">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Input, Select, Textarea, Checkbox, Toggle, Button, Tabs, and Progress" time="0.0429765">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; calculates emissions interactively in EmissionCalculator, compact mode, QuickCalculatorWidget, and ScopeSummary" time="0.1112049">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Header interactions and Layout project prompt" time="0.0653278">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders AuditLog rows and error states" time="0.0194485">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders EmissionFactors tabs and API sync" time="0.0537935">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; computes formulas in Calculations workbench across tabs" time="0.0696322">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Dashboard accounting telemetry from project totals" time="0.103593">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+The width(0) and height(0) of chart should be greater than 0,
+       please check the style of container, or the props width(100%) and height(100%),
+       or add a minWidth(0) or minHeight(undefined) or use aspect(undefined) to control the
+       height and width.
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Analytics overview, trends, benchmarks, and AI insights tabs" time="0.1240477">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Activities carbon ledger with scope reconciliation and totals footer" time="0.0765906">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Reports and ESGGoals summaries from API" time="0.0794112">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/uiExtrasAndPages.test.tsx" timestamp="2026-12-02T15:50:51.455Z" hostname="WIN-HVD9TLHMU8B" tests="4" failures="0" errors="0" skipped="0" time="0.5980953">
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises ToastProvider, addToast, dismiss button, and outside-provider error" time="0.0916454">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises Modal, ModalFooter, ConfirmModal, and EmptyState variants" time="0.0314669">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises FileUpload selection and HelpGuide rendering" time="0.1035892">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises AIAssistant, SecurityAlerts, Signatures, DataImport, Projects, Settings, Login, and App" time="0.3676721">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+In HTML, &lt;button&gt; cannot be a descendant of &lt;button&gt;.
+This will cause a hydration error.
+
+  &lt;ToastProvider&gt;
+    &lt;MemoryRouter&gt;
+      &lt;Router basename={undefined} location={{pathname:&quot;/&quot;, ...}} navigationType=&quot;POP&quot; navigator={{index:0, ...}} ...&gt;
+        &lt;AIAssistant&gt;
+        &lt;SecurityAlerts&gt;
+        &lt;Signatures&gt;
+        &lt;DataImport&gt;
+        &lt;Projects&gt;
+          &lt;motion.div variants={{hidden:{...}, ...}} initial=&quot;hidden&quot; animate=&quot;show&quot; className=&quot;space-y-6&quot;&gt;
+            &lt;div className=&quot;space-y-6 ...&quot; ref={null}&gt;
+              &lt;motion.div&gt;
+              &lt;motion.div&gt;
+              &lt;motion.div&gt;
+              &lt;motion.div variants={{hidden:{...}, ...}} className=&quot;grid grid-...&quot;&gt;
+                &lt;div className=&quot;grid grid-...&quot; ref={null}&gt;
+                  &lt;AnimatePresence&gt;
+                    &lt;motion.div variants={{hidden:{...}, ...}} layout={true} exit={{opacity:0, ...}}&gt;
+                      &lt;div className=&quot;motion-fade&quot; ref={null}&gt;
+                        &lt;Card variant=&quot;default&quot; hover={true} className=&quot;cursor-poi...&quot; onClick={function onClick}&gt;
+&gt;                         &lt;button
+&gt;                           type=&quot;button&quot;
+&gt;                           onClick={function onClick}
+&gt;                           className=&quot;block w-full text-left focus:outline-none focus:ring-2 focus:ring-teal-500 roun...&quot;
+&gt;                         &gt;
+                            &lt;div&gt;
+                            &lt;p&gt;
+                            &lt;div&gt;
+                            &lt;div&gt;
+                            &lt;div className=&quot;flex items...&quot;&gt;
+                              &lt;div&gt;
+                              &lt;div className=&quot;flex items...&quot;&gt;
+                                &lt;IconButton icon={&lt;SquarePen&gt;} variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={function onClick}&gt;
+&gt;                                 &lt;button
+&gt;                                   className=&quot;rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring...&quot;
+&gt;                                   title={undefined}
+&gt;                                   onClick={function onClick}
+&gt;                                 &gt;
+                                ...
+              ...
+        ...
+    ...
+
+&lt;button&gt; cannot contain a nested &lt;button&gt;.
+See this log for the ancestor stack trace.
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/utilsAndStores.test.ts" timestamp="2026-12-02T15:50:51.458Z" hostname="WIN-HVD9TLHMU8B" tests="6" failures="0" errors="0" skipped="0" time="0.1169224">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; merges classes and formats currencies, numbers, and emissions tiers" time="0.0464892">
+        </testcase>
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; formats short, long, and relative dates across ranges" time="0.0116638">
+        </testcase>
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; handles text helpers, debounce, IDs, percentage change, and scope helpers" time="0.0228644">
+        </testcase>
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; manages auth, projects, activities, calculations, reports, and UI flags in appStore" time="0.0056327">
+        </testcase>
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; exposes authStore hook and selector hooks" time="0.0245647">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; updates theme, accent color, layout flags, and system theme listener in themeStore" time="0.0024775">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/workflow.test.tsx" timestamp="2026-12-02T15:50:51.460Z" hostname="WIN-HVD9TLHMU8B" tests="48" failures="0" errors="0" skipped="0" time="0.4141104">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should convert kgCO2e to tCO2e correctly" time="0.0033298">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should aggregate scope totals correctly" time="0.0004316">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should calculate scope distribution percentages" time="0.000281">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should calculate CFP per unit correctly" time="0.0001982">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should generate monthly trend from annual data" time="0.001491">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should have correct production parameters" time="0.0002644">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should calculate sugar cane processing emissions" time="0.0001839">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should validate export container quantities" time="0.0001705">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should validate emission factors for Thai grid" time="0.0003248">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should support all 6 reporting standards" time="0.0002453">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; EU CBAM should have required fields defined" time="0.0001886">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; UK CBAM should have required fields defined" time="0.0001322">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; China Carbon Market should have required fields defined" time="0.0000885">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; K-ESG should have required fields defined" time="0.0001523">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; MAFF ESG should have required fields defined" time="0.0000778">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; Thai ESG should have required fields defined" time="0.0000723">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should export report in multiple formats" time="0.0008287">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should validate China Carbon Market for export to China" time="0.0003174">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should validate EU CBAM for EU export requirements" time="0.0002601">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 1 stationary combustion" time="0.0001685">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 2 location-based" time="0.0001576">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 3 transport" time="0.0001131">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 3 purchased goods" time="0.0000958">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should support all GHG Protocol methods" time="0.0001813">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate mobile combustion correctly" time="0.0001034">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should calculate goal progress percentage" time="0.000113">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should classify goal status based on progress" time="0.000206">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should validate SBTi alignment criteria" time="0.0001253">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should validate Paris Agreement alignment" time="0.0001084">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should track financial metrics for goals" time="0.0001083">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should generate AI insights based on scope ratios" time="0.0001734">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should calculate industry benchmarks relative to emissions" time="0.0001844">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should generate year-over-year comparison" time="0.0003488">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Page Component Availability &gt; should load all 15 page components" time="0.3955519">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate emission quantity ranges" time="0.0005007">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate year ranges for reporting" time="0.0002731">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate scope classification" time="0.0002097">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate user roles" time="0.0002789">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should handle NaN protection in calculations" time="0.0002426">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should support 5 report types" time="0.0002352">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should calculate report completeness" time="0.0001459">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should map report status correctly" time="0.0002451">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; owner should have correct permissions" time="0.0004239">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; director should have correct permissions" time="0.0001557">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; auditor should have correct permissions" time="0.0001467">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; editor should have correct permissions" time="0.0001602">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; viewer should have correct permissions" time="0.000124">
+        </testcase>
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; owner should have the most permissions" time="0.0001991">
+        </testcase>
+    </testsuite>
+</testsuites>

@@ -1,3 +1,4 @@
+import type { Server } from 'node:http';
 import app from './app';
 import { config, db, cache } from './config';
 import { logger } from './utils/logger';
@@ -6,20 +7,46 @@ import { initializeJobs, stopAllJobs } from './jobs';
 const PORT = config.port;
 const HOST = config.host;
 
+let httpServer: Server | undefined;
+let shuttingDown = false;
+
+// Stop accepting connections and wait for in-flight requests to finish
+const closeHttpServer = (): Promise<void> =>
+  new Promise((resolve) => {
+    if (!httpServer) {
+      resolve();
+      return;
+    }
+    httpServer.close(() => resolve());
+    httpServer.closeIdleConnections?.();
+  });
+
 // Graceful shutdown handler
 const gracefulShutdown = async (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
   logger.info(`Received ${signal}. Starting graceful shutdown...`);
-  
+
+  // Hard stop if in-flight requests do not drain in time
+  const forceExit = setTimeout(() => {
+    logger.error(`Graceful shutdown timed out after ${config.shutdownTimeoutMs}ms; forcing exit`);
+    process.exit(1);
+  }, config.shutdownTimeoutMs);
+  forceExit.unref();
+
   try {
+    // Stop accepting new requests, let in-flight ones finish
+    await closeHttpServer();
+
     // Stop scheduled jobs
     stopAllJobs();
-    
+
     // Close database connections
     await db.close();
-    
+
     // Close Redis connections
     await cache.close();
-    
+
     logger.info('Graceful shutdown completed');
     process.exit(0);
   } catch (error) {
@@ -27,7 +54,6 @@ const gracefulShutdown = async (signal: string) => {
     process.exit(1);
   }
 };
-
 // Start server
 const startServer = async () => {
   try {
@@ -67,7 +93,7 @@ const startServer = async () => {
     }
     
     // Start HTTP server
-    app.listen(PORT, HOST, () => {
+    httpServer = app.listen(PORT, HOST, () => {
       logger.info(`🚀 ESG Reporting API Server running on http://${HOST}:${PORT}`);
       logger.info(`Environment: ${config.nodeEnv}`);
       logger.info(`Health check: http://${HOST}:${PORT}/health`);

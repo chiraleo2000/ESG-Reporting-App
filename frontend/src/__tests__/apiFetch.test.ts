@@ -55,6 +55,78 @@ describe('apiFetch', () => {
     expect(String(fetchMock.mock.calls[1][0])).toContain('/auth/refresh');
   });
 
+  it('flattens the common error envelope into a displayable string plus metadata', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(404, {
+      success: false,
+      error: { code: 'NOT_FOUND', message: 'Project not found' },
+      requestId: 'req-123456',
+    })));
+    const { projectsApi } = await import('../lib/api');
+    const result = await projectsApi.getById('missing');
+    expect(result).toEqual({
+      success: false,
+      error: 'Project not found',
+      errorCode: 'NOT_FOUND',
+      requestId: 'req-123456',
+      status: 404,
+    });
+  });
+
+  it('includes validation details in the error text', async () => {
+    const details = [
+      { field: 'email', message: 'Invalid email format' },
+      { field: 'password', message: 'Required' },
+    ];
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(422, {
+      success: false,
+      error: { code: 'VALIDATION_ERROR', message: 'Validation failed', details },
+    })));
+    const { authApi } = await import('../lib/api');
+    const result = await authApi.login({ email: 'x', password: '' });
+    expect(result.error).toBe('Validation failed (email: Invalid email format; password: Required)');
+    expect(result.errorCode).toBe('VALIDATION_ERROR');
+    expect(result.details).toEqual(details);
+  });
+
+  it('still understands legacy string errors', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(400, { success: false, error: 'Bad thing' })));
+    const { authApi } = await import('../lib/api');
+    expect((await authApi.login({ email: 'a', password: 'b' })).error).toBe('Bad thing');
+  });
+
+  it('marks an unrecoverable 401 as an expired session', async () => {
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(jsonResponse(401, { success: false, error: { code: 'UNAUTHORIZED', message: 'x' } }))
+      .mockResolvedValueOnce(jsonResponse(401, { success: false, error: { code: 'UNAUTHORIZED', message: 'x' } })));
+    const { projectsApi } = await import('../lib/api');
+    const result = await projectsApi.getAll();
+    expect(result).toEqual(expect.objectContaining({ success: false, errorCode: 'SESSION_EXPIRED', status: 401 }));
+  });
+
+  it('passes pagination through and wraps bodies that are not envelopes', async () => {
+    const pagination = { page: 1, limit: 20, total: 1, totalPages: 1 };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(jsonResponse(200, { success: true, data: [1], pagination }))
+      .mockResolvedValueOnce(jsonResponse(200, { plain: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { projectsApi } = await import('../lib/api');
+    expect((await projectsApi.getAll()).pagination).toEqual(pagination);
+    expect(await projectsApi.getAll()).toEqual({ success: true, data: { plain: true } });
+  });
+
+  it('uploads FormData through apiFetch without forcing a JSON content type', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, { success: true, data: { id: 'f1' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { filesApi } = await import('../lib/api');
+    const result = await filesApi.upload(new File(['a,b'], 'data.csv'), 'p1');
+    expect(result.success).toBe(true);
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.body).toBeInstanceOf(FormData);
+    const headers = init.headers as Record<string, string>;
+    expect(headers['Content-Type']).toBeUndefined();
+    expect(headers['Authorization']).toBe('Bearer access-token');
+  });
+
   it('reports a timeout', async () => {
     vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
       init.signal?.addEventListener('abort', () => {

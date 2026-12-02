@@ -6,6 +6,7 @@ import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as reportService from '../services/reportService';
 import type { ReportStandard, ReportStatus, AuditAction } from '../types';
+import { buildPagination } from '../utils/response';
 
 // Audit log helper
 async function logAudit(
@@ -27,13 +28,34 @@ async function logAudit(
   }
 }
 
+/** report_status enum value stored for a freshly generated report awaiting review (there is no 'generated' enum value). */
+const GENERATED_STATUS = 'pending_review';
+
+/** reports.name is NOT NULL; derive a readable default. */
+function reportName(project: { name?: string }, standard: string): string {
+  return `${project.name ?? 'Project'} - ${standard} report`;
+}
+
+/**
+ * node-postgres returns enum arrays (report_standard[]) as the raw text '{a,b}', not a JS array.
+ * Accept either shape so membership checks compare whole standards, never substrings.
+ */
+function parseStandards(value: unknown): string[] {
+  if (Array.isArray(value)) return value as string[];
+  if (typeof value === 'string') {
+    return value.replace(/^\{|\}$/g, '').split(',').map((s) => s.trim()).filter(Boolean);
+  }
+  return [];
+}
 /**
  * Generate a report for a specific standard
  */
 export async function generateReport(req: Request, res: Response): Promise<void> {
-  const { projectId } = (req.params as Record<string, string>);
+  // POST /reports/generate carries projectId in the body; nested routes carry it in the path.
+  const projectId = (req.params as Record<string, string>).projectId ?? req.body.projectId;
   const userId = req.user!.id;
-  const { standard, format, options } = req.body;
+  const { format, options } = req.body;
+  let standard: ReportStandard | undefined = req.body.standard;
 
   // Get project details
   const projectResult = await db.query(
@@ -47,8 +69,15 @@ export async function generateReport(req: Request, res: Response): Promise<void>
 
   const project = projectResult.rows[0];
 
+  // The standard is optional in the UI: default to the project's primary standard.
+  const projectStandards = parseStandards(project.reporting_standards);
+  standard ??= projectStandards[0] as ReportStandard | undefined;
+  if (!standard) {
+    throw new BadRequestError('No reporting standard selected and none configured for this project');
+  }
+
   // Check if standard is in project's reporting standards
-  if (!project.reporting_standards.includes(standard)) {
+  if (!projectStandards.includes(standard)) {
     throw new BadRequestError(`Standard ${standard} is not configured for this project`);
   }
 
@@ -80,16 +109,18 @@ export async function generateReport(req: Request, res: Response): Promise<void>
   // Save report record
   await db.query(
     `INSERT INTO reports (
-      id, project_id, standard, format, status, report_data, file_path,
+      id, project_id, name, standard, reporting_year, format, status, report_data, file_path,
       validation_warnings, validation_errors, generated_by
     )
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [
       reportId,
       projectId,
+      reportName(project, standard),
       standard,
+      project.reporting_year,
       format || 'pdf',
-      validation.errors.length > 0 ? 'draft' : 'generated',
+      validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
       JSON.stringify(reportData),
       files.filePath,
       JSON.stringify(validation.warnings),
@@ -111,7 +142,7 @@ export async function generateReport(req: Request, res: Response): Promise<void>
       id: reportId,
       standard,
       format: format || 'pdf',
-      status: validation.errors.length > 0 ? 'draft' : 'generated',
+      status: validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
       validation: {
         warnings: validation.warnings,
         errors: validation.errors,
@@ -144,8 +175,8 @@ export async function generateBatchReports(req: Request, res: Response): Promise
   const project = projectResult.rows[0];
 
   // Validate standards
-  const validStandards = standards.filter((s: string) => project.reporting_standards.includes(s));
-  const invalidStandards = standards.filter((s: string) => !project.reporting_standards.includes(s));
+  const validStandards = standards.filter((s: string) => parseStandards(project.reporting_standards).includes(s));
+  const invalidStandards = standards.filter((s: string) => !parseStandards(project.reporting_standards).includes(s));
 
   if (validStandards.length === 0) {
     throw new BadRequestError('None of the specified standards are configured for this project');
@@ -177,16 +208,18 @@ export async function generateBatchReports(req: Request, res: Response): Promise
 
       await db.query(
         `INSERT INTO reports (
-          id, project_id, standard, format, status, report_data, file_path,
+          id, project_id, name, standard, reporting_year, format, status, report_data, file_path,
           validation_warnings, validation_errors, generated_by
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
         [
           reportId,
           projectId,
+          reportName(project, standard),
           standard,
+          project.reporting_year,
           format || 'pdf',
-          validation.errors.length > 0 ? 'draft' : 'generated',
+          validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
           JSON.stringify(reportData),
           files.filePath,
           JSON.stringify(validation.warnings),
@@ -198,7 +231,7 @@ export async function generateBatchReports(req: Request, res: Response): Promise
       results.generated.push({
         id: reportId,
         standard,
-        status: validation.errors.length > 0 ? 'draft' : 'generated',
+        status: validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
         warnings: validation.warnings,
         errors: validation.errors,
       });
@@ -294,12 +327,7 @@ export async function getReports(req: Request, res: Response): Promise<void> {
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 
@@ -452,7 +480,7 @@ export async function regenerateReport(req: Request, res: Response): Promise<voi
       files.filePath,
       JSON.stringify(validation.warnings),
       JSON.stringify(validation.errors),
-      validation.errors.length > 0 ? 'draft' : 'generated',
+      validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
       reportId,
     ]
   );
@@ -467,7 +495,7 @@ export async function regenerateReport(req: Request, res: Response): Promise<voi
       id: reportId,
       standard: report.standard,
       format: report.format,
-      status: validation.errors.length > 0 ? 'draft' : 'generated',
+      status: validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
       validation: {
         warnings: validation.warnings,
         errors: validation.errors,
@@ -605,7 +633,7 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
   }
 
   const project = projectResult.rows[0];
-  const validStandards = standards.filter((s: string) => project.reporting_standards.includes(s));
+  const validStandards = standards.filter((s: string) => parseStandards(project.reporting_standards).includes(s));
 
   const results = {
     generated: [] as any[],
@@ -623,13 +651,13 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
 
       await db.query(
         `INSERT INTO reports (
-          id, project_id, standard, format, status, report_data, file_path,
+          id, project_id, name, standard, reporting_year, format, status, report_data, file_path,
           validation_warnings, validation_errors, generated_by, batch_id
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [
-          reportId, projectId, standard, format || 'pdf',
-          validation.errors.length > 0 ? 'draft' : 'generated',
+          reportId, projectId, reportName(project, standard), standard, project.reporting_year, format || 'pdf',
+          validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
           JSON.stringify(reportData), files.filePath,
           JSON.stringify(validation.warnings), JSON.stringify(validation.errors),
           userId, batchId
@@ -753,7 +781,7 @@ export async function getBatchManifest(req: Request, res: Response): Promise<voi
       })),
       summary: {
         total: result.rows.length,
-        generated: result.rows.filter((r) => r.status === 'generated').length,
+        generated: result.rows.filter((r) => r.status === GENERATED_STATUS).length,
         draft: result.rows.filter((r) => r.status === 'draft').length,
         signed: result.rows.filter((r) => r.status === 'signed').length,
       },
@@ -817,11 +845,6 @@ export async function getProjectReports(req: Request, res: Response): Promise<vo
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }

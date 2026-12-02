@@ -87,9 +87,9 @@ cd frontend && npm test
 
 | Email | Password | Role |
 |-------|----------|------|
-| <manager@thaisugar.co.th> | Sugar@2024 | Factory Owner |
-| <env@thaisugar.co.th> | Sugar@2024 | Environmental Editor |
-| <auditor@thaiaudit.co.th> | Sugar@2024 | External Auditor |
+| <manager@thaisugar.co.th> | Demo@123 | Factory Owner |
+| <env@thaisugar.co.th> | Demo@123 | Environmental Editor |
+| <auditor@thaiaudit.co.th> | Demo@123 | External Auditor |
 
 **Note:** Demo accounts come with 3 sample projects, 30+ activities covering all scopes, and comprehensive emission factors. The sugar factory demo includes 16 activities across all 3 scopes with 219.3 tCO2e total emissions and 5 ESG goals.
 
@@ -129,32 +129,34 @@ esg-reporting-app/
 
 ## 🧪 Testing
 
-**994 total tests** across backend and frontend (859 backend tests across 39 suites + 135 frontend tests across 12 suites).
+**1,221 automated tests, all passing** - 901 backend unit tests (41 suites), 141 frontend tests (12 suites), 86 live API tests against the running stack and 93 Playwright UI tests (desktop + mobile). Latest results, coverage and UX/UI screenshots: [	est-reports/SUMMARY.md](test-reports/SUMMARY.md).
 
 ### Quick Test Commands
 
 ```bash
-# Backend tests (859 tests, 39 suites)
+# Backend tests (901 tests, 41 suites)
 cd backend && npx jest --forceExit
 
 # Backend with coverage report
 cd backend && npx jest --forceExit --coverage
 
-# Frontend tests (135 tests, 12 suites)
+# Frontend tests (141 tests, 12 suites)
 cd frontend && npx vitest run --coverage
 
-# E2E tests (requires running app)
-npx playwright test
+# Live API tests + Playwright UI tests (need the stack: docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build)
+cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature
+cd ../.. && npx playwright test        # also refreshes test-reports/screenshots
+node scripts/generate-test-summary.js   # rebuilds test-reports/SUMMARY.md
 ```
 
 ### Backend Coverage Summary
 
 | Metric | Coverage |
 |--------|----------|
-| **Statements** | 77.47% |
-| **Branches** | 62.97% |
-| **Functions** | 73.22% |
-| **Lines** | 77.98% |
+| **Statements** | 81.32% |
+| **Branches** | 67.39% |
+| **Functions** | 78.19% |
+| **Lines** | 81.88% |
 
 ### Backend Test Suites (32 suites, 822 tests)
 

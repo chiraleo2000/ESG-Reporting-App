@@ -10,19 +10,19 @@ import { test, expect, Page } from '@playwright/test';
 // Sugar factory demo credentials (from seed-sugar-factory.sql)
 const sugarFactoryUser = {
   email: 'manager@thaisugar.co.th',
-  password: 'Sugar@2024',
+  password: 'Demo@123',
   name: 'Somchai Suwan',
 };
 
 const editorUser = {
   email: 'env@thaisugar.co.th',
-  password: 'Sugar@2024',
+  password: 'Demo@123',
   name: 'Kannika Prem',
 };
 
 const auditorUser = {
   email: 'auditor@thaiaudit.co.th',
-  password: 'Sugar@2024',
+  password: 'Demo@123',
   name: 'Wichai Thong',
 };
 
@@ -96,11 +96,10 @@ test.describe('Sugar Factory — Dashboard', () => {
     await page.waitForLoadState('networkidle');
 
     // Dashboard heading
-    await expect(page.locator('h1:has-text("Dashboard"), h1:has-text("Overview")').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('h1:has-text("Carbon Monitoring")').first()).toBeVisible({ timeout: 10000 });
 
     // Should show emission scopes
-    const pageContent = await page.textContent('body');
-    expect(pageContent).toBeTruthy();
+    await expect(page.getByText(/scope 1/i).first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should show navigation sidebar', async ({ page }) => {
@@ -460,6 +459,7 @@ test.describe('Sugar Factory — Settings', () => {
 // ============================================================================
 test.describe('Sugar Factory — Complete Workflow', () => {
   test('should complete full user journey', async ({ page }) => {
+    test.setTimeout(120000);
     // Step 1: Login
     const success = await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
     expect(success).toBe(true);

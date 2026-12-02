@@ -2,16 +2,26 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * Playwright Configuration for ESG Reporting App E2E Tests
+ *
+ * Reports (regenerated on every run) go to test-reports/:
+ *   test-reports/playwright-report/   HTML report
+ *   test-reports/results/             JUnit + JSON results
+ *   test-reports/screenshots/<project>/  UX/UI screenshot tour (e2e/screenshots.spec.ts)
  */
 export default defineConfig({
   testDir: './e2e',
+  outputDir: './test-results',
+  timeout: 60000,
+  expect: { timeout: 10000 },
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
   reporter: [
-    ['html', { outputFolder: 'playwright-report' }],
-    ['list']
+    ['html', { outputFolder: 'test-reports/playwright-report', open: 'never' }],
+    ['junit', { outputFile: 'test-reports/results/playwright-junit.xml' }],
+    ['json', { outputFile: 'test-reports/results/playwright.json' }],
+    ['list'],
   ],
   use: {
     baseURL: 'http://localhost:2048',
@@ -21,8 +31,14 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      // Mobile viewport: only the UX/UI screenshot tour + navigation checks.
+      name: 'mobile',
+      testMatch: /(screenshots|navigation)\.spec\.ts/,
+      use: { ...devices['Pixel 7'] },
     },
   ],
   webServer: [

@@ -102,6 +102,9 @@ describe('UI primitives & interactive features', () => {
         <TierBadge tier="tier2" quality="high" />
         <TierBadge tier="tier1" quality="medium" />
         <TierBadge tier="tier3" quality="low" />
+        <TierBadge tier="tier1" quality={1} />
+        <TierBadge tier="tier2" quality={3} />
+        <TierBadge tier="tier3" quality={5} />
         <TierBadge />
       </div>
     );
@@ -111,6 +114,9 @@ describe('UI primitives & interactive features', () => {
     expect(container.textContent).toContain('Scope 1');
     expect(container.textContent).toContain('T2· DQI:H');
     expect(container.textContent).toContain('T3· DQI:L');
+    // The API returns the data-quality score as a number (1 best .. 5 worst).
+    expect(container.textContent).toContain('T1· DQI:H');
+    expect(container.textContent).toContain('T2· DQI:M');
 
     const removeBtn = container.querySelector('button[aria-label="Remove"]') as HTMLButtonElement;
     act(() => removeBtn.click());

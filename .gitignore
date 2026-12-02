@@ -46,3 +46,12 @@ security/reports/
 # Database backups (runtime dumps)
 database/backups/*.sql
 database/backups/*.dump
+
+# Test output
+# test-reports/ (summary, results, screenshots, Playwright HTML report, coverage summaries) is
+# committed on purpose; the raw Playwright artifacts and the large HTML coverage sites are not.
+test-results/
+playwright-report/
+!test-reports/coverage/
+!test-reports/results/*.log
+!test-reports/playwright-report/

@@ -17,6 +17,7 @@ import { logger } from '../utils/logger';
 import type { UserRole, AuthPayload } from '../types';
 import * as mfa from '../services/mfaService';
 import { logSecurityEvent } from '../services/auditService';
+import { buildPagination } from '../utils/response';
 
 interface User {
   id: string;
@@ -638,12 +639,7 @@ export async function getUsers(req: Request, res: Response): Promise<void> {
   res.json({
     success: true,
     data: result.rows,
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 

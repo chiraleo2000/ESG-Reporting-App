@@ -5,6 +5,7 @@ import { generateId } from '../utils/helpers';
 import { NotFoundError, BadRequestError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as XLSX from 'xlsx';
+import { buildPagination } from '../utils/response';
 
 /**
  * Get audit logs for a project
@@ -90,12 +91,7 @@ export async function getProjectAuditLogs(req: Request, res: Response): Promise<
       userAgent: row.user_agent,
       createdAt: row.created_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 
@@ -370,12 +366,7 @@ export async function searchGlobalAuditLogs(req: Request, res: Response): Promis
   res.json({
     success: true,
     data: result.rows,
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total: countResult.rows[0].total,
-      totalPages: Math.ceil(countResult.rows[0].total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), countResult.rows[0].total),
   });
 }
 
@@ -482,12 +473,7 @@ export async function filterAuditLogs(req: Request, res: Response): Promise<void
       details: row.details,
       createdAt: row.created_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }
 
@@ -597,11 +583,6 @@ export async function searchAuditLogs(req: Request, res: Response): Promise<void
       userAgent: row.user_agent,
       createdAt: row.created_at,
     })),
-    pagination: {
-      page: Number(page),
-      limit: Number(limit),
-      total,
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    pagination: buildPagination(Number(page), Number(limit), total),
   });
 }

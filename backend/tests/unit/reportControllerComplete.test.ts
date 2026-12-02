@@ -147,7 +147,7 @@ describe('Report Controller', () => {
         data: expect.objectContaining({
           id: 'mock-report-id',
           standard: 'eu_cbam',
-          status: 'generated',
+          status: 'pending_review',
         }),
       });
     });
@@ -421,7 +421,7 @@ describe('Report Controller', () => {
 
       expect(res.json).toHaveBeenCalledWith({
         success: true,
-        data: expect.objectContaining({ id: 'rep-1', status: 'generated' }),
+        data: expect.objectContaining({ id: 'rep-1', status: 'pending_review' }),
       });
     });
 
@@ -645,7 +645,7 @@ describe('Report Controller', () => {
       const req = makeReq({ params: { batchId: 'batch-1' } });
       (mockDb.query as jest.Mock).mockResolvedValueOnce({
         rows: [
-          { id: 'r1', standard: 'eu_cbam', format: 'pdf', status: 'generated', file_path: '/f', created_at: new Date(), validation_warnings: [], validation_errors: [], project_name: 'Test' },
+          { id: 'r1', standard: 'eu_cbam', format: 'pdf', status: 'pending_review', file_path: '/f', created_at: new Date(), validation_warnings: [], validation_errors: [], project_name: 'Test' },
           { id: 'r2', standard: 'uk_cbam', format: 'pdf', status: 'draft', file_path: '/f', created_at: new Date(), validation_warnings: ['w'], validation_errors: ['e'], project_name: 'Test' },
         ],
         rowCount: 2,

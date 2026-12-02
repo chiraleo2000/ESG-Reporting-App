@@ -15,6 +15,7 @@ import goalsRoutes from './goalsRoutes';
 import dataSourceRoutes from './dataSourceRoutes';
 import securityRoutes from './securityRoutes';
 import particulateRoutes from './particulateRoutes';
+import { sendSuccess } from '../utils/response';
 
 const router = Router();
 const API_VERSION = '/v1';
@@ -41,7 +42,7 @@ router.use(`${API_VERSION}/particulates`, particulateRoutes);
 
 // API Info (versioned)
 router.get(`${API_VERSION}`, (req, res) => {
-  res.json({
+  sendSuccess(res, {
     name: 'ESG Reporting API',
     version: '1.0.0',
     documentation: '/api/help',

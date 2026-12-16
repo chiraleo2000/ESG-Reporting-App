@@ -15,6 +15,8 @@ import goalsRoutes from './goalsRoutes';
 import dataSourceRoutes from './dataSourceRoutes';
 import securityRoutes from './securityRoutes';
 import particulateRoutes from './particulateRoutes';
+import adminRoutes from './adminRoutes';
+import settingsRoutes from './settingsRoutes';
 import { sendSuccess } from '../utils/response';
 
 const router = Router();
@@ -39,6 +41,8 @@ router.use(`${API_VERSION}/goals`, goalsRoutes);
 router.use(`${API_VERSION}/data-sources`, dataSourceRoutes);
 router.use(`${API_VERSION}/security`, securityRoutes);
 router.use(`${API_VERSION}/particulates`, particulateRoutes);
+router.use(`${API_VERSION}/admin`, adminRoutes);
+router.use(`${API_VERSION}/settings`, settingsRoutes);
 
 // API Info (versioned)
 router.get(`${API_VERSION}`, (req, res) => {
@@ -63,6 +67,8 @@ router.get(`${API_VERSION}`, (req, res) => {
       dataSources: `${API_VERSION}/data-sources`,
       security: `${API_VERSION}/security`,
       particulates: `${API_VERSION}/particulates`,
+      admin: `${API_VERSION}/admin`,
+      settings: `${API_VERSION}/settings`,
     },
     standards: ['EU CBAM', 'UK CBAM', 'China Carbon Market', 'Japan MAFF ESG', 'Korea K-ESG', 'Thailand Thai-ESG'],
   });

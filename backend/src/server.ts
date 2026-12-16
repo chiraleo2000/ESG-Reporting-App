@@ -3,6 +3,7 @@ import app from './app';
 import { config, db, cache } from './config';
 import { logger } from './utils/logger';
 import { initializeJobs, stopAllJobs } from './jobs';
+import { loadSettingsIntoRuntime } from './services/settingsService';
 
 const PORT = config.port;
 const HOST = config.host;
@@ -86,6 +87,9 @@ const startServer = async () => {
       logger.warn('Redis not available - caching disabled');
     }
     
+    // Load administrator-managed settings (theme, cache, security policy, ...) from the database
+    await loadSettingsIntoRuntime();
+
     // Start scheduled jobs
     if (!config.isTest) {
       initializeJobs();

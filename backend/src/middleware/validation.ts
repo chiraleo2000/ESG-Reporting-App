@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { z, ZodSchema } from 'zod';
 import { ValidationError } from './errorHandler';
+import { checkPasswordPolicy } from '../config/runtimeSettings';
 
 /**
  * Validation middleware factory
@@ -237,15 +238,19 @@ export const signReportSchema = z.object({
 // AUTH VALIDATION SCHEMAS
 // ============================================================================
 
-/** Strong password: min 10 chars, upper, lower, digit, special */
+/**
+ * Password policy. Rules come from the administrator-managed policy
+ * (Settings > Administration > Security); the defaults are min 10 chars,
+ * upper, lower, digit and special character.
+ */
 export const passwordPolicySchema = z
   .string()
-  .min(10, 'Password must be at least 10 characters')
   .max(100)
-  .regex(/[a-z]/, 'Password must include a lowercase letter')
-  .regex(/[A-Z]/, 'Password must include an uppercase letter')
-  .regex(/[0-9]/, 'Password must include a digit')
-  .regex(/[^A-Za-z0-9]/, 'Password must include a special character');
+  .superRefine((value, ctx) => {
+    for (const message of checkPasswordPolicy(value)) {
+      ctx.addIssue({ code: 'custom', message });
+    }
+  });
 
 export const registerSchema = z.object({
   email: emailSchema,

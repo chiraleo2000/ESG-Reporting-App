@@ -18,6 +18,7 @@ import type { UserRole, AuthPayload } from '../types';
 import * as mfa from '../services/mfaService';
 import { logSecurityEvent } from '../services/auditService';
 import { buildPagination } from '../utils/response';
+import { getMfaEnforcement } from '../config/runtimeSettings';
 
 interface User {
   id: string;
@@ -48,6 +49,12 @@ function clientMeta(req: Request) {
     userAgent: req.get('user-agent') || undefined,
     deviceInfo: req.get('user-agent')?.slice(0, 500),
   };
+}
+
+/** Whether the administrator-configured MFA policy applies to this role. */
+function mfaEnforced(role: string): boolean {
+  const enforcement = getMfaEnforcement();
+  return enforcement === 'all' || (enforcement === 'privileged' && mfa.rolesRequiringMfa(role));
 }
 
 async function logAudit(
@@ -208,7 +215,10 @@ export async function login(req: Request, res: Response): Promise<void> {
   }
 
   // High-privilege roles should enroll MFA (soft notice; still allow login)
-  const mfaRecommended = mfa.rolesRequiringMfa(userRow.role);
+  // Administrators can enforce MFA enrolment (Settings > Administration > Security):
+  // 'privileged' = high-privilege roles, 'all' = everyone. Surfaced as a setup prompt.
+  const mfaSetupRequired = mfaEnforced(userRow.role);
+  const mfaRecommended = mfaSetupRequired || mfa.rolesRequiringMfa(userRow.role);
 
   await db.query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [userRow.id]);
 
@@ -227,6 +237,7 @@ export async function login(req: Request, res: Response): Promise<void> {
         role: user.role,
         mfaEnabled: false,
         mfaRecommended,
+        mfaSetupRequired,
       },
       token: accessToken,
       refreshToken,
@@ -518,7 +529,8 @@ export async function getProfile(req: Request, res: Response): Promise<void> {
       company: user.company,
       role: user.role,
       mfaEnabled: !!user.mfa_enabled,
-      mfaRecommended: mfa.rolesRequiringMfa(user.role) && !user.mfa_enabled,
+      mfaRecommended: (mfa.rolesRequiringMfa(user.role) || mfaEnforced(user.role)) && !user.mfa_enabled,
+      mfaSetupRequired: mfaEnforced(user.role) && !user.mfa_enabled,
       createdAt: user.created_at,
       updatedAt: user.updated_at,
       lastLogin: user.last_login,

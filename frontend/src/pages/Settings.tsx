@@ -10,12 +10,6 @@ import {
   Database,
   Globe,
   Keyboard,
-  Monitor,
-  Moon,
-  Sun,
-  Check,
-  Leaf,
-  Sparkles,
   Trash2,
   Download,
   Upload,
@@ -31,9 +25,10 @@ import { Button } from '@/components/ui/Button';
 import { Input, Select, Toggle, Checkbox } from '@/components/ui/Input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
 import { Badge } from '@/components/ui/Badge';
-import { useThemeStore, type ThemeMode, type AccentColor } from '@/store/themeStore';
+import { UserAppearance } from '@/components/settings/UserAppearance';
 import { useAppStore } from '@/store/appStore';
-import { authApi, projectsApi, type ProjectMember } from '@/lib/api';
+import { authApi, projectsApi, type ProjectMember } from '@/lib/api';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 const container = {
   hidden: { opacity: 0 },
@@ -47,22 +42,6 @@ const item = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0 },
 };
-
-// Accent color options
-const accentColors: { value: AccentColor; name: string; class: string }[] = [
-  { value: 'grass', name: 'Grass Green', class: 'bg-grass-500' },
-  { value: 'meadow', name: 'Meadow', class: 'bg-meadow-500' },
-  { value: 'emerald', name: 'Emerald', class: 'bg-emerald-500' },
-  { value: 'teal', name: 'Teal', class: 'bg-teal-500' },
-  { value: 'cyan', name: 'Cyan', class: 'bg-cyan-500' },
-];
-
-// Theme mode options
-const themeModes: { value: ThemeMode; name: string; icon: React.ElementType }[] = [
-  { value: 'light', name: 'Light', icon: Sun },
-  { value: 'dark', name: 'Dark', icon: Moon },
-  { value: 'system', name: 'System', icon: Monitor },
-];
 
 const PROJECT_ROLES = [
   { value: 'viewer', label: 'Viewer' },
@@ -316,8 +295,10 @@ const TeamPanel: React.FC = () => {
     else await loadMembers();
   };
 
+  const confirm = useConfirm();
   const remove = async (memberId: string) => {
-    if (!currentProject?.id || !confirm('Remove this member from the project?')) return;
+    if (!currentProject?.id) return;
+    if (!(await confirm({ title: 'Remove team member?', message: 'They will lose access to this project immediately.', confirmText: 'Remove', variant: 'danger' }))) return;
     const res = await projectsApi.removeMember(currentProject.id, memberId);
     if (!res.success) setError(res.error || 'Could not remove member');
     else await loadMembers();
@@ -426,24 +407,15 @@ export const Settings: React.FC = () => {
   const [clearSuccess, setClearSuccess] = useState(false);
   const [seedingData, setSeedingData] = useState(false);
   const [seedSuccess, setSeedSuccess] = useState(false);
-  const { 
-    theme, 
-    accentColor, 
-    compactMode, 
-    animationsEnabled,
-    setTheme, 
-    setAccentColor,
-    setCompactMode,
-    setAnimationsEnabled,
-  } = useThemeStore();
   const { user } = useAppStore();
 
   const userInitials = user?.name ? user.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : 'U';
   const userFirstName = user?.name ? user.name.split(' ')[0] || '' : '';
   const userLastName = user?.name ? user.name.split(' ').slice(1).join(' ') || '' : '';
 
+  const confirm = useConfirm();
   const handleClearDemoData = async () => {
-    if (!confirm('Are you sure you want to clear all demo data? This action cannot be undone.')) {
+    if (!(await confirm({ title: 'Clear all demo data?', message: 'This removes the locally stored demo projects, activities, reports and calculations. This cannot be undone.', confirmText: 'Clear data', variant: 'danger' }))) {
       return;
     }
     setClearingData(true);
@@ -468,7 +440,7 @@ export const Settings: React.FC = () => {
   };
 
   const handleLoadDemoData = async () => {
-    if (!confirm('This will load demo data into your account. Continue?')) {
+    if (!(await confirm({ title: 'Load demo data?', message: 'Sample projects and activities will be added to your account.', confirmText: 'Load demo data' }))) {
       return;
     }
     setSeedingData(true);
@@ -499,21 +471,6 @@ export const Settings: React.FC = () => {
     setActiveTab(tabId);
     void navigate(tabId === 'appearance' ? '/settings' : `/settings/${tabId}`);
   };
-
-  // Apply theme class to document
-  useEffect(() => {
-    const root = document.documentElement;
-    
-    // Remove existing theme classes
-    root.classList.remove('light', 'dark');
-    
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      root.classList.add(systemTheme);
-    } else {
-      root.classList.add(theme);
-    }
-  }, [theme]);
 
   return (
     <motion.div
@@ -568,158 +525,7 @@ export const Settings: React.FC = () => {
 
           {/* Settings Content */}
           <div className="flex-1">
-            {activeTab === 'appearance' && (
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="space-y-6"
-              >
-                {/* Theme Mode */}
-                <Card variant="default">
-                  <CardHeader
-                    title="Theme"
-                    subtitle="Select your preferred color mode"
-                  />
-                  <div className="grid grid-cols-3 gap-4 mt-4">
-                    {themeModes.map((mode) => {
-                      const Icon = mode.icon;
-                      const isSelected = theme === mode.value;
-                      return (
-                        <button
-                          key={mode.value}
-                          onClick={() => setTheme(mode.value)}
-                          className={`relative flex flex-col items-center gap-3 p-4 rounded-xl border-2 transition-all ${
-                            isSelected
-                              ? 'border-grass-500 bg-grass-50 dark:bg-grass-900/20'
-                              : 'border-grass-200 dark:border-earth-700 hover:border-grass-300 dark:hover:border-earth-600'
-                          }`}
-                        >
-                          {isSelected && (
-                            <div className="absolute top-2 right-2">
-                              <Check className="w-4 h-4 text-grass-500" />
-                            </div>
-                          )}
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                            isSelected 
-                              ? 'bg-grass-500 text-white' 
-                              : 'bg-grass-100 dark:bg-earth-700 text-grass-600 dark:text-grass-400'
-                          }`}>
-                            <Icon className="w-6 h-6" />
-                          </div>
-                          <span className="font-medium text-earth-800 dark:text-earth-100">
-                            {mode.name}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </Card>
-
-                {/* Accent Color */}
-                <Card variant="default">
-                  <CardHeader
-                    title="Accent Color"
-                    subtitle="Choose your preferred accent color"
-                    action={
-                      <Badge variant="grass">
-                        <Leaf className="w-3 h-3" />
-                        Nature Theme
-                      </Badge>
-                    }
-                  />
-                  <div className="flex flex-wrap gap-3 mt-4">
-                    {accentColors.map((color) => (
-                      <button
-                        key={color.value}
-                        onClick={() => setAccentColor(color.value)}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-xl border-2 transition-all ${
-                          accentColor === color.value
-                            ? 'border-grass-500 bg-grass-50 dark:bg-grass-900/20'
-                            : 'border-grass-200 dark:border-earth-700 hover:border-grass-300 dark:hover:border-earth-600'
-                        }`}
-                      >
-                        <div className={`w-5 h-5 rounded-full ${color.class}`} />
-                        <span className="text-sm font-medium text-earth-700 dark:text-earth-300">
-                          {color.name}
-                        </span>
-                        {accentColor === color.value && (
-                          <Check className="w-4 h-4 text-grass-500" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </Card>
-
-                {/* Display Options */}
-                <Card variant="default">
-                  <CardHeader
-                    title="Display Options"
-                    subtitle="Customize the interface layout"
-                  />
-                  <div className="space-y-4 mt-4">
-                    <div className="flex items-center justify-between py-3 border-b border-grass-100 dark:border-earth-700">
-                      <div>
-                        <p className="font-medium text-earth-800 dark:text-earth-100">
-                          Compact Mode
-                        </p>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">
-                          Reduce spacing for denser information display
-                        </p>
-                      </div>
-                      <Toggle
-                        checked={compactMode}
-                        onChange={(checked) => setCompactMode(checked)}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between py-3 border-b border-grass-100 dark:border-earth-700">
-                      <div>
-                        <p className="font-medium text-earth-800 dark:text-earth-100">
-                          Animations
-                        </p>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">
-                          Enable smooth transitions and animations
-                        </p>
-                      </div>
-                      <Toggle
-                        checked={animationsEnabled}
-                        onChange={(checked) => setAnimationsEnabled(checked)}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between py-3">
-                      <div>
-                        <p className="font-medium text-earth-800 dark:text-earth-100">
-                          Sidebar Collapsed by Default
-                        </p>
-                        <p className="text-sm text-earth-500 dark:text-earth-400">
-                          Start with a minimized sidebar
-                        </p>
-                      </div>
-                      <Toggle
-                        checked={false}
-                        onChange={() => {}}
-                      />
-                    </div>
-                  </div>
-                </Card>
-
-                {/* Theme Preview */}
-                <Card variant="grass">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-grass-200 dark:bg-earth-600 flex items-center justify-center">
-                      <Sparkles className="w-6 h-6 text-grass-700 dark:text-grass-300" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-earth-800 dark:text-earth-100">
-                        Light Green Grass Theme
-                      </h3>
-                      <p className="text-sm text-earth-600 dark:text-earth-400">
-                        A nature-inspired theme designed for comfortable extended use
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            )}
+            {activeTab === 'appearance' && <UserAppearance />}
 
             {activeTab === 'profile' && (
               <motion.div

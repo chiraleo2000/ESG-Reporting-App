@@ -1,15 +1,15 @@
 # Test report summary
 
-Generated: 2026-12-02T16:05:37.084Z
+Generated: 2026-12-16T05:28:05.249Z
 
 ## Results
 
 | Suite | Total | Passed | Failed | Skipped | Duration |
 |---|---:|---:|---:|---:|---:|
-| Backend unit (Jest) | 901 | 901 | 0 | 0 | 266.5s |
-| Frontend (Vitest) | 141 | 141 | 0 | 0 | 7.6s |
-| Live API (Jest vs running stack) | 86 | 86 | 0 | 0 | 4.1s |
-| Playwright E2E (UI) | 93 | 93 | 0 | 0 | 533.1s |
+| Backend unit (Jest) | 997 | 997 | 0 | 0 | 224.8s |
+| Frontend (Vitest) | 178 | 178 | 0 | 0 | 4.8s |
+| Live API (Jest vs running stack) | 112 | 112 | 0 | 0 | 5.9s |
+| Playwright E2E (UI) | 103 | 103 | 0 | 0 | 565.3s |
 
 **Overall: all suites passed.**
 
@@ -17,21 +17,21 @@ Generated: 2026-12-02T16:05:37.084Z
 
 | Project | Passed | Failed | Skipped | Flaky |
 |---|---:|---:|---:|---:|
-| desktop | 88 | 0 | 0 | 0 |
+| desktop | 98 | 0 | 0 | 0 |
 | mobile | 5 | 0 | 0 | 0 |
 
 ## Code coverage
 
 | Package | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
-| Backend (Jest, src/) | 81.32% | 67.39% | 78.19% | 81.88% |
-| Frontend (Vitest/v8, src/) | 60.78% | 52.88% | 47.91% | 64.01% |
+| Backend (Jest, src/) | 82.06% | 68.17% | 79.55% | 82.57% |
+| Frontend (Vitest/v8, src/) | 61.13% | 53.31% | 49.08% | 64.16% |
 
 Full HTML coverage reports are generated locally (and git-ignored, as before) at `backend/coverage/index.html` and `frontend/coverage/index.html`; the numeric summaries are in `test-reports/coverage/`.
 
 ## UX/UI screenshots
 
-### desktop (19 screenshots)
+### desktop (28 screenshots)
 
 - [00-login](screenshots/desktop/00-login.png)
 - [01-dashboard](screenshots/desktop/01-dashboard.png)
@@ -52,8 +52,17 @@ Full HTML coverage reports are generated locally (and git-ignored, as before) at
 - [16-security](screenshots/desktop/16-security.png)
 - [17-help](screenshots/desktop/17-help.png)
 - [18-dashboard-dark](screenshots/desktop/18-dashboard-dark.png)
+- [19-admin-overview](screenshots/desktop/19-admin-overview.png)
+- [20-admin-appearance](screenshots/desktop/20-admin-appearance.png)
+- [21-admin-database](screenshots/desktop/21-admin-database.png)
+- [22-admin-llm](screenshots/desktop/22-admin-llm.png)
+- [23-admin-cache](screenshots/desktop/23-admin-cache.png)
+- [24-admin-security](screenshots/desktop/24-admin-security.png)
+- [25-admin-users](screenshots/desktop/25-admin-users.png)
+- [26-admin-audit](screenshots/desktop/26-admin-audit.png)
+- [27-settings-appearance](screenshots/desktop/27-settings-appearance.png)
 
-### mobile (19 screenshots)
+### mobile (28 screenshots)
 
 - [00-login](screenshots/mobile/00-login.png)
 - [01-dashboard](screenshots/mobile/01-dashboard.png)
@@ -74,6 +83,15 @@ Full HTML coverage reports are generated locally (and git-ignored, as before) at
 - [16-security](screenshots/mobile/16-security.png)
 - [17-help](screenshots/mobile/17-help.png)
 - [18-dashboard-dark](screenshots/mobile/18-dashboard-dark.png)
+- [19-admin-overview](screenshots/mobile/19-admin-overview.png)
+- [20-admin-appearance](screenshots/mobile/20-admin-appearance.png)
+- [21-admin-database](screenshots/mobile/21-admin-database.png)
+- [22-admin-llm](screenshots/mobile/22-admin-llm.png)
+- [23-admin-cache](screenshots/mobile/23-admin-cache.png)
+- [24-admin-security](screenshots/mobile/24-admin-security.png)
+- [25-admin-users](screenshots/mobile/25-admin-users.png)
+- [26-admin-audit](screenshots/mobile/26-admin-audit.png)
+- [27-settings-appearance](screenshots/mobile/27-settings-appearance.png)
 
 ## Where things are
 
@@ -87,7 +105,7 @@ Regenerate with the stack up (`docker compose -f docker-compose.yml -f docker-co
 ```
 cd backend  && npx jest --coverage --json --outputFile=../test-reports/results/backend-unit.json
 cd frontend && npx vitest run --coverage --reporter=default --reporter=junit --reporter=json --outputFile.junit=../test-reports/results/frontend-junit.xml --outputFile.json=../test-reports/results/frontend.json
-cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature --json --outputFile=../../test-reports/results/live-api.json
+cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature admin-api --json --outputFile=../../test-reports/results/live-api.json
 npx playwright test
 node scripts/generate-test-summary.js
 ```

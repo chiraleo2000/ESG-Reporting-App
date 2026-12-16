@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion';
 import { X } from 'lucide-react';
 import { clsx } from 'clsx';
+import { Button } from './Button';
 
 interface ModalProps {
   isOpen: boolean;
@@ -13,6 +14,9 @@ interface ModalProps {
   showClose?: boolean;
   className?: string;
 }
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -32,22 +36,65 @@ export const Modal: React.FC<ModalProps> = ({
     full: 'max-w-[90vw]',
   };
 
-  // Close on escape key
-  React.useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+  const titleId = useId();
+  const descriptionId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  // Escape closes, Tab is trapped inside the dialog, focus moves in on open and
+  // returns to the element that opened it on close.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusables = () =>
+      Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(
+        (el) => el.offsetParent !== null || el === document.activeElement
+      );
+
+    const focusTimer = window.setTimeout(() => {
+      const autoFocus = dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]');
+      const target = autoFocus ?? focusables().find((el) => !el.hasAttribute('data-modal-close')) ?? dialogRef.current;
+      target?.focus();
+    }, 0);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (items.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === dialogRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
-    if (isOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden';
-    }
-
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow === 'hidden' ? '' : previousOverflow;
+      previouslyFocused?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
@@ -59,17 +106,21 @@ export const Modal: React.FC<ModalProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
+            aria-hidden="true"
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
           />
 
           {/* Modal */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: 'spring', duration: 0.3 }}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={title ? undefined : 'Dialog'}
+            aria-describedby={description ? descriptionId : undefined}
+            tabIndex={-1}
+            ref={dialogRef}
             className={clsx(
-              'relative w-full bg-white dark:bg-earth-800 rounded-2xl shadow-xl',
+              'relative w-full bg-white dark:bg-earth-800 rounded-2xl shadow-xl focus:outline-none animate-scale-in',
               'max-h-[90vh] overflow-hidden flex flex-col',
               sizes[size],
               className
@@ -77,35 +128,38 @@ export const Modal: React.FC<ModalProps> = ({
           >
             {/* Header */}
             {(title || showClose) && (
-              <div className="flex items-start justify-between p-6 border-b border-grass-100 dark:border-earth-700">
+              <div className="flex items-start justify-between p-6 border-b border-earth-100 dark:border-earth-700">
                 <div>
                   {title && (
-                    <h2 className="text-xl font-semibold text-earth-800 dark:text-earth-100">
+                    <h2 id={titleId} className="text-xl font-semibold text-earth-800 dark:text-earth-100">
                       {title}
                     </h2>
                   )}
                   {description && (
-                    <p className="text-sm text-earth-500 mt-1">{description}</p>
+                    <p id={descriptionId} className="text-sm text-earth-500 dark:text-earth-400 mt-1">
+                      {description}
+                    </p>
                   )}
                 </div>
                 {showClose && (
                   <button
+                    type="button"
                     onClick={onClose}
-                    className="p-2 -m-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 
-                             text-earth-500 hover:text-earth-700 dark:hover:text-earth-300 
+                    aria-label="Close dialog"
+                    data-modal-close
+                    className="p-2 -m-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700
+                             text-earth-500 hover:text-earth-700 dark:hover:text-earth-300
                              transition-colors"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-5 h-5" aria-hidden="true" />
                   </button>
                 )}
               </div>
             )}
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6">
-              {children}
-            </div>
-          </motion.div>
+            <div className="flex-1 overflow-y-auto p-6">{children}</div>
+          </div>
         </div>
       )}
     </AnimatePresence>
@@ -119,14 +173,7 @@ interface ModalFooterProps {
 }
 
 export const ModalFooter: React.FC<ModalFooterProps> = ({ children, className }) => {
-  return (
-    <div className={clsx(
-      'flex items-center justify-end gap-3 p-6 pt-0',
-      className
-    )}>
-      {children}
-    </div>
-  );
+  return <div className={clsx('flex items-center justify-end gap-3 p-6 pt-0', className)}>{children}</div>;
 };
 
 // Confirmation Modal
@@ -135,7 +182,7 @@ interface ConfirmModalProps {
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  message: string;
+  message: React.ReactNode;
   confirmText?: string;
   cancelText?: string;
   variant?: 'danger' | 'warning' | 'info';
@@ -153,37 +200,22 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   variant = 'info',
   loading = false,
 }) => {
-  const variants = {
-    danger: 'bg-error-500 hover:bg-error-600 focus:ring-error-500',
-    warning: 'bg-warning-500 hover:bg-warning-600 focus:ring-warning-500',
-    info: 'bg-grass-500 hover:bg-grass-600 focus:ring-grass-500',
-  };
-
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-earth-600 dark:text-earth-400 mb-6">{message}</p>
-      
+      <div className="text-earth-600 dark:text-earth-300 mb-6 text-sm">{message}</div>
+
       <div className="flex items-center justify-end gap-3">
-        <button
-          onClick={onClose}
-          disabled={loading}
-          className="px-4 py-2.5 text-sm font-medium text-earth-600 hover:text-earth-800 
-                   dark:text-earth-400 dark:hover:text-earth-200 transition-colors"
-        >
+        {/* Cancel is the safe default focus target, especially for destructive actions. */}
+        <Button variant="ghost" onClick={onClose} disabled={loading} data-autofocus>
           {cancelText}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant={variant === 'danger' ? 'danger' : 'primary'}
           onClick={onConfirm}
-          disabled={loading}
-          className={clsx(
-            'px-4 py-2.5 text-sm font-medium text-white rounded-xl transition-all',
-            'focus:outline-none focus:ring-2 focus:ring-offset-2',
-            'disabled:opacity-50 disabled:cursor-not-allowed',
-            variants[variant]
-          )}
+          loading={loading}
         >
-          {loading ? 'Please wait...' : confirmText}
-        </button>
+          {confirmText}
+        </Button>
       </div>
     </Modal>
   );

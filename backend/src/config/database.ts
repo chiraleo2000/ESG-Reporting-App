@@ -1,5 +1,6 @@
 import { Pool, PoolConfig } from 'pg';
 import { config } from './env';
+import { getSlowQueryThresholdMs, getStatementTimeoutMs } from './runtimeSettings';
 import { logger } from '../utils/logger';
 
 // Database pool configuration
@@ -15,8 +16,15 @@ const poolConfig: PoolConfig = {
 export const pool = new Pool(poolConfig);
 
 // Pool event handlers
-pool.on('connect', () => {
+pool.on('connect', (client?: { query: (sql: string) => Promise<unknown> }) => {
   logger.debug('New database connection established');
+  // Administrator-managed statement timeout (0 = disabled); applies to new connections.
+  const timeoutMs = getStatementTimeoutMs();
+  if (client && timeoutMs > 0) {
+    client.query(`SET statement_timeout = ${Math.trunc(timeoutMs)}`).catch((error: unknown) => {
+      logger.warn('Failed to apply statement_timeout', { error });
+    });
+  }
 });
 
 pool.on('error', (err) => {
@@ -47,6 +55,10 @@ export const db: Database = {
     try {
       const result = await pool.query(text, params);
       const duration = Date.now() - start;
+      const slowAfter = getSlowQueryThresholdMs();
+      if (slowAfter > 0 && duration >= slowAfter) {
+        logger.warn(`Slow query (${duration}ms)`, { text: text.substring(0, 100) });
+      }
       logger.debug(`Query executed in ${duration}ms`, { text: text.substring(0, 100) });
       return { rows: result.rows as T[], rowCount: result.rowCount || 0 };
     } catch (error) {

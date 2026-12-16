@@ -46,6 +46,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
 
   const errorStyles = error ? 'border-error-500 focus:ring-error-500' : '';
   const iconPadding = getIconPadding(Boolean(icon), iconPosition);
+  const messageId = `${controlId}-message`;
+  const describedBy = error || hint || helperText ? messageId : undefined;
 
   return (
     <div className="w-full">
@@ -69,18 +71,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         <input
           id={controlId}
           ref={ref}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
           className={clsx(baseStyles, variants[variant], errorStyles, iconPadding, className)}
           {...props}
         />
       </div>
       {error && (
-        <p className="mt-1.5 text-xs text-error-600">{error}</p>
+        <p id={messageId} role="alert" className="mt-1.5 text-xs text-error-600">{error}</p>
       )}
       {hint && !error && (
-        <p className="mt-1.5 text-xs text-earth-500">{hint}</p>
+        <p id={messageId} className="mt-1.5 text-xs text-earth-500">{hint}</p>
       )}
       {helperText && !error && !hint && (
-        <p className="mt-1.5 text-xs text-earth-400">{helperText}</p>
+        <p id={messageId} className="mt-1.5 text-xs text-earth-500">{helperText}</p>
       )}
     </div>
   );
@@ -126,6 +130,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
       <select
         id={controlId}
         ref={ref}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${controlId}-error` : undefined}
         className={clsx(
           'select',
           error && 'border-error-500 focus:ring-error-500',
@@ -145,7 +151,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
         ))}
       </select>
       {error && (
-        <p className="mt-1.5 text-xs text-error-600">{error}</p>
+        <p id={`${controlId}-error`} role="alert" className="mt-1.5 text-xs text-error-600">{error}</p>
       )}
     </div>
   );
@@ -184,6 +190,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
       <textarea
         id={controlId}
         ref={ref}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${controlId}-error` : undefined}
         className={clsx(
           'input min-h-[110px] resize-y',
           error && 'border-error-500 focus:ring-error-500',
@@ -192,7 +200,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
         {...props}
       />
       {error && (
-        <p className="mt-1.5 text-xs text-error-600">{error}</p>
+        <p id={`${controlId}-error`} role="alert" className="mt-1.5 text-xs text-error-600">{error}</p>
       )}
       {hint && !error && (
         <p className="mt-1.5 text-xs text-earth-500">{hint}</p>

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/store/appStore';
 import { goalsApi, projectsApi } from '@/lib/api';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 interface ESGGoal {
   id: string;
@@ -184,8 +185,9 @@ export const ESGGoals: React.FC = () => {
     }
   }
 
+  const confirm = useConfirm();
   async function handleDeleteGoal(goalId: string) {
-    if (!confirm('Are you sure you want to delete this goal?')) return;
+    if (!(await confirm({ title: 'Delete goal?', message: 'The goal and its progress history will be removed.', confirmText: 'Delete', variant: 'danger' }))) return;
     try {
       await goalsApi.delete(selectedProjectId, goalId);
       await loadGoals();

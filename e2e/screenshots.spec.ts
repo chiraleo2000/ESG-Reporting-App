@@ -31,6 +31,15 @@ const pages: Array<{ slug: string; route: string; tab: string }> = [
   { slug: '15-audit-log', route: '/audit-log', tab: 'Account' },
   { slug: '16-security', route: '/security', tab: 'Account' },
   { slug: '17-help', route: '/help', tab: 'Account' },
+  { slug: '19-admin-overview', route: '/admin/overview', tab: 'Account' },
+  { slug: '20-admin-appearance', route: '/admin/appearance', tab: 'Account' },
+  { slug: '21-admin-database', route: '/admin/database', tab: 'Account' },
+  { slug: '22-admin-llm', route: '/admin/llm', tab: 'Account' },
+  { slug: '23-admin-cache', route: '/admin/cache', tab: 'Account' },
+  { slug: '24-admin-security', route: '/admin/security', tab: 'Account' },
+  { slug: '25-admin-users', route: '/admin/users', tab: 'Account' },
+  { slug: '26-admin-audit', route: '/admin/audit', tab: 'Account' },
+  { slug: '27-settings-appearance', route: '/settings/appearance', tab: 'Account' },
 ];
 
 async function loginAsDemoAdmin(page: Page) {

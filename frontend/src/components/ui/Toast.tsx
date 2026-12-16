@@ -56,7 +56,12 @@ const ToastContainer: React.FC = () => {
   const { toasts } = useToast();
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+    <div
+      role="region"
+      aria-label="Notifications"
+      aria-live="polite"
+      className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"
+    >
       <AnimatePresence>
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} />
@@ -94,6 +99,7 @@ const ToastItem: React.FC<{ toast: Toast }> = ({ toast }) => {
 
   return (
     <motion.div
+      role={toast.type === 'error' ? 'alert' : 'status'}
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: 100, scale: 0.95 }}
@@ -117,6 +123,8 @@ const ToastItem: React.FC<{ toast: Toast }> = ({ toast }) => {
           )}
         </div>
         <button
+          type="button"
+          aria-label="Dismiss notification"
           onClick={() => removeToast(toast.id)}
           className="flex-shrink-0 p-1 rounded-lg hover:bg-grass-100 dark:hover:bg-earth-700 text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 transition-colors"
         >
@@ -197,6 +205,7 @@ export const Alert: React.FC<AlertProps> = ({
 
   return (
     <div
+      role={type === 'error' ? 'alert' : 'status'}
       className={clsx(
         'flex items-start gap-3 p-4 rounded-xl border',
         variants[type],
@@ -214,6 +223,8 @@ export const Alert: React.FC<AlertProps> = ({
       </div>
       {onClose && (
         <button
+          type="button"
+          aria-label="Dismiss"
           onClick={onClose}
           className={clsx(
             'flex-shrink-0 p-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity',

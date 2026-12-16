@@ -1,5 +1,6 @@
 import Redis from 'ioredis';
 import { config } from './env';
+import { getCacheRuntime } from './runtimeSettings';
 import { logger } from '../utils/logger';
 
 // Track if we've already logged the connection failure
@@ -60,6 +61,7 @@ export const redisClient = {
   client: redis,
   keys: cacheKeys,
   async get<T = any>(key: string): Promise<T | null> {
+    if (!getCacheRuntime().enabled) return null;
     try {
       const value = await redis.get(key);
       return value ? JSON.parse(value) : null;
@@ -69,12 +71,13 @@ export const redisClient = {
     }
   },
   async set(key: string, value: any, ttlSeconds?: number): Promise<void> {
+    if (!getCacheRuntime().enabled) return;
     try {
       const serialized = JSON.stringify(value);
       if (ttlSeconds) {
         await redis.setex(key, ttlSeconds, serialized);
       } else {
-        await redis.setex(key, config.redis.ttlSeconds, serialized);
+        await redis.setex(key, getCacheRuntime().defaultTtlSeconds, serialized);
       }
     } catch (error) {
       logger.error('Redis set error:', { key, error });
@@ -101,6 +104,7 @@ export const cache = {
    * Get a value from cache
    */
   async get<T = any>(key: string): Promise<T | null> {
+    if (!getCacheRuntime().enabled) return null;
     try {
       const value = await redis.get(key);
       return value ? JSON.parse(value) : null;
@@ -114,12 +118,13 @@ export const cache = {
    * Set a value in cache with optional TTL
    */
   async set(key: string, value: any, ttlSeconds?: number): Promise<void> {
+    if (!getCacheRuntime().enabled) return;
     try {
       const serialized = JSON.stringify(value);
       if (ttlSeconds) {
         await redis.setex(key, ttlSeconds, serialized);
       } else {
-        await redis.setex(key, config.redis.ttlSeconds, serialized);
+        await redis.setex(key, getCacheRuntime().defaultTtlSeconds, serialized);
       }
     } catch (error) {
       logger.error('Redis set error:', { key, error });

@@ -59,6 +59,8 @@ interface AuthUser {
   role: string;
   mfaEnabled?: boolean;
   mfaRecommended?: boolean;
+  /** True when an administrator requires MFA for this account and it is not set up yet. */
+  mfaSetupRequired?: boolean;
 }
 
 export type LoginResponse =
@@ -796,6 +798,267 @@ export const particulatesApi = {
     }),
 };
 
+// ---------------------------------------------------------------------------
+// Settings & administration
+// ---------------------------------------------------------------------------
+
+export interface ThemeSettings {
+  mode: 'light' | 'dark' | 'system';
+  accent: 'teal' | 'ocean' | 'forest' | 'sunset' | 'violet' | 'rose';
+  brandColor: string | null;
+  density: 'compact' | 'comfortable' | 'spacious';
+  animations: boolean;
+}
+
+export interface ThemeBundle {
+  organization: ThemeSettings;
+  user: Partial<ThemeSettings> | null;
+  effective: ThemeSettings;
+}
+
+export interface DatabaseOptions {
+  statementTimeoutMs: number;
+  slowQueryThresholdMs: number;
+}
+
+export interface LlmSettings {
+  provider: 'none' | 'openai' | 'azure' | 'ollama' | 'custom';
+  model: string;
+  baseUrl: string;
+  /** Never returned by the API; send a new value to replace, null to clear. */
+  apiKey?: string | null;
+  apiKeyConfigured: boolean;
+  apiKeyMasked: string | null;
+  temperature: number;
+  maxTokens: number;
+  timeoutMs: number;
+  embeddingModel: string;
+  embeddingDimensions: number;
+}
+
+export interface CacheSettings {
+  enabled: boolean;
+  defaultTtlSeconds: number;
+}
+
+export interface PasswordPolicy {
+  minLength: number;
+  requireLowercase: boolean;
+  requireUppercase: boolean;
+  requireDigit: boolean;
+  requireSpecial: boolean;
+}
+
+export interface SecuritySettings {
+  passwordPolicy: PasswordPolicy;
+  accessTokenExpiresIn: string;
+  refreshTokenExpiresIn: string;
+  mfaEnforcement: 'off' | 'privileged' | 'all';
+}
+
+export interface SettingsSections {
+  theme: ThemeSettings;
+  database: DatabaseOptions;
+  llm: LlmSettings;
+  cache: CacheSettings;
+  security: SecuritySettings;
+}
+export type SettingsSectionName = keyof SettingsSections;
+
+export interface ComponentHealth {
+  status: 'up' | 'down' | 'disabled';
+  latencyMs: number | null;
+  detail?: string;
+}
+
+export interface SystemHealth {
+  status: 'healthy' | 'degraded' | 'unhealthy';
+  checkedAt: string;
+  components: { database: ComponentHealth; cache: ComponentHealth };
+  process: {
+    uptimeSeconds: number;
+    rssMb: number;
+    heapUsedMb: number;
+    heapTotalMb: number;
+    cpuCount: number;
+    loadAverage: number[];
+    freeMemoryMb: number;
+    totalMemoryMb: number;
+  };
+}
+
+export interface AppInfo {
+  name: string;
+  version: string;
+  environment: string;
+  nodeVersion: string;
+  platform: string;
+  commit: string | null;
+  startedAt: string;
+  uptimeSeconds: number;
+  standards: string[];
+}
+
+export interface SecurityOverview {
+  passwordPolicy: PasswordPolicy;
+  session: { accessTokenExpiresIn: string; refreshTokenExpiresIn: string };
+  mfa: { enforcement: 'off' | 'privileged' | 'all'; enabledUsers: number; activeUsers: number };
+  rateLimit: {
+    windowMs: number;
+    maxRequests: number;
+    authMax: number;
+    mfaMax: number;
+    editable: boolean;
+    note: string;
+  };
+  cors: { allowedOrigins: string[]; editable: boolean };
+  audit: { retentionDays: number };
+  trustProxy: boolean;
+  unresolvedAlerts: number | null;
+  settings?: SecuritySettings;
+}
+
+export interface AdminOverview {
+  app: AppInfo;
+  health: SystemHealth;
+  security: SecurityOverview;
+}
+
+export interface DatabaseStatus {
+  status: 'connected' | 'unreachable';
+  latencyMs: number;
+  error?: string;
+  connection: {
+    host: string | null;
+    port: number | null;
+    database: string | null;
+    user: string | null;
+    password: string | null;
+    ssl: boolean;
+  };
+  pool: { min: number; max: number; total: number; idle: number; waiting: number };
+  server: {
+    version?: string;
+    sizeMb?: number;
+    activeConnections?: number;
+    maxConnections?: number;
+    error?: string;
+  };
+  options: DatabaseOptions;
+}
+
+export interface CacheStats {
+  connected: boolean;
+  enabled: boolean;
+  defaultTtlSeconds: number;
+  error?: string;
+  version?: string | null;
+  uptimeSeconds?: number;
+  usedMemory?: string | null;
+  connectedClients?: number;
+  totalKeys?: number;
+  hits?: number;
+  misses?: number;
+  hitRatePercent?: number | null;
+  namespaces?: Record<string, number>;
+  namespacesTruncated?: boolean;
+  clearableScopes: string[];
+}
+
+export interface TestResult {
+  ok: boolean;
+  message: string;
+  latencyMs: number;
+  provider?: string;
+  status?: number;
+  modelCount?: number | null;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  company: string | null;
+  role: string;
+  isActive: boolean;
+  mfaEnabled: boolean;
+  lastLogin: string | null;
+  createdAt: string;
+}
+
+export interface SystemAuditEntry {
+  id: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  details: Record<string, unknown>;
+  ipAddress: string | null;
+  createdAt: string;
+  userEmail: string | null;
+  userName: string | null;
+}
+
+const toQuery = (params: Record<string, string | number | boolean | undefined | null>): string => {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') query.append(key, String(value));
+  }
+  const text = query.toString();
+  return text ? `?${text}` : '';
+};
+
+/** Per-user settings (any signed-in user). */
+export const settingsApi = {
+  getTheme: async (): Promise<ApiResponse<ThemeBundle>> => apiFetch<ThemeBundle>('/settings/theme'),
+  updateTheme: async (prefs: Partial<ThemeSettings>): Promise<ApiResponse<ThemeBundle>> =>
+    apiFetch<ThemeBundle>('/settings/theme', { method: 'PUT', body: JSON.stringify(prefs) }),
+  resetTheme: async (): Promise<ApiResponse<ThemeBundle>> =>
+    apiFetch<ThemeBundle>('/settings/theme', { method: 'DELETE' }),
+};
+
+/** Administration API (owner/admin only; the server enforces this too). */
+export const adminApi = {
+  overview: async (): Promise<ApiResponse<AdminOverview>> => apiFetch<AdminOverview>('/admin/overview'),
+  health: async (): Promise<ApiResponse<SystemHealth>> => apiFetch<SystemHealth>('/admin/health'),
+
+  getSettings: async (): Promise<ApiResponse<SettingsSections>> => apiFetch<SettingsSections>('/admin/settings'),
+  getSection: async <K extends SettingsSectionName>(section: K): Promise<ApiResponse<SettingsSections[K]>> =>
+    apiFetch<SettingsSections[K]>(`/admin/settings/${section}`),
+  updateSection: async <K extends SettingsSectionName>(
+    section: K,
+    patch: Record<string, unknown>
+  ): Promise<ApiResponse<SettingsSections[K]>> =>
+    apiFetch<SettingsSections[K]>(`/admin/settings/${section}`, { method: 'PUT', body: JSON.stringify(patch) }),
+
+  database: async (): Promise<ApiResponse<DatabaseStatus>> => apiFetch<DatabaseStatus>('/admin/database'),
+  testDatabase: async (): Promise<ApiResponse<TestResult>> =>
+    apiFetch<TestResult>('/admin/database/test', { method: 'POST' }),
+
+  testLlm: async (body: { provider?: string; baseUrl?: string; apiKey?: string | null } = {}): Promise<ApiResponse<TestResult>> =>
+    apiFetch<TestResult>('/admin/llm/test', { method: 'POST', body: JSON.stringify(body) }),
+
+  cache: async (): Promise<ApiResponse<CacheStats>> => apiFetch<CacheStats>('/admin/cache'),
+  clearCache: async (scope: string): Promise<ApiResponse<{ scope: string; deleted: number }>> =>
+    apiFetch('/admin/cache/clear', { method: 'POST', body: JSON.stringify({ scope }) }),
+  cleanupEmbeddingCache: async (): Promise<ApiResponse<unknown>> =>
+    apiFetch('/embeddings/cache/cleanup', { method: 'POST' }),
+
+  security: async (): Promise<ApiResponse<SecurityOverview>> => apiFetch<SecurityOverview>('/admin/security'),
+  auditLogs: async (params: { page?: number; limit?: number; action?: string; entityType?: string; search?: string } = {}) =>
+    apiFetch<SystemAuditEntry[]>(`/admin/audit-logs${toQuery(params)}`),
+
+  users: async (params: { page?: number; limit?: number; search?: string; role?: string; status?: string } = {}) =>
+    apiFetch<AdminUser[]>(`/admin/users${toQuery(params)}`),
+  inviteUser: async (body: { email: string; name: string; role: string; company?: string }) =>
+    apiFetch<{ user: AdminUser; temporaryPassword: string }>('/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+  updateUser: async (id: string, patch: { role?: string; isActive?: boolean }) =>
+    apiFetch<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  resetPassword: async (id: string) =>
+    apiFetch<{ temporaryPassword: string }>(`/admin/users/${id}/reset-password`, { method: 'POST' }),
+};
 // Health check
 export const healthCheck = async (): Promise<boolean> => {
   try {
@@ -823,5 +1086,7 @@ export default {
   goals: goalsApi,
   dataSources: dataSourcesApi,
   particulates: particulatesApi,
+  settings: settingsApi,
+  admin: adminApi,
   healthCheck,
 };

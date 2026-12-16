@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { config } from '../config';
+import { getSessionRuntime } from '../config/runtimeSettings';
 import { UnauthorizedError, ForbiddenError } from './errorHandler';
 import { AuthPayload, UserRole } from '../types';
 import { logger } from '../utils/logger';
@@ -374,13 +375,13 @@ export const authorizeProjectOwner = (projectIdParam: string = 'projectId') =>
  */
 export const generateTokens = (payload: AuthPayload) => {
   const accessToken = jwt.sign(payload as object, config.jwt.secret, {
-    expiresIn: config.jwt.expiresIn as jwt.SignOptions['expiresIn'],
+    expiresIn: getSessionRuntime().accessTokenExpiresIn as jwt.SignOptions['expiresIn'],
   });
 
   const refreshToken = jwt.sign(
     { userId: payload.userId, type: 'refresh' },
     config.jwt.refreshSecret,
-    { expiresIn: config.jwt.refreshExpiresIn as jwt.SignOptions['expiresIn'] }
+    { expiresIn: getSessionRuntime().refreshTokenExpiresIn as jwt.SignOptions['expiresIn'] }
   );
 
   return { accessToken, refreshToken };
@@ -402,7 +403,7 @@ export async function persistRefreshToken(
 ): Promise<void> {
   const { db } = await import('../config/database');
   const tokenHash = hashToken(refreshToken);
-  const expiresAt = new Date(Date.now() + parseDurationMs(config.jwt.refreshExpiresIn));
+  const expiresAt = new Date(Date.now() + parseDurationMs(getSessionRuntime().refreshTokenExpiresIn));
 
   await db.query(
     `INSERT INTO refresh_tokens (id, user_id, token_hash, device_info, ip_address, expires_at)
@@ -447,7 +448,7 @@ export async function rotateRefreshToken(
 
   const payload = { userId, type: 'refresh' };
   const nextToken = jwt.sign(payload, config.jwt.refreshSecret, {
-    expiresIn: config.jwt.refreshExpiresIn as jwt.SignOptions['expiresIn'],
+    expiresIn: getSessionRuntime().refreshTokenExpiresIn as jwt.SignOptions['expiresIn'],
   });
 
   await persistRefreshToken(userId, nextToken, meta);
@@ -495,7 +496,7 @@ export const generateToken = (user: TokenUser): string => {
   };
 
   return jwt.sign(payload as object, config.jwt.secret, {
-    expiresIn: config.jwt.expiresIn as jwt.SignOptions['expiresIn'],
+    expiresIn: getSessionRuntime().accessTokenExpiresIn as jwt.SignOptions['expiresIn'],
   });
 };
 

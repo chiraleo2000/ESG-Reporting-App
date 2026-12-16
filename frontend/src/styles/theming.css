@@ -1,0 +1,184 @@
+/*
+ * Runtime theming
+ *
+ * The UI uses Tailwind's `teal-*` utilities as its primary/accent colour. The
+ * rules below re-point that palette per accent preset (or a custom brand colour)
+ * by overriding the Tailwind theme variables on <html>. `applyAppearance()` in
+ * store/themeStore.ts sets `data-accent`, `data-density` and `data-motion`.
+ *
+ * Presets are shifted one step darker where needed so white text on the
+ * "600" shade keeps a contrast ratio of at least 4.5:1 (WCAG AA).
+ */
+
+:root {
+  /* Default accent: one step darker than Tailwind's teal so white text on a
+     600 background passes WCAG AA (5.5:1 instead of 3.7:1). */
+  --color-teal-600: #0f766e;
+  --color-teal-700: #115e59;
+  --color-teal-800: #134e4a;
+}
+
+html[data-accent='ocean'] {
+  --color-teal-50: #f0f9ff;
+  --color-teal-100: #e0f2fe;
+  --color-teal-200: #bae6fd;
+  --color-teal-300: #7dd3fc;
+  --color-teal-400: #38bdf8;
+  --color-teal-500: #0284c7;
+  --color-teal-600: #0369a1;
+  --color-teal-700: #075985;
+  --color-teal-800: #0c4a6e;
+  --color-teal-900: #082f49;
+  --color-teal-950: #082f49;
+}
+
+html[data-accent='forest'] {
+  --color-teal-50: #ecfdf5;
+  --color-teal-100: #d1fae5;
+  --color-teal-200: #a7f3d0;
+  --color-teal-300: #6ee7b7;
+  --color-teal-400: #34d399;
+  --color-teal-500: #059669;
+  --color-teal-600: #047857;
+  --color-teal-700: #065f46;
+  --color-teal-800: #064e3b;
+  --color-teal-900: #022c22;
+  --color-teal-950: #022c22;
+}
+
+html[data-accent='sunset'] {
+  --color-teal-50: #fff7ed;
+  --color-teal-100: #ffedd5;
+  --color-teal-200: #fed7aa;
+  --color-teal-300: #fdba74;
+  --color-teal-400: #fb923c;
+  --color-teal-500: #ea580c;
+  --color-teal-600: #c2410c;
+  --color-teal-700: #9a3412;
+  --color-teal-800: #7c2d12;
+  --color-teal-900: #431407;
+  --color-teal-950: #431407;
+}
+
+html[data-accent='violet'] {
+  --color-teal-50: #f5f3ff;
+  --color-teal-100: #ede9fe;
+  --color-teal-200: #ddd6fe;
+  --color-teal-300: #c4b5fd;
+  --color-teal-400: #a78bfa;
+  --color-teal-500: #8b5cf6;
+  --color-teal-600: #7c3aed;
+  --color-teal-700: #6d28d9;
+  --color-teal-800: #5b21b6;
+  --color-teal-900: #4c1d95;
+  --color-teal-950: #2e1065;
+}
+
+html[data-accent='rose'] {
+  --color-teal-50: #fff1f2;
+  --color-teal-100: #ffe4e6;
+  --color-teal-200: #fecdd3;
+  --color-teal-300: #fda4af;
+  --color-teal-400: #fb7185;
+  --color-teal-500: #f43f5e;
+  --color-teal-600: #e11d48;
+  --color-teal-700: #be123c;
+  --color-teal-800: #9f1239;
+  --color-teal-900: #881337;
+  --color-teal-950: #4c0519;
+}
+
+/* Custom brand colour: --brand is the "600" shade; the rest are derived from it. */
+html[data-accent='custom'] {
+  --color-teal-50: color-mix(in oklab, var(--brand) 8%, white);
+  --color-teal-100: color-mix(in oklab, var(--brand) 16%, white);
+  --color-teal-200: color-mix(in oklab, var(--brand) 30%, white);
+  --color-teal-300: color-mix(in oklab, var(--brand) 50%, white);
+  --color-teal-400: color-mix(in oklab, var(--brand) 72%, white);
+  --color-teal-500: color-mix(in oklab, var(--brand) 88%, white);
+  --color-teal-600: var(--brand);
+  --color-teal-700: color-mix(in oklab, var(--brand) 82%, black);
+  --color-teal-800: color-mix(in oklab, var(--brand) 64%, black);
+  --color-teal-900: color-mix(in oklab, var(--brand) 46%, black);
+  --color-teal-950: color-mix(in oklab, var(--brand) 30%, black);
+}
+
+/* Density scales every rem-based spacing and font size. */
+html[data-density='compact'] {
+  font-size: 14.5px;
+}
+html[data-density='spacious'] {
+  font-size: 17px;
+}
+
+/* Motion: honour the in-app toggle and the OS-level preference. */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessibility: always show a clear keyboard focus indicator. */
+:focus-visible {
+  outline: 2px solid var(--color-teal-600);
+  outline-offset: 2px;
+}
+
+/* Skip link (first focusable element in the layout). */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--color-teal-700);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: top 120ms ease-out;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* Skeleton shimmer */
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(226 232 240);
+  border-radius: 0.5rem;
+}
+.dark .skeleton {
+  background-color: rgb(30 41 59);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+  animation: skeleton-shimmer 1.4s infinite;
+}
+.dark .skeleton::after {
+  background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.08), transparent);
+}

@@ -46,6 +46,7 @@ import { Tabs, TabsList, TabsContent, TabWithBadge } from '@/components/ui/Tabs'
 import { activitiesApi, filesApi, projectsApi, calculationsApi } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
 import { computeLedgerSummary, formatParticulateMass, formatTonnes } from '@/lib/carbonFormat';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 const activityCategories = [
   { id: 'stationary_combustion', name: 'Stationary Combustion', icon: Factory, scope: 'scope1' },
@@ -635,8 +636,9 @@ export const Activities: React.FC = () => {
     }
   };
 
+  const confirm = useConfirm();
   const handleDeleteActivity = async (activityId: string) => {
-    if (!confirm('Are you sure you want to delete this activity?')) return;
+    if (!(await confirm({ title: 'Delete activity?', message: 'This activity will be removed from the project and its calculations.', confirmText: 'Delete', variant: 'danger' }))) return;
 
     try {
       const response = await activitiesApi.delete(activityId);
@@ -652,7 +654,7 @@ export const Activities: React.FC = () => {
   };
 
   const handleBulkDelete = async () => {
-    if (!confirm(`Are you sure you want to delete ${selectedActivities.length} activities?`)) return;
+    if (!(await confirm({ title: `Delete ${selectedActivities.length} activities?`, message: 'This removes the selected activities from the project. This cannot be undone.', confirmText: 'Delete all', variant: 'danger' }))) return;
 
     try {
       await Promise.all(selectedActivities.map((id) => activitiesApi.delete(id)));

@@ -93,7 +93,7 @@ export const mainTabs: MainTab[] = [
     name: 'Account',
     path: '/settings',
     icon: UserRound,
-    match: ['/settings', '/audit-log', '/help'],
+    match: ['/settings', '/audit-log', '/help', '/admin'],
     children: [
       { name: 'Profile', path: '/settings' },
       { name: 'Audit', path: '/audit-log' },
@@ -118,6 +118,7 @@ export const MainNav: React.FC = () => {
   ];
   if (userRole === 'owner' || userRole === 'admin') {
     accountChildren.splice(1, 0, { name: 'Security', path: '/security' });
+    accountChildren.push({ name: 'Admin', path: '/admin' });
   }
   const tabs = mainTabs.map((tab) =>
     tab.id === 'account' ? { ...tab, match: [...tab.match, '/security'], children: accountChildren } : tab
@@ -224,6 +225,7 @@ const ROUTE_PURPOSES: ReadonlyArray<readonly [string, string]> = [
   ['/import', 'Upload a workbook, check the rows, and create activities from it.'],
   ['/export', 'Download activities or a generated report for the current project.'],
   ['/security', 'Review platform security alerts and resolve incidents.'],
+  ['/admin', 'Configure appearance, database, AI model, cache, security and users.'],
   ['/audit-log', 'See who changed this project and when.'],
   ['/help', 'A short guide to the seven main tabs.'],
   ['/settings', 'Update your profile and password.'],

@@ -31,7 +31,8 @@ import { Input, Select, Checkbox, Toggle } from '@/components/ui/Input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
 import { Progress } from '@/components/ui/Progress';
 import { projectsApi, reportsApi, calculationsApi } from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/store/authStore';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 // Reporting standards
 const reportingStandards = [
@@ -274,8 +275,9 @@ export const Reports: React.FC = () => {
     }
   };
 
+  const confirm = useConfirm();
   const handleDeleteReport = async (reportId: string) => {
-    if (!confirm('Are you sure you want to delete this report?')) return;
+    if (!(await confirm({ title: 'Delete report?', message: 'The generated report file will be permanently removed.', confirmText: 'Delete', variant: 'danger' }))) return;
 
     try {
       const response = await reportsApi.delete(reportId);

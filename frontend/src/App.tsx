@@ -3,6 +3,9 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Layout } from '@/components/layout/Layout';
 import { Login } from '@/pages/Login';
 import { ToastProvider } from '@/components/ui/Toast';
+import { ConfirmProvider } from '@/components/ui/ConfirmProvider';
+import { PageSkeleton } from '@/components/ui/Skeleton';
+import { useThemeSync } from '@/lib/hooks/useThemeSync';
 import { useThemeStore } from '@/store/themeStore';
 import { useAppStore } from '@/store/appStore';
 
@@ -23,6 +26,7 @@ const Calculations = lazy(() => import('@/pages/Calculations').then((module) => 
 const ESGGoals = lazy(() => import('@/pages/ESGGoals').then((module) => ({ default: module.ESGGoals })));
 const HelpGuide = lazy(() => import('@/pages/HelpGuide').then((module) => ({ default: module.HelpGuide })));
 const SecurityAlerts = lazy(() => import('@/pages/SecurityAlerts').then((module) => ({ default: module.SecurityAlerts })));
+const Admin = lazy(() => import('@/pages/Admin').then((module) => ({ default: module.Admin })));
 const AirQualityPM = lazy(() => import('@/pages/AirQualityPM').then((module) => ({ default: module.AirQualityPM })));
 
 // Protected Route wrapper
@@ -58,6 +62,7 @@ const OwnerRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 const App: React.FC = () => {
   const { theme } = useThemeStore();
+  useThemeSync();
 
   // Apply theme on mount and when it changes
   useEffect(() => {
@@ -85,8 +90,9 @@ const App: React.FC = () => {
 
   return (
     <ToastProvider>
+      <ConfirmProvider>
       <Router>
-        <Suspense fallback={<div className="p-6 text-sm text-earth-500">Loading…</div>}>
+        <Suspense fallback={<PageSkeleton />}>
         <Routes>
           {/* Public Routes */}
           <Route path="/login" element={
@@ -120,6 +126,8 @@ const App: React.FC = () => {
             <Route path="signatures" element={<Signatures />} />
             <Route path="audit-log" element={<AuditLog />} />
             <Route path="security" element={<OwnerRoute><SecurityAlerts /></OwnerRoute>} />
+            <Route path="admin" element={<OwnerRoute><Navigate to="/admin/overview" replace /></OwnerRoute>} />
+            <Route path="admin/:section" element={<OwnerRoute><Admin /></OwnerRoute>} />
             <Route path="import" element={<DataImport />} />
             <Route path="export" element={<DataExport />} />
             <Route path="connect" element={<DataSources />} />
@@ -132,6 +140,7 @@ const App: React.FC = () => {
         </Routes>
         </Suspense>
       </Router>
+      </ConfirmProvider>
     </ToastProvider>
   );
 };

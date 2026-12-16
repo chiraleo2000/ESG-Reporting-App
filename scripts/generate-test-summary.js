@@ -36,7 +36,7 @@ function jestStats(json) {
 function vitestStats(json) {
   if (!json) return null;
   return {
-    suites: json.numTotalTestSuites === undefined ? json.testResults.length : json.testResults.length,
+    suites: json.testResults.length,
     suitesFailed: json.numFailedTestSuites ?? 0,
     total: json.numTotalTests,
     passed: json.numPassedTests,
@@ -154,7 +154,7 @@ lines.push(
   '```',
   'cd backend  && npx jest --coverage --json --outputFile=../test-reports/results/backend-unit.json',
   'cd frontend && npx vitest run --coverage --reporter=default --reporter=junit --reporter=json --outputFile.junit=../test-reports/results/frontend-junit.xml --outputFile.json=../test-reports/results/frontend.json',
-  'cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature --json --outputFile=../../test-reports/results/live-api.json',
+  'cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature admin-api --json --outputFile=../../test-reports/results/live-api.json',
   'npx playwright test',
   'node scripts/generate-test-summary.js',
   '```',

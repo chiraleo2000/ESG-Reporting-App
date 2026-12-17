@@ -194,7 +194,7 @@ export async function generateReportFiles(
 
   if (format === 'xlsx' || format === 'both') {
     const xlsxPath = path.join(projectDir, `${baseName}.xlsx`);
-    await generateExcelReport(data, standard, xlsxPath);
+    generateExcelReport(data, standard, xlsxPath);
     files.push(xlsxPath);
     if (!primaryPath) primaryPath = xlsxPath;
   }
@@ -205,7 +205,7 @@ export async function generateReportFiles(
 /**
  * Get standard requirements
  */
-export async function getStandardRequirements(standard: ReportStandard): Promise<StandardRequirements> {
+export function getStandardRequirements(standard: ReportStandard): Promise<StandardRequirements> {
   // Common required fields
   const commonRequired = [
     'project.name',
@@ -290,7 +290,7 @@ export async function getStandardRequirements(standard: ReportStandard): Promise
     },
   };
 
-  return requirements[standard];
+  return Promise.resolve(requirements[standard]);
 }
 
 /**
@@ -323,7 +323,7 @@ export async function getOverlappingFields(
 
 // Helper functions
 
-async function getStandardSpecificData(
+function getStandardSpecificData(
   projectId: string,
   standard: ReportStandard,
   baseData: ReportData,
@@ -333,17 +333,17 @@ async function getStandardSpecificData(
     case 'eu_cbam':
       return getEUCBAMData(projectId, baseData, options);
     case 'uk_cbam':
-      return getUKCBAMData(projectId, baseData, options);
+      return Promise.resolve(getUKCBAMData(baseData, options));
     case 'china_carbon_market':
-      return getChinaCarbonData(projectId, baseData, options);
+      return Promise.resolve(getChinaCarbonData(baseData, options));
     case 'k_esg':
-      return getKESGData(projectId, baseData, options);
+      return Promise.resolve(getKESGData(baseData, options));
     case 'maff_esg':
-      return getMAFFESGData(projectId, baseData, options);
+      return Promise.resolve(getMAFFESGData(options));
     case 'thai_esg':
-      return getThaiESGData(projectId, baseData, options);
+      return Promise.resolve(getThaiESGData(baseData, options));
     default:
-      return {};
+      return Promise.resolve({});
   }
 }
 
@@ -374,7 +374,7 @@ async function getEUCBAMData(projectId: string, baseData: ReportData, options?: 
   };
 }
 
-async function getUKCBAMData(projectId: string, baseData: ReportData, options?: ReportOptions): Promise<Record<string, any>> {
+function getUKCBAMData(baseData: ReportData, options?: ReportOptions): Record<string, any> {
   return {
     ukCommodityCode: options?.ukCommodityCode || '',
     goodsCategory: options?.goodsCategory || '',
@@ -384,7 +384,7 @@ async function getUKCBAMData(projectId: string, baseData: ReportData, options?: 
   };
 }
 
-async function getChinaCarbonData(projectId: string, baseData: ReportData, options?: ReportOptions): Promise<Record<string, any>> {
+function getChinaCarbonData(baseData: ReportData, options?: ReportOptions): Record<string, any> {
   return {
     enterpriseName: baseData.project.company,
     unifiedSocialCreditCode: options?.unifiedSocialCreditCode || '',
@@ -397,7 +397,7 @@ async function getChinaCarbonData(projectId: string, baseData: ReportData, optio
   };
 }
 
-async function getKESGData(projectId: string, baseData: ReportData, options?: ReportOptions): Promise<Record<string, any>> {
+function getKESGData(baseData: ReportData, options?: ReportOptions): Record<string, any> {
   return {
     businessRegistrationNumber: options?.businessRegistrationNumber || '',
     governanceStructure: options?.governanceStructure || '',
@@ -410,7 +410,7 @@ async function getKESGData(projectId: string, baseData: ReportData, options?: Re
   };
 }
 
-async function getMAFFESGData(projectId: string, baseData: ReportData, options?: ReportOptions): Promise<Record<string, any>> {
+function getMAFFESGData(options?: ReportOptions): Record<string, any> {
   return {
     corporateNumber: options?.corporateNumber || '',
     agriculturalEmissions: options?.agriculturalEmissions || 0,
@@ -422,7 +422,7 @@ async function getMAFFESGData(projectId: string, baseData: ReportData, options?:
   };
 }
 
-async function getThaiESGData(projectId: string, baseData: ReportData, options?: ReportOptions): Promise<Record<string, any>> {
+function getThaiESGData(baseData: ReportData, options?: ReportOptions): Record<string, any> {
   return {
     taxId: options?.taxId || '',
     setIndustryGroup: options?.setIndustryGroup || '',
@@ -499,7 +499,7 @@ function hasField(data: any, fieldPath: string): boolean {
   return current !== null && current !== undefined;
 }
 
-async function generatePDFReport(data: ReportData, standard: ReportStandard, filePath: string): Promise<void> {
+function generatePDFReport(data: ReportData, standard: ReportStandard, filePath: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ margin: 50 });
     const stream = fs.createWriteStream(filePath);
@@ -579,7 +579,7 @@ async function generatePDFReport(data: ReportData, standard: ReportStandard, fil
   });
 }
 
-async function generateExcelReport(data: ReportData, standard: ReportStandard, filePath: string): Promise<void> {
+function generateExcelReport(data: ReportData, standard: ReportStandard, filePath: string): void {
   const workbook = XLSX.utils.book_new();
 
   // Summary sheet

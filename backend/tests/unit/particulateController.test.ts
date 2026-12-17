@@ -35,9 +35,9 @@ describe('particulateController unit tests', () => {
     (mockDb.query as jest.Mock).mockReset();
   });
 
-  it('returns Thailand Clean Air Act standards, controls, and factors', async () => {
+  it('returns Thailand Clean Air Act standards, controls, and factors', () => {
     const res = mockRes();
-    await getParticulateStandards({} as Request, res as Response);
+    getParticulateStandards({} as Request, res as Response);
     expect(res.json).toHaveBeenCalledWith(
       expect.objectContaining({
         success: true,
@@ -50,31 +50,31 @@ describe('particulateController unit tests', () => {
     );
   });
 
-  it('estimates process, stack, and ambient modes cleanly', async () => {
+  it('estimates process, stack, and ambient modes cleanly', () => {
     const res1 = mockRes();
-    await estimateParticulates(
+    estimateParticulates(
       { body: { mode: 'process', factorId: 'bagasse_boiler', quantity: 100, unit: 'tonne', controlTechnology: 'wet_scrubber' } } as Request,
       res1 as Response
     );
     expect((res1.json as jest.Mock).mock.calls[0][0].data.pm25Kg).toBe(63);
 
     const res2 = mockRes();
-    await estimateParticulates(
+    estimateParticulates(
       { body: { mode: 'stack', stackPmMgNm3: 50, flowNm3PerHr: 10000, operatingHours: 100 } } as Request,
       res2 as Response
     );
     expect((res2.json as jest.Mock).mock.calls[0][0].data.totalPmKg).toBe(50);
 
     const res3 = mockRes();
-    await estimateParticulates(
+    estimateParticulates(
       { body: { mode: 'ambient', period: '24h', pm25UgM3: 45, pm10UgM3: 90 } } as Request,
       res3 as Response
     );
     expect((res3.json as jest.Mock).mock.calls[0][0].data.overallStatus).toBe('exceeded');
 
-    await expect(
+    expect(() =>
       estimateParticulates({ body: { mode: 'process', quantity: -10 } } as Request, mockRes() as Response)
-    ).rejects.toThrow('quantity must be a non-negative number');
+    ).toThrow('quantity must be a non-negative number');
   });
 
   it('computes project summary blending stored PM values, on-the-fly fallback, and measurements', async () => {

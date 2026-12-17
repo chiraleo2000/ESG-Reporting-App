@@ -404,6 +404,35 @@ export function getRetentionInfo(): RetentionInfo {
 }
 
 /**
+ * Delete old audit logs one batch at a time. Batches are deliberately sequential: each one
+ * removes rows the next would otherwise select, and running them concurrently would defeat
+ * the purpose of batching (avoiding long locks).
+ */
+async function deleteLogsInBatches(
+  cutoffDate: Date,
+  batchSize: number,
+  toDelete: number,
+  deletedSoFar: number
+): Promise<number> {
+  if (deletedSoFar >= toDelete) return deletedSoFar;
+
+  const deleteResult = await db.query(
+    `DELETE FROM audit_logs 
+     WHERE id IN (
+       SELECT id FROM audit_logs 
+       WHERE created_at < $1 
+       LIMIT $2
+     )`,
+    [cutoffDate, batchSize]
+  );
+
+  // Small delay between batches
+  await new Promise(resolve => setTimeout(resolve, 100));
+
+  return deleteLogsInBatches(cutoffDate, batchSize, toDelete, deletedSoFar + (deleteResult.rowCount || 0));
+}
+
+/**
  * Cleanup old audit logs beyond retention period
  * Should be called by a scheduled job
  */
@@ -430,25 +459,7 @@ export async function cleanupOldLogs(): Promise<CleanupResult> {
     }
 
     // Delete in batches to avoid long locks
-    const batchSize = 10000;
-    let totalDeleted = 0;
-
-    while (totalDeleted < toDelete) {
-      const deleteResult = await db.query(
-        `DELETE FROM audit_logs 
-         WHERE id IN (
-           SELECT id FROM audit_logs 
-           WHERE created_at < $1 
-           LIMIT $2
-         )`,
-        [cutoffDate, batchSize]
-      );
-
-      totalDeleted += deleteResult.rowCount || 0;
-
-      // Small delay between batches
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
+    const totalDeleted = await deleteLogsInBatches(cutoffDate, 10000, toDelete, 0);
 
     logger.info('Audit log cleanup completed', {
       deletedCount: totalDeleted,

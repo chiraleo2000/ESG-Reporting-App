@@ -154,34 +154,42 @@ export class RestApiConnector implements IDataConnector {
     const endpoint = config.endpoint || this.config.endpoints?.activities || '/data';
     const retryAttempts = this.config.retryAttempts || 3;
     const retryDelay = this.config.retryDelayMs || 1000;
-    let allData: any[] = [];
 
-    for (let attempt = 1; attempt <= retryAttempts; attempt++) {
-      try {
-        if (this.config.pagination) {
-          allData = await this.fetchPaginated(endpoint);
-        } else {
-          const response = await this.client.get(endpoint, {
-            params: config.params,
-          });
-          
-          // Extract data from response using path
-          allData = this.extractData(response.data);
-        }
-        
-        logger.info(`REST API fetched ${allData.length} records from ${endpoint}`);
-        return allData;
-      } catch (error: any) {
-        logger.warn(`REST API fetch attempt ${attempt}/${retryAttempts} failed:`, error.message);
-        if (attempt < retryAttempts) {
-          await new Promise(resolve => setTimeout(resolve, retryDelay * attempt));
-        } else {
-          throw new Error(`REST API fetch failed after ${retryAttempts} attempts: ${error.message}`);
-        }
+    return this.fetchWithRetry(endpoint, config.params, 1, retryAttempts, retryDelay);
+  }
+
+  /**
+   * Attempts are inherently sequential (each waits for the previous failure plus a back-off),
+   * so they are expressed as tail recursion rather than `await` inside a loop.
+   */
+  private async fetchWithRetry(
+    endpoint: string,
+    params: Record<string, any> | undefined,
+    attempt: number,
+    retryAttempts: number,
+    retryDelay: number
+  ): Promise<any[]> {
+    try {
+      let allData: any[];
+      if (this.config?.pagination) {
+        allData = await this.fetchPaginated(endpoint);
+      } else {
+        const response = await this.client!.get(endpoint, { params });
+
+        // Extract data from response using path
+        allData = this.extractData(response.data);
       }
-    }
 
-    return allData;
+      logger.info(`REST API fetched ${allData.length} records from ${endpoint}`);
+      return allData;
+    } catch (error: any) {
+      logger.warn(`REST API fetch attempt ${attempt}/${retryAttempts} failed:`, error.message);
+      if (attempt >= retryAttempts) {
+        throw new Error(`REST API fetch failed after ${retryAttempts} attempts: ${error.message}`);
+      }
+      await new Promise(resolve => setTimeout(resolve, retryDelay * attempt));
+      return this.fetchWithRetry(endpoint, params, attempt + 1, retryAttempts, retryDelay);
+    }
   }
 
   async parseData(rawData: any[], mapping?: Record<string, string>): Promise<any[]> {
@@ -253,41 +261,43 @@ export class RestApiConnector implements IDataConnector {
   private async fetchPaginated(endpoint: string): Promise<any[]> {
     if (!this.client || !this.config?.pagination) return [];
 
-    const allData: any[] = [];
-    const pagination = this.config.pagination;
-    const limit = pagination.defaultLimit || 100;
-    let offset = 0;
-    let hasMore = true;
+    return this.fetchPage(endpoint, this.config.pagination, this.config.pagination.defaultLimit || 100, 0, []);
+  }
 
-    while (hasMore) {
-      const params: Record<string, any> = {};
-      
-      switch (pagination.type) {
-        case 'offset':
-          params[pagination.limitParam || 'limit'] = limit;
-          params[pagination.offsetParam || 'offset'] = offset;
-          break;
-        case 'page':
-          params[pagination.limitParam || 'limit'] = limit;
-          params[pagination.pageParam || 'page'] = Math.floor(offset / limit) + 1;
-          break;
-      }
+  /** Fetch one page, then (if more are expected) the next one; pages depend on each other's size. */
+  private async fetchPage(
+    endpoint: string,
+    pagination: NonNullable<RestApiConfig['pagination']>,
+    limit: number,
+    offset: number,
+    allData: any[]
+  ): Promise<any[]> {
+    const params: Record<string, any> = {};
 
-      const response = await this.client.get(endpoint, { params });
-      const data = this.extractData(response.data);
-      
-      allData.push(...data);
-      offset += limit;
-      hasMore = data.length >= limit;
-
-      // Safety limit
-      if (allData.length > 10000) {
-        logger.warn('REST API pagination safety limit reached (10000 records)');
+    switch (pagination.type) {
+      case 'offset':
+        params[pagination.limitParam || 'limit'] = limit;
+        params[pagination.offsetParam || 'offset'] = offset;
         break;
-      }
+      case 'page':
+        params[pagination.limitParam || 'limit'] = limit;
+        params[pagination.pageParam || 'page'] = Math.floor(offset / limit) + 1;
+        break;
     }
 
-    return allData;
+    const response = await this.client!.get(endpoint, { params });
+    const data = this.extractData(response.data);
+
+    allData.push(...data);
+
+    // Safety limit
+    if (allData.length > 10000) {
+      logger.warn('REST API pagination safety limit reached (10000 records)');
+      return allData;
+    }
+
+    if (data.length < limit) return allData;
+    return this.fetchPage(endpoint, pagination, limit, offset + limit, allData);
   }
 
   private extractData(responseData: any): any[] {

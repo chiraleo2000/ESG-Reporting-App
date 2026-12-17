@@ -67,7 +67,17 @@ async function expectHealthyPage(page: Page, tab: string) {
 
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle').catch(() => undefined);
-  await page.waitForTimeout(400);
+  // Wait on an observable condition instead of a fixed delay: web fonts loaded and every
+  // finite CSS/Web animation (page transitions, scale-in, fades) finished.
+  await page.evaluate(async () => {
+    await document.fonts?.ready;
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished.catch(() => undefined))
+    );
+  });
 }
 
 test.describe('UX/UI screenshot tour', () => {

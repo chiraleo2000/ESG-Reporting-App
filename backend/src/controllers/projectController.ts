@@ -6,6 +6,7 @@ import { BadRequestError, NotFoundError, ForbiddenError } from '../middleware/er
 import { logger } from '../utils/logger';
 import type { AuditAction } from '../types';
 import { buildPagination } from '../utils/response';
+import { qs } from '../utils/query';
 
 // Audit log helper
 async function logAudit(
@@ -111,7 +112,8 @@ export async function createProject(req: Request, res: Response): Promise<void> 
  */
 export async function getProjects(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
-  const { page = 1, limit = 20, status, search } = req.query;
+  const { page = 1, limit = 20, status } = req.query;
+  const search = qs(req.query.search);
   const offset = (Number(page) - 1) * Number(limit);
 
   let whereClause = `WHERE pm.user_id = $1`;

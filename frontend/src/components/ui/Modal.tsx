@@ -38,7 +38,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   const titleId = useId();
   const descriptionId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -111,8 +111,10 @@ export const Modal: React.FC<ModalProps> = ({
           />
 
           {/* Modal */}
-          <div
-            role="dialog"
+          {/* Native <dialog> kept in the `open` (non-top-layer) state so the existing overlay,
+              animation, focus trap and Escape handling keep working; reset the UA dialog styles. */}
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
             aria-label={title ? undefined : 'Dialog'}
@@ -120,7 +122,7 @@ export const Modal: React.FC<ModalProps> = ({
             tabIndex={-1}
             ref={dialogRef}
             className={clsx(
-              'relative w-full bg-white dark:bg-earth-800 rounded-2xl shadow-xl focus:outline-none animate-scale-in',
+              'relative m-0 p-0 border-0 text-inherit w-full bg-white dark:bg-earth-800 rounded-2xl shadow-xl focus:outline-none animate-scale-in',
               'max-h-[90vh] overflow-hidden flex flex-col',
               sizes[size],
               className
@@ -159,7 +161,7 @@ export const Modal: React.FC<ModalProps> = ({
 
             {/* Content */}
             <div className="flex-1 overflow-y-auto p-6">{children}</div>
-          </div>
+          </dialog>
         </div>
       )}
     </AnimatePresence>

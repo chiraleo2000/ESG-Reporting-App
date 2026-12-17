@@ -41,7 +41,7 @@ function formatMeasurement(row: any) {
 /**
  * GET /api/v1/particulates/standards
  */
-export async function getParticulateStandards(_req: Request, res: Response): Promise<void> {
+export function getParticulateStandards(_req: Request, res: Response): void {
   res.json({
     success: true,
     data: {
@@ -56,7 +56,7 @@ export async function getParticulateStandards(_req: Request, res: Response): Pro
  * POST /api/v1/particulates/estimate
  * Stateless estimator for process emissions, stack CEMS conversion, or ambient compliance.
  */
-export async function estimateParticulates(req: Request, res: Response): Promise<void> {
+export function estimateParticulates(req: Request, res: Response): void {
   const { mode = 'process' } = req.body;
 
   if (mode === 'stack') {
@@ -254,11 +254,9 @@ export async function calculateProjectParticulates(req: Request, res: Response):
     [projectId]
   );
 
-  let totalPm25Kg = 0;
-  let totalPm10Kg = 0;
-  const updated: Array<{ activityId: string; name: string; pm25Kg: number; pm10Kg: number; controlTechnology: string }> = [];
-
-  for (const row of activitiesResult.rows) {
+  // Each activity row is updated independently, so the writes can run concurrently.
+  const updated: Array<{ activityId: string; name: string; pm25Kg: number; pm10Kg: number; controlTechnology: string }> =
+    await Promise.all(activitiesResult.rows.map(async (row) => {
     const calc = particulateService.calculateActivityParticulates({
       activityType: row.activity_type,
       quantity: Number.parseFloat(String(row.quantity ?? '0')) || 0,
@@ -292,16 +290,17 @@ export async function calculateProjectParticulates(req: Request, res: Response):
       ]
     );
 
-    totalPm25Kg += calc.pm25Kg;
-    totalPm10Kg += calc.pm10Kg;
-    updated.push({
+    return {
       activityId: row.id,
       name: row.name,
       pm25Kg: calc.pm25Kg,
       pm10Kg: calc.pm10Kg,
       controlTechnology: calc.controlTechnology,
-    });
-  }
+    };
+  }));
+
+  const totalPm25Kg = updated.reduce((sum, item) => sum + item.pm25Kg, 0);
+  const totalPm10Kg = updated.reduce((sum, item) => sum + item.pm10Kg, 0);
 
   res.json({
     success: true,
@@ -425,9 +424,9 @@ export async function importMeasurements(req: Request, res: Response): Promise<v
     throw new BadRequestError('Maximum 500 measurement rows per import batch');
   }
 
-  const inserted: any[] = [];
-  for (const row of measurements) {
-    const values = buildMeasurementValues(row, projectId, userId);
+  // Validate/build every row first so a bad row rejects the whole batch before anything is written.
+  const rowValues = measurements.map((row) => buildMeasurementValues(row, projectId, userId));
+  const inserted: any[] = await Promise.all(rowValues.map(async (values) => {
     const result = await db.query(
       `INSERT INTO particulate_measurements (
         id, project_id, station_name, measurement_type,
@@ -438,8 +437,8 @@ export async function importMeasurements(req: Request, res: Response): Promise<v
       RETURNING *`,
       values
     );
-    inserted.push(formatMeasurement(result.rows[0]));
-  }
+    return formatMeasurement(result.rows[0]);
+  }));
 
   res.status(201).json({
     success: true,

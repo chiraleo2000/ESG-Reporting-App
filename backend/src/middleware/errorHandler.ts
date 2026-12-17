@@ -195,9 +195,14 @@ export const errorHandler = (
 
 // Async handler wrapper to catch async errors
 export const asyncHandler = (
-  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>
+  fn: (req: Request, res: Response, next: NextFunction) => unknown
 ) => {
   return (req: Request, res: Response, next: NextFunction) => {
-    Promise.resolve(fn(req, res, next)).catch(next);
+    try {
+      Promise.resolve(fn(req, res, next)).catch(next);
+    } catch (error) {
+      // Synchronous handlers throw instead of rejecting.
+      next(error);
+    }
   };
 };

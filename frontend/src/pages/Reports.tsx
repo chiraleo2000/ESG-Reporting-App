@@ -167,8 +167,8 @@ export const Reports: React.FC = () => {
         setProjects(projectList);
 
         // Load reports from all projects via backend API
-        const allReports: Report[] = [];
-        for (const project of projectList) {
+        // Per-project requests are independent, so fetch them concurrently (order is preserved).
+        const perProject = await Promise.all(projectList.map(async (project): Promise<Report[]> => {
           try {
             const reportsResponse = await reportsApi.getByProject(project.id);
             if (reportsResponse.success && reportsResponse.data) {
@@ -185,12 +185,14 @@ export const Reports: React.FC = () => {
                 completedAt: r.signedAt,
                 emissions: r.emissionsTotal ?? r.reportData?.emissions?.total ?? undefined,
               }));
-              allReports.push(...projectReports);
+              return projectReports;
             }
           } catch (projErr) {
             console.warn(`Failed to load reports for project ${project.id}:`, projErr);
           }
-        }
+          return [];
+        }));
+        const allReports: Report[] = perProject.flat();
         setReports(allReports.toSorted((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
       }
     } catch (err) {

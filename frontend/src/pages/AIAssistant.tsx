@@ -158,7 +158,7 @@ How can I help you today?`,
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = async () => {
+  const handleSend = () => {
     if (!inputValue.trim()) return;
 
     const userMessage: Message = {

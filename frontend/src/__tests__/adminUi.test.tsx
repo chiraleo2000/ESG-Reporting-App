@@ -170,7 +170,7 @@ describe('ConfirmProvider', () => {
     const el = await mount(providers(<Probe onResult={(value) => results.push(value)} />));
 
     await click(byText(el, 'button', 'ask'));
-    let dialog = document.querySelector('[role="dialog"]');
+    let dialog = document.querySelector('dialog[open]');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     expect(dialog?.textContent).toContain('Delete it?');
     await click(byText(document.body, 'button', 'Delete'));
@@ -186,7 +186,7 @@ describe('ConfirmProvider', () => {
     });
     await settle();
 
-    dialog = document.querySelector('[role="dialog"]');
+    dialog = document.querySelector('dialog[open]');
     expect(dialog).toBeNull();
     expect(results).toEqual([true, false, false]);
   });
@@ -225,7 +225,7 @@ describe('Modal accessibility', () => {
       await new Promise((resolve) => setTimeout(resolve, 10));
     });
 
-    const dialog = document.querySelector('[role="dialog"]')!;
+    const dialog = document.querySelector('dialog[open]')!;
     const labelledBy = dialog.getAttribute('aria-labelledby')!;
     expect(document.getElementById(labelledBy)?.textContent).toBe('Edit thing');
     expect(dialog.getAttribute('aria-describedby')).toBeTruthy();
@@ -234,7 +234,7 @@ describe('Modal accessibility', () => {
 
     await click(document.querySelector('[aria-label="Close dialog"], [aria-label="Close"]'));
     await settle();
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.querySelector('dialog[open]')).toBeNull();
     expect(document.activeElement).toBe(opener);
   });
 });
@@ -333,7 +333,7 @@ describe('CacheSection', () => {
     expect(el.textContent).toContain('grid');
 
     await click(byText(el, 'button', 'Clear selected cache'));
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Clear all cached data?');
+    expect(document.querySelector('dialog[open]')?.textContent).toContain('Clear all cached data?');
     await click(byText(document.body, 'button', 'Cancel'));
     await settle();
     expect(clear).not.toHaveBeenCalled();
@@ -400,8 +400,8 @@ describe('UsersSection', () => {
     expect(el.textContent).toContain('Eva Editor');
 
     await click(el.querySelector('[aria-label="Deactivate Eva Editor"]'));
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Deactivate Eva Editor?');
-    await click(byText(document.querySelector('[role="dialog"]')!, 'button', 'Deactivate'));
+    expect(document.querySelector('dialog[open]')?.textContent).toContain('Deactivate Eva Editor?');
+    await click(byText(document.querySelector('dialog[open]')!, 'button', 'Deactivate'));
     await settle();
     expect(update).toHaveBeenCalledWith('u-2', { isActive: false });
     expect(users.mock.calls.length).toBeGreaterThanOrEqual(2);
@@ -417,7 +417,7 @@ describe('UsersSection', () => {
 
     spy.mockResolvedValue({ success: false, error: 'Forbidden' } as never);
     await click(byText(el, 'button', 'Add user'));
-    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.querySelector('dialog[open]')).not.toBeNull();
   });
 
   it('validates the invitation form before calling the API', async () => {
@@ -430,7 +430,7 @@ describe('UsersSection', () => {
     await settle();
     await click(byText(el, 'button', 'Add user'));
 
-    const dialog = document.querySelector('[role="dialog"]')!;
+    const dialog = document.querySelector('dialog[open]')!;
     await click(byText(dialog, 'button', /Create|Add user|Invite/));
     expect(invite).not.toHaveBeenCalled();
     expect(dialog.textContent).toMatch(/valid email/i);

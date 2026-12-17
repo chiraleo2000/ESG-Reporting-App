@@ -20,7 +20,7 @@ export function parseOrThrow<S extends z.ZodType>(schema: S, data: unknown): z.i
 
 export const sectionParamSchema = z.object({ section: z.enum(SETTINGS_SECTIONS) });
 
-export const idParamSchema = z.object({ id: z.string().uuid('Invalid user id') });
+export const idParamSchema = z.object({ id: z.uuid('Invalid user id') });
 
 export const themePreferenceSchema = themeSchema.partial().strict();
 
@@ -41,7 +41,7 @@ export const auditQuerySchema = z.object({
 });
 
 export const inviteUserSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Enter a valid email address').max(255),
+  email: z.string().trim().toLowerCase().max(255).regex(z.regexes.email, 'Enter a valid email address'),
   name: z.string().trim().min(1, 'Name is required').max(255),
   role: z.enum(ASSIGNABLE_ROLES),
   company: z.string().trim().max(255).optional(),

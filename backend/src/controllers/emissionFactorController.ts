@@ -7,6 +7,8 @@ import { logger } from '../utils/logger';
 import * as serpAPIService from '../services/serpAPIService';
 import type { AuditAction } from '../types';
 import { buildPagination } from '../utils/response';
+import { qs } from '../utils/query';
+import { runSequentially } from '../utils/async';
 
 // Audit log helper
 async function logAudit(
@@ -58,8 +60,9 @@ function mapFactorRow(row: any) {
  * Query: scope (1|2|3|scope1..), activityType / q (name or category substring), limit (<= 500).
  */
 export async function listEmissionFactors(req: Request, res: Response): Promise<void> {
-  const { scope, activityType, q } = req.query;
-  const limit = Math.min(Math.max(Number.parseInt(String(req.query.limit ?? '500'), 10) || 500, 1), 500);
+  const { scope, q } = req.query;
+  const activityType = qs(req.query.activityType);
+  const limit = Math.min(Math.max(Number.parseInt(qs(req.query.limit) ?? '500', 10) || 500, 1), 500);
 
   const conditions = ['is_active = true'];
   const params: unknown[] = [];
@@ -98,7 +101,10 @@ export async function listEmissionFactors(req: Request, res: Response): Promise<
  * Search emission factors using SERPAPI
  */
 export async function searchEmissionFactors(req: Request, res: Response): Promise<void> {
-  const { activityType, unit, region, source } = req.query;
+  const activityType = qs(req.query.activityType);
+  const unit = qs(req.query.unit);
+  const region = qs(req.query.region);
+  const source = qs(req.query.source);
 
   if (!activityType) {
     throw new BadRequestError('Activity type is required');
@@ -118,12 +124,7 @@ export async function searchEmissionFactors(req: Request, res: Response): Promis
   }
 
   // Search using SERPAPI
-  const results = await serpAPIService.searchEmissionFactors(
-    activityType as string,
-    unit as string,
-    region as string,
-    source as string
-  );
+  const results = await serpAPIService.searchEmissionFactors(activityType, unit, region, source);
 
   // Cache results for 24 hours
   await redis.set(cacheKey, JSON.stringify(results), 86400);
@@ -139,7 +140,9 @@ export async function searchEmissionFactors(req: Request, res: Response): Promis
  * Get all grid emission factors
  */
 export async function getGridEmissionFactors(req: Request, res: Response): Promise<void> {
-  const { region, year, page = 1, limit = 50 } = req.query;
+  const { page = 1, limit = 50 } = req.query;
+  const region = qs(req.query.region);
+  const year = qs(req.query.year);
   const offset = (Number(page) - 1) * Number(limit);
 
   let whereClause = 'WHERE 1=1';
@@ -154,7 +157,7 @@ export async function getGridEmissionFactors(req: Request, res: Response): Promi
 
   if (year) {
     whereClause += ` AND year = $${paramIndex}`;
-    params.push(Number.parseInt(year as string, 10));
+    params.push(Number.parseInt(year, 10));
     paramIndex++;
   }
 
@@ -318,7 +321,9 @@ export async function deleteGridEmissionFactor(req: Request, res: Response): Pro
  * Get all precursor factors
  */
 export async function getPrecursorFactors(req: Request, res: Response): Promise<void> {
-  const { material, productionRoute, page = 1, limit = 50 } = req.query;
+  const { page = 1, limit = 50 } = req.query;
+  const material = qs(req.query.material);
+  const productionRoute = qs(req.query.productionRoute);
   const offset = (Number(page) - 1) * Number(limit);
 
   let whereClause = 'WHERE 1=1';
@@ -531,9 +536,10 @@ export async function bulkImportEmissionFactors(req: Request, res: Response): Pr
     errors: [] as any[],
   };
 
-  await db.transaction(async (client) => {
-    for (let i = 0; i < factors.length; i++) {
-      const factor = factors[i];
+  // Rows run strictly in order on the single transaction client: later rows may duplicate
+  // earlier ones, so they must observe each other's writes (parallelism would be unsafe).
+  await db.transaction((client) =>
+    runSequentially(factors, async (factor, i) => {
       try {
         if (type === 'grid') {
           // Grid emission factor
@@ -609,8 +615,8 @@ export async function bulkImportEmissionFactors(req: Request, res: Response): Pr
       } catch (error: any) {
         results.errors.push({ index: i, error: error.message });
       }
-    }
-  });
+    })
+  );
 
   await logAudit(userId, 'BULK_IMPORT', 'emission_factor', null, {
     type,

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { z, ZodSchema } from 'zod';
+import { z } from 'zod';
 import { ValidationError } from './errorHandler';
 import { checkPasswordPolicy } from '../config/runtimeSettings';
 
@@ -8,7 +8,7 @@ import { checkPasswordPolicy } from '../config/runtimeSettings';
  * Creates middleware that validates request body, params, or query against a Zod schema
  */
 export const validate = (
-  schema: ZodSchema,
+  schema: z.ZodType,
   source: 'body' | 'params' | 'query' = 'body'
 ) => {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -53,7 +53,7 @@ export const paginationSchema = z.object({
 });
 
 // UUID validation
-export const uuidSchema = z.string().uuid('Invalid UUID format');
+export const uuidSchema = z.uuid('Invalid UUID format');
 
 // Date validation
 export const dateSchema = z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
@@ -75,7 +75,7 @@ export const countryCodeSchema = z
   .regex(/^[A-Z]{2}$/, 'Invalid country code');
 
 // Email validation
-export const emailSchema = z.string().email('Invalid email format');
+export const emailSchema = z.email('Invalid email format');
 
 // ============================================================================
 // PROJECT VALIDATION SCHEMAS

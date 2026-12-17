@@ -162,7 +162,7 @@ async function runReportReminder(): Promise<void> {
   
   const daysToCheck = [30, 7, 1];
   
-  for (const days of daysToCheck) {
+  await Promise.all(daysToCheck.map(async (days) => {
     const result = await db.query(
       `SELECT r.id, r.name, r.standard, r.submission_deadline, 
               p.id as project_id, p.name as project_name
@@ -178,9 +178,9 @@ async function runReportReminder(): Promise<void> {
     if (result.rows.length > 0) {
       logger.info(`Found ${result.rows.length} reports due in ${days} days`);
       
-      for (const report of result.rows) {
+      await Promise.all(result.rows.map((report) =>
         // Log reminder (in production, send email notification)
-        await db.query(
+        db.query(
           `INSERT INTO audit_logs (project_id, user_id, action, entity_type, entity_id, details)
            VALUES ($1, NULL, 'deadline_reminder', 'report', $2, $3)`,
           [
@@ -194,10 +194,10 @@ async function runReportReminder(): Promise<void> {
               deadline: report.submission_deadline,
             })
           ]
-        );
-      }
+        )
+      ));
     }
-  }
+  }));
 
   logger.info('Report reminder check completed');
 }

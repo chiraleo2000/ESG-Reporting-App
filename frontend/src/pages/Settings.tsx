@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from '@/lib/motion';
 import {
-  Settings as SettingsIcon,
   User,
   Bell,
   Palette,
@@ -12,23 +11,20 @@ import {
   Keyboard,
   Trash2,
   Download,
-  Upload,
-  RefreshCw,
-  AlertTriangle,
-  CheckCircle,
   Users,
   Copy,
   KeyRound,
 } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Input, Select, Toggle, Checkbox } from '@/components/ui/Input';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
+import { Input, Select, Checkbox } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
+import { FormMessage } from '@/components/ui/FormMessage';
 import { UserAppearance } from '@/components/settings/UserAppearance';
 import { useAppStore } from '@/store/appStore';
-import { authApi, projectsApi, type ProjectMember } from '@/lib/api';
+import { authApi, projectsApi, type ProjectMember } from '@/lib/api';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
+import { downloadCsv, downloadJson } from '@/lib/download';
 
 const container = {
   hidden: { opacity: 0 },
@@ -145,26 +141,22 @@ const MfaSecurityPanel: React.FC = () => {
     setBusy(false);
   };
 
+  let mfaBadge = <Badge variant="default">Off</Badge>;
+  if (mfaEnabled) mfaBadge = <Badge variant="success">Enabled</Badge>;
+  else if (mfaRecommended) mfaBadge = <Badge variant="warning">Recommended for your role</Badge>;
+
   return (
     <Card variant="default">
       <CardHeader
         title="Two-factor authentication"
         subtitle="Protect your account with an authenticator app"
-        action={
-          mfaEnabled ? (
-            <Badge variant="success">Enabled</Badge>
-          ) : mfaRecommended ? (
-            <Badge variant="warning">Recommended for your role</Badge>
-          ) : (
-            <Badge variant="default">Off</Badge>
-          )
-        }
+        action={mfaBadge}
       />
       {loadingProfile && <p className="text-sm text-earth-500 mt-4">Loading security status…</p>}
       {!loadingProfile && (
         <div className="space-y-4 mt-4">
-          {error && <p role="alert" className="text-sm text-error-600">{error}</p>}
-          {message && <p className="text-sm text-sustain-700">{message}</p>}
+          {error && <FormMessage ok={false}>{error}</FormMessage>}
+          {message && <FormMessage ok>{message}</FormMessage>}
 
           {!mfaEnabled && !setupSecret && (
             <Button variant="primary" onClick={startSetup} disabled={busy}>
@@ -378,8 +370,8 @@ const PasswordForm: React.FC = () => {
       <div className="mt-4 grid max-w-md gap-3">
         <Input label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
         <Input label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
-        {error && <p role="alert" className="text-sm text-error-600">{error}</p>}
-        {message && <p className="text-sm text-sustain-700">{message}</p>}
+        {error && <FormMessage ok={false}>{error}</FormMessage>}
+        {message && <FormMessage ok>{message}</FormMessage>}
         <Button
           variant="primary"
           onClick={async () => {
@@ -387,7 +379,11 @@ const PasswordForm: React.FC = () => {
             setMessage(null);
             const response = await authApi.changePassword(currentPassword, newPassword);
             if (!response.success) setError(response.error || 'Could not change password');
-            else setMessage('Password updated.');
+            else {
+              setMessage('Password updated. Other signed-in sessions have been signed out.');
+              setCurrentPassword('');
+              setNewPassword('');
+            }
           }}
         >
           Update password
@@ -397,65 +393,155 @@ const PasswordForm: React.FC = () => {
   );
 };
 
+interface Preferences {
+  notifications: Record<string, { email: boolean; push: boolean }>;
+  language: string;
+  timezone: string;
+  dateFormat: string;
+  numberFormat: string;
+}
+
+const PREFS_KEY = 'esg.preferences';
+
+const notificationItems = [
+  { id: 'report_complete', label: 'Report Generation Complete', description: 'When a report finishes generating', email: true, push: true },
+  { id: 'approval_required', label: 'Activity Approval Required', description: 'When activities need your review', email: true, push: true },
+  { id: 'project_updates', label: 'Project Updates', description: 'Changes to projects you are a member of', email: true, push: false },
+  { id: 'weekly_summary', label: 'Weekly Summary', description: 'Weekly digest of emissions and activities', email: true, push: false },
+  { id: 'announcements', label: 'System Announcements', description: 'Important updates and new features', email: true, push: false },
+];
+
+function defaultPreferences(): Preferences {
+  return {
+    notifications: Object.fromEntries(notificationItems.map((n) => [n.id, { email: n.email, push: n.push }])),
+    language: 'en',
+    timezone: 'UTC',
+    dateFormat: 'MM/DD/YYYY',
+    numberFormat: '1,234.56',
+  };
+}
+
+function loadPreferences(): Preferences {
+  const defaults = defaultPreferences();
+  try {
+    const stored = JSON.parse(globalThis.localStorage.getItem(PREFS_KEY) || 'null');
+    if (!stored || typeof stored !== 'object') return defaults;
+    return {
+      ...defaults,
+      ...stored,
+      notifications: { ...defaults.notifications, ...stored.notifications },
+    };
+  } catch {
+    return defaults;
+  }
+}
+
 const settingsTabIds = ['appearance', 'profile', 'notifications', 'security', 'team', 'data', 'language', 'shortcuts'] as const;
 
 export const Settings: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('appearance');
-  const [clearingData, setClearingData] = useState(false);
-  const [clearSuccess, setClearSuccess] = useState(false);
-  const [seedingData, setSeedingData] = useState(false);
-  const [seedSuccess, setSeedSuccess] = useState(false);
-  const { user } = useAppStore();
+  const [activeTab, setActiveTab] = useState(() => {
+    const segment = location.pathname.replace(/^\/settings\/?/, '').split('/')[0];
+    return (settingsTabIds as readonly string[]).includes(segment) ? segment : 'appearance';
+  });
+  const { user, setUser } = useAppStore();
 
   const userInitials = user?.name ? user.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() : 'U';
   const userFirstName = user?.name ? user.name.split(' ')[0] || '' : '';
   const userLastName = user?.name ? user.name.split(' ').slice(1).join(' ') || '' : '';
 
   const confirm = useConfirm();
-  const handleClearDemoData = async () => {
-    if (!(await confirm({ title: 'Clear all demo data?', message: 'This removes the locally stored demo projects, activities, reports and calculations. This cannot be undone.', confirmText: 'Clear data', variant: 'danger' }))) {
+
+  const [firstName, setFirstName] = useState(userFirstName);
+  const [lastName, setLastName] = useState(userLastName);
+  const [organization, setOrganization] = useState(user?.organization || '');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMessage, setProfileMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
+  const [prefsMessage, setPrefsMessage] = useState<string | null>(null);
+  const [dataMessage, setDataMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    setFirstName(userFirstName);
+    setLastName(userLastName);
+    setOrganization(user?.organization || '');
+  }, [userFirstName, userLastName, user?.organization]);
+
+  const saveProfile = async () => {
+    const name = `${firstName} ${lastName}`.trim();
+    if (!name) {
+      setProfileMessage({ ok: false, text: 'Please enter your name.' });
       return;
     }
-    setClearingData(true);
-    setClearSuccess(false);
+    setSavingProfile(true);
+    setProfileMessage(null);
+    const res = await authApi.updateProfile({ name, company: organization.trim() });
+    if (res.success && user) {
+      setUser({ ...user, name, organization: organization.trim() });
+      setProfileMessage({ ok: true, text: 'Profile saved.' });
+    } else {
+      setProfileMessage({ ok: false, text: res.error || 'Could not save your profile.' });
+    }
+    setSavingProfile(false);
+  };
+
+  const savePrefs = () => {
     try {
-      // Clear local storage
-      localStorage.removeItem('esg-activities');
-      localStorage.removeItem('esg-projects');
-      localStorage.removeItem('esg-reports');
-      localStorage.removeItem('esg-calculations');
-      
-      // Simulate API call to clear backend data
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      setClearSuccess(true);
-      setTimeout(() => setClearSuccess(false), 3000);
-    } catch (error) {
-      console.error('Failed to clear data:', error);
-    } finally {
-      setClearingData(false);
+      globalThis.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      setPrefsMessage('Preferences saved on this device.');
+    } catch {
+      setPrefsMessage('Could not save preferences (browser storage is unavailable).');
     }
   };
 
-  const handleLoadDemoData = async () => {
-    if (!(await confirm({ title: 'Load demo data?', message: 'Sample projects and activities will be added to your account.', confirmText: 'Load demo data' }))) {
+  const updateNotification = (id: string, channel: 'email' | 'push', value: boolean) => {
+    setPrefsMessage(null);
+    setPrefs((prev) => ({
+      ...prev,
+      notifications: { ...prev.notifications, [id]: { ...prev.notifications[id], [channel]: value } },
+    }));
+  };
+
+  const exportProjects = async (format: 'json' | 'csv') => {
+    setDataMessage(null);
+    const res = await projectsApi.getAll();
+    const list = Array.isArray(res.data) ? res.data : (res.data as { projects?: unknown[] } | undefined)?.projects || [];
+    if (!res.success || list.length === 0) {
+      setDataMessage({ ok: false, text: res.error || 'There are no projects to export yet.' });
       return;
     }
-    setSeedingData(true);
-    setSeedSuccess(false);
-    try {
-      // Simulate API call to seed demo data
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      setSeedSuccess(true);
-      setTimeout(() => setSeedSuccess(false), 3000);
-    } catch (error) {
-      console.error('Failed to load demo data:', error);
-    } finally {
-      setSeedingData(false);
+    const rows = list as Array<Record<string, unknown>>;
+    if (format === 'json') {
+      downloadJson('projects.json', rows);
+    } else {
+      const columns = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
+      downloadCsv('projects.csv', [
+        columns,
+        ...rows.map((row) => columns.map((col) => {
+          const value = row[col];
+          if (value !== null && typeof value === 'object') return JSON.stringify(value);
+          return value as string | number | boolean | null | undefined;
+        })),
+      ]);
     }
+    setDataMessage({ ok: true, text: `Exported ${rows.length} project${rows.length === 1 ? '' : 's'}.` });
+  };
+
+  const clearLocalData = async () => {
+    if (!(await confirm({
+      title: 'Clear data stored on this device?',
+      message: 'This removes cached preferences and export history from this browser. Your account data on the server is not affected.',
+      confirmText: 'Clear',
+      variant: 'danger',
+    }))) {
+      return;
+    }
+    for (const key of ['esg.preferences', 'esg.exportHistory', 'esg-activities', 'esg-projects', 'esg-reports', 'esg-calculations']) {
+      globalThis.localStorage.removeItem(key);
+    }
+    setPrefs(loadPreferences());
+    setDataMessage({ ok: true, text: 'Local data cleared.' });
   };
 
   useEffect(() => {
@@ -544,24 +630,25 @@ export const Settings: React.FC = () => {
                         {userInitials}
                       </div>
                       <div>
-                        <Button variant="outline" size="sm">
-                          Change Avatar
-                        </Button>
-                        <p className="text-xs text-earth-500 mt-1">
-                          JPG, PNG or GIF. Max size 2MB.
-                        </p>
+                        <p className="font-medium text-earth-800 dark:text-earth-100">{user?.name || 'Your account'}</p>
+                        <p className="text-sm text-earth-500 dark:text-earth-400">{user?.email}</p>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
-                      <Input label="First Name" defaultValue={userFirstName} />
-                      <Input label="Last Name" defaultValue={userLastName} />
+                      <Input label="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} maxLength={120} />
+                      <Input label="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} maxLength={120} />
                     </div>
-                    <Input label="Email" type="email" defaultValue={user?.email || ''} />
-                    <Input label="Job Title" defaultValue={user?.role || 'Viewer'} />
-                    <Input label="Organization" defaultValue={user?.organization || ''} />
+                    <Input label="Email" type="email" value={user?.email || ''} disabled readOnly hint="Your email is your sign-in and cannot be changed here." />
+                    <Input label="Role" value={user?.role || 'viewer'} disabled readOnly hint="Roles are managed by an administrator." />
+                    <Input label="Organization" value={organization} onChange={(e) => setOrganization(e.target.value)} maxLength={255} />
                   </div>
-                  <div className="mt-6">
-                    <Button variant="primary">Save Changes</Button>
+                  <div className="mt-6 flex items-center gap-3">
+                    <Button variant="primary" onClick={() => void saveProfile()} disabled={savingProfile}>
+                      {savingProfile ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                    {profileMessage && (
+                      <FormMessage ok={profileMessage.ok}>{profileMessage.text}</FormMessage>
+                    )}
                   </div>
                 </Card>
               </motion.div>
@@ -579,14 +666,8 @@ export const Settings: React.FC = () => {
                     subtitle="Choose how you want to be notified"
                   />
                   <div className="space-y-4 mt-4">
-                    {[
-                      { label: 'Report Generation Complete', description: 'When a report finishes generating', email: true, push: true },
-                      { label: 'Activity Approval Required', description: 'When activities need your review', email: true, push: true },
-                      { label: 'Project Updates', description: 'Changes to projects you are a member of', email: true, push: false },
-                      { label: 'Weekly Summary', description: 'Weekly digest of emissions and activities', email: true, push: false },
-                      { label: 'System Announcements', description: 'Important updates and new features', email: true, push: false },
-                    ].map((pref, idx) => (
-                      <div key={idx} className="flex items-center justify-between py-3 border-b border-grass-100 dark:border-earth-700 last:border-0">
+                    {notificationItems.map((pref) => (
+                      <div key={pref.id} className="flex items-center justify-between py-3 border-b border-grass-100 dark:border-earth-700 last:border-0">
                         <div>
                           <p className="font-medium text-earth-800 dark:text-earth-100">
                             {pref.label}
@@ -596,11 +677,26 @@ export const Settings: React.FC = () => {
                           </p>
                         </div>
                         <div className="flex items-center gap-4">
-                          <Checkbox label="Email" defaultChecked={pref.email} />
-                          <Checkbox label="Push" defaultChecked={pref.push} />
+                          <Checkbox
+                            label="Email"
+                            checked={prefs.notifications[pref.id]?.email ?? false}
+                            onChange={(e) => updateNotification(pref.id, 'email', e.target.checked)}
+                          />
+                          <Checkbox
+                            label="Push"
+                            checked={prefs.notifications[pref.id]?.push ?? false}
+                            onChange={(e) => updateNotification(pref.id, 'push', e.target.checked)}
+                          />
                         </div>
                       </div>
                     ))}
+                  </div>
+                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-4">
+                    Preferences are stored on this device. Email and push delivery are not enabled on this server yet.
+                  </p>
+                  <div className="mt-4 flex items-center gap-3">
+                    <Button variant="primary" onClick={savePrefs}>Save Changes</Button>
+                    {prefsMessage && <output className="text-sm text-green-700">{prefsMessage}</output>}
                   </div>
                 </Card>
               </motion.div>
@@ -620,13 +716,9 @@ export const Settings: React.FC = () => {
                   <div className="space-y-4 mt-4">
                     <Select
                       label="Language"
-                      options={[
-                        { value: 'en', label: 'English' },
-                        { value: 'es', label: 'Español' },
-                        { value: 'fr', label: 'Français' },
-                        { value: 'de', label: 'Deutsch' },
-                        { value: 'ja', label: '日本語' },
-                      ]}
+                      options={[{ value: 'en', label: 'English' }]}
+                      value={prefs.language}
+                      onChange={(e) => { setPrefsMessage(null); setPrefs({ ...prefs, language: e.target.value }); }}
                     />
                     <Select
                       label="Timezone"
@@ -637,6 +729,8 @@ export const Settings: React.FC = () => {
                         { value: 'Europe/London', label: 'London (GMT)' },
                         { value: 'Asia/Tokyo', label: 'Tokyo (JST)' },
                       ]}
+                      value={prefs.timezone}
+                      onChange={(e) => { setPrefsMessage(null); setPrefs({ ...prefs, timezone: e.target.value }); }}
                     />
                     <Select
                       label="Date Format"
@@ -645,6 +739,8 @@ export const Settings: React.FC = () => {
                         { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY' },
                         { value: 'YYYY-MM-DD', label: 'YYYY-MM-DD' },
                       ]}
+                      value={prefs.dateFormat}
+                      onChange={(e) => { setPrefsMessage(null); setPrefs({ ...prefs, dateFormat: e.target.value }); }}
                     />
                     <Select
                       label="Number Format"
@@ -653,10 +749,16 @@ export const Settings: React.FC = () => {
                         { value: '1.234,56', label: '1.234,56' },
                         { value: '1 234.56', label: '1 234.56' },
                       ]}
+                      value={prefs.numberFormat}
+                      onChange={(e) => { setPrefsMessage(null); setPrefs({ ...prefs, numberFormat: e.target.value }); }}
                     />
                   </div>
-                  <div className="mt-6">
-                    <Button variant="primary">Save Changes</Button>
+                  <p className="text-sm text-earth-500 dark:text-earth-400 mt-4">
+                    The interface is available in English only. Regional preferences are stored on this device.
+                  </p>
+                  <div className="mt-4 flex items-center gap-3">
+                    <Button variant="primary" onClick={savePrefs}>Save Changes</Button>
+                    {prefsMessage && <output className="text-sm text-green-700">{prefsMessage}</output>}
                   </div>
                 </Card>
               </motion.div>
@@ -693,183 +795,50 @@ export const Settings: React.FC = () => {
                 animate={{ opacity: 1, x: 0 }}
                 className="space-y-6"
               >
-                {/* Data Management */}
-                <Card variant="default">
-                  <CardHeader
-                    title="Data Management"
-                    subtitle="Manage your ESG data and reporting history"
-                  />
-                  <div className="space-y-4 mt-4">
-                    {/* Clear Demo Data */}
-                    <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-800">
-                      <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 rounded-lg bg-red-100 dark:bg-red-900/40 flex items-center justify-center shrink-0">
-                          <Trash2 className="w-5 h-5 text-red-600 dark:text-red-400" />
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-red-800 dark:text-red-200">
-                            Clear All Demo Data
-                          </h4>
-                          <p className="text-sm text-red-600 dark:text-red-300 mt-1">
-                            Remove all sample data to start fresh with your own ESG reporting. This will delete all demo projects, activities, calculations, and reports.
-                          </p>
-                          <div className="flex items-center gap-3 mt-3">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={handleClearDemoData}
-                              disabled={clearingData}
-                              className="border-red-300 text-red-700 hover:bg-red-100 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-900/40"
-                            >
-                              {clearingData ? (
-                                <>
-                                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                                  Clearing...
-                                </>
-                              ) : (
-                                <>
-                                  <Trash2 className="w-4 h-4 mr-2" />
-                                  Clear Demo Data
-                                </>
-                              )}
-                            </Button>
-                            {clearSuccess && (
-                              <span className="text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
-                                <CheckCircle className="w-4 h-4" />
-                                Data cleared successfully!
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Load Demo Data */}
-                    <div className="p-4 bg-grass-50 dark:bg-grass-900/20 rounded-xl border border-grass-200 dark:border-grass-800">
-                      <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 rounded-lg bg-grass-100 dark:bg-grass-900/40 flex items-center justify-center shrink-0">
-                          <Upload className="w-5 h-5 text-grass-600 dark:text-grass-400" />
-                        </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-earth-800 dark:text-earth-100">
-                            Load Demo Data
-                          </h4>
-                          <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
-                            Populate your account with sample ESG data to explore all features. Great for learning and testing.
-                          </p>
-                          <div className="flex items-center gap-3 mt-3">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={handleLoadDemoData}
-                              disabled={seedingData}
-                            >
-                              {seedingData ? (
-                                <>
-                                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                                  Loading...
-                                </>
-                              ) : (
-                                <>
-                                  <Upload className="w-4 h-4 mr-2" />
-                                  Load Demo Data
-                                </>
-                              )}
-                            </Button>
-                            {seedSuccess && (
-                              <span className="text-sm text-green-600 dark:text-green-400 flex items-center gap-1">
-                                <CheckCircle className="w-4 h-4" />
-                                Demo data loaded!
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-
-                {/* Export Options */}
                 <Card variant="default">
                   <CardHeader
                     title="Export Your Data"
-                    subtitle="Download your ESG data in various formats"
+                    subtitle="Download your project list. Reports, activities, emission factors and audit logs are available in the Export Center."
                   />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                    {[
-                      { format: 'JSON', desc: 'Full data export for backup', icon: '{}' },
-                      { format: 'CSV', desc: 'Spreadsheet compatible format', icon: '📊' },
-                      { format: 'PDF', desc: 'Formatted reports for sharing', icon: '📄' },
-                      { format: 'Excel', desc: 'Microsoft Excel workbook', icon: '📗' },
-                    ].map((opt) => (
+                    {([
+                      { format: 'json' as const, label: 'Export projects as JSON', desc: 'Full project data for backup' },
+                      { format: 'csv' as const, label: 'Export projects as CSV', desc: 'Spreadsheet compatible format' },
+                    ]).map((opt) => (
                       <button
+                        type="button"
                         key={opt.format}
+                        onClick={() => void exportProjects(opt.format)}
                         className="flex items-center gap-3 p-4 rounded-xl border border-grass-200 dark:border-earth-700 hover:border-grass-400 dark:hover:border-earth-500 hover:bg-grass-50 dark:hover:bg-earth-800 transition-all text-left"
                       >
-                        <div className="w-10 h-10 rounded-lg bg-grass-100 dark:bg-earth-700 flex items-center justify-center text-lg">
-                          {opt.icon}
-                        </div>
                         <div>
-                          <p className="font-medium text-earth-800 dark:text-earth-100">
-                            Export as {opt.format}
-                          </p>
-                          <p className="text-sm text-earth-500 dark:text-earth-400">
-                            {opt.desc}
-                          </p>
+                          <p className="font-medium text-earth-800 dark:text-earth-100">{opt.label}</p>
+                          <p className="text-sm text-earth-500 dark:text-earth-400">{opt.desc}</p>
                         </div>
-                        <Download className="w-5 h-5 text-grass-500 ml-auto" />
+                        <Download className="w-5 h-5 text-grass-500 ml-auto" aria-hidden="true" />
                       </button>
                     ))}
                   </div>
-                </Card>
-
-                {/* Storage Usage */}
-                <Card variant="default">
-                  <CardHeader
-                    title="Storage Usage"
-                    subtitle="Your data storage allocation"
-                  />
-                  <div className="mt-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-earth-600 dark:text-earth-400">
-                        Used: 2.4 GB of 10 GB
-                      </span>
-                      <span className="text-sm font-medium text-grass-600 dark:text-grass-400">
-                        24%
-                      </span>
-                    </div>
-                    <div className="w-full h-3 bg-grass-100 dark:bg-earth-700 rounded-full overflow-hidden">
-                      <div className="h-full bg-grass-500 rounded-full" style={{ width: '24%' }} />
-                    </div>
-                    <div className="flex items-center gap-6 mt-4 text-sm">
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-grass-500" />
-                        <span className="text-earth-600 dark:text-earth-400">Reports: 1.2 GB</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-meadow-500" />
-                        <span className="text-earth-600 dark:text-earth-400">Files: 0.8 GB</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-teal-500" />
-                        <span className="text-earth-600 dark:text-earth-400">Activities: 0.4 GB</span>
-                      </div>
-                    </div>
+                  <div className="mt-4 flex items-center gap-4 flex-wrap">
+                    <Link to="/export" className="text-sm font-medium text-teal-700 dark:text-teal-300 underline">
+                      Open the Export Center
+                    </Link>
+                    {dataMessage && (
+                      <FormMessage ok={dataMessage.ok}>{dataMessage.text}</FormMessage>
+                    )}
                   </div>
                 </Card>
 
-                {/* Warning Notice */}
-                <Card variant="default" className="border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20">
-                  <div className="flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-amber-800 dark:text-amber-200">
-                        Data Retention Policy
-                      </h4>
-                      <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
-                        Your data is retained for 7 years to comply with ESG reporting regulations. Contact support if you need data permanently deleted.
-                      </p>
-                    </div>
+                <Card variant="default">
+                  <CardHeader
+                    title="Data stored on this device"
+                    subtitle="Preferences and export history are kept in your browser only"
+                  />
+                  <div className="mt-4">
+                    <Button variant="outline" size="sm" onClick={() => void clearLocalData()}>
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Clear local data
+                    </Button>
                   </div>
                 </Card>
               </motion.div>

@@ -112,8 +112,8 @@ The **Open ESG Reporting Application** is an enterprise-grade, open-source Envir
 |---------|------|----------|-------------|
 | Frontend | 2048 | HTTP | React SPA served via nginx/Vite |
 | Backend API | 2047 | HTTP | Express REST API |
-| PostgreSQL | 5434 | TCP | Database (mapped from internal 5432) |
-| Redis | 6379 | TCP | Cache and session store |
+| PostgreSQL | 5434 | TCP | Database (mapped from internal 5432; bound to 127.0.0.1 only) |
+| Redis | 6379 | TCP | Cache and session store (bound to 127.0.0.1 only) |
 
 ---
 

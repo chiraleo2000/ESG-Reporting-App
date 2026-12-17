@@ -59,8 +59,11 @@ FROM node:26-alpine AS production
 
 WORKDIR /app
 
-# Install only production runtime dependencies
-RUN apk add --no-cache curl tini
+# Install only production runtime dependencies (and pick up Alpine security fixes).
+# npm/npx are not needed at runtime (CMD is plain node); removing them also drops the
+# vulnerable `tar` bundled inside npm from the final image.
+RUN apk upgrade --no-cache && apk add --no-cache curl tini && \
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \

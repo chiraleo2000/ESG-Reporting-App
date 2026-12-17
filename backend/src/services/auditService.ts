@@ -1,5 +1,5 @@
 import { db } from '../config/database';
-import { cacheGet, cacheSet, cacheDel } from '../config/redis';
+import { cacheGet, cacheSet } from '../config/redis';
 import { logger } from '../utils/logger';
 import { generateId } from '../utils/helpers';
 
@@ -57,8 +57,7 @@ export async function createAuditLog(
   entityType: string,
   entityId: string,
   details: Record<string, any>,
-  ipAddress?: string,
-  userAgent?: string
+  client: { ipAddress?: string; userAgent?: string } = {}
 ): Promise<string> {
   return logSecurityEvent({
     projectId,
@@ -67,8 +66,8 @@ export async function createAuditLog(
     entityType,
     entityId,
     details,
-    ipAddress,
-    userAgent,
+    ipAddress: client.ipAddress,
+    userAgent: client.userAgent,
   });
 }
 
@@ -376,7 +375,7 @@ export async function exportToCSV(
     log.entity_type,
     log.entity_id,
     log.ip_address || '',
-    JSON.stringify(log.details).replace(/"/g, '""'),
+    JSON.stringify(log.details).replaceAll('"', '""'),
   ]);
 
   const csvContent = [

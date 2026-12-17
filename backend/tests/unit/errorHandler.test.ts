@@ -22,7 +22,7 @@ describe('Error Classes', () => {
     expect(err.statusCode).toBe(418);
     expect(err.code).toBe('TEA');
     expect(err.isOperational).toBe(true);
-    expect(err instanceof Error).toBe(true);
+    expect(err).toBeInstanceOf(Error);
   });
 
   it('BadRequestError should be 400', () => {

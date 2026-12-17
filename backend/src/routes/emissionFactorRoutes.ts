@@ -13,6 +13,8 @@ const router = Router();
 
 router.use(authenticate);
 
+router.get('/', asyncHandler(emissionFactorController.listEmissionFactors));
+
 router.post(
   '/serpapi/lookup',
   validate(serpAPILookupSchema),
@@ -32,6 +34,7 @@ router.get(
 router.put(
   '/grid/override',
   validate(gridEFOverrideSchema),
+  authorizeProjectMember('editor', 'projectId'),
   asyncHandler(emissionFactorController.overrideGridEF)
 );
 
@@ -55,6 +58,7 @@ router.get(
 router.put(
   '/precursor/override',
   validate(precursorFactorOverrideSchema),
+  authorizeProjectMember('editor', 'projectId'),
   asyncHandler(emissionFactorController.overridePrecursorFactor)
 );
 

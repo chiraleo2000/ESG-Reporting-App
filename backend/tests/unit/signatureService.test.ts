@@ -2,7 +2,7 @@
  * Signature Service Unit Tests
  * Tests generateSignature, verifySignature, validateSigningAuthority, generateCertificateData
  */
-import * as crypto from 'crypto';
+import * as crypto from 'node:crypto';
 
 jest.mock('../../src/config/database', () => ({
   db: { query: jest.fn() },
@@ -40,7 +40,7 @@ describe('Signature Service', () => {
           nonce: expect.any(String),
         }),
       }));
-      expect(result.hash.length).toBe(64); // SHA-256 hex = 64 chars
+      expect(result.hash).toHaveLength(64); // SHA-256 hex = 64 chars
     });
 
     it('should produce different signatures for different data', async () => {

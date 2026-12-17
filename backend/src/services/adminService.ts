@@ -20,6 +20,7 @@ import {
   getPasswordPolicy,
   getSessionRuntime,
 } from '../config/runtimeSettings';
+import { invalidateUserStatus } from '../config/userStatusCache';
 import { hashPassword } from '../middleware/auth';
 import { BadRequestError, ConflictError, NotFoundError } from '../middleware/errorHandler';
 import { generateId } from '../utils/helpers';
@@ -90,7 +91,10 @@ async function timed(fn: () => Promise<unknown>): Promise<{ ok: boolean; latency
 
 /** Error text without connection strings, hosts or credentials. */
 export function safeError(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
+  let raw: string;
+  if (error instanceof Error) raw = error.message;
+  else if (typeof error === 'string' || typeof error === 'number') raw = String(error);
+  else raw = 'Unknown error';
   return raw
     .replaceAll(/\b[a-z][a-z0-9+.-]*:\/\/[^\s]+/gi, '[redacted-url]')
     .replaceAll(/(password|secret|token|key)=\S+/gi, '$1=[redacted]')
@@ -116,7 +120,10 @@ export async function getSystemHealth() {
       };
 
   const memory = process.memoryUsage();
-  const overall = database.status === 'up' ? (cache.status === 'down' ? 'degraded' : 'healthy') : 'unhealthy';
+  let overall: 'healthy' | 'degraded' | 'unhealthy' = 'unhealthy';
+  if (database.status === 'up') {
+    overall = cache.status === 'down' ? 'degraded' : 'healthy';
+  }
 
   return {
     status: overall,
@@ -298,13 +305,18 @@ export async function getCacheStats() {
  */
 export async function clearCache(scope: CacheScope): Promise<{ scope: CacheScope; deleted: number }> {
   const patterns = scope === 'all' ? Object.values(CACHE_SCOPES) : [CACHE_SCOPES[scope]];
-  let deleted = 0;
-  for (const pattern of patterns) {
-    const { keys } = await scanKeys(pattern, 100_000);
-    for (let i = 0; i < keys.length; i += 500) {
-      deleted += await redis.unlink(...keys.slice(i, i + 500));
-    }
-  }
+  const perPattern = await Promise.all(
+    patterns.map(async (pattern) => {
+      const { keys } = await scanKeys(pattern, 100_000);
+      const batches: string[][] = [];
+      for (let i = 0; i < keys.length; i += 500) {
+        batches.push(keys.slice(i, i + 500));
+      }
+      const counts = await Promise.all(batches.map((batch) => redis.unlink(...batch)));
+      return counts.reduce((sum, count) => sum + count, 0);
+    })
+  );
+  const deleted = perPattern.reduce((sum, count) => sum + count, 0);
   return { scope, deleted };
 }
 
@@ -325,6 +337,36 @@ function stripTrailingSlashes(value: string): string {
   return value.slice(0, end);
 }
 
+/** Build the models-listing URL and auth headers for the chosen provider. */
+export function buildLlmRequest(
+  provider: string,
+  baseUrl: string,
+  apiKey: string | null | undefined
+): { url: string; headers: Record<string, string> } {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  switch (provider) {
+    case 'openai':
+      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+      return { url: `${baseUrl || 'https://api.openai.com/v1'}/models`, headers };
+    case 'azure':
+      if (!baseUrl) throw new BadRequestError('Azure OpenAI requires a base URL (your resource endpoint).');
+      if (apiKey) headers['api-key'] = apiKey;
+      return { url: `${baseUrl}/openai/models?api-version=2024-10-21`, headers };
+    case 'ollama':
+      return { url: `${baseUrl || 'http://localhost:11434'}/api/tags`, headers };
+    default:
+      if (!baseUrl) throw new BadRequestError('A base URL is required for a custom provider.');
+      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+      return { url: `${baseUrl}/models`, headers };
+  }
+}
+
+function describeLlmHttpFailure(status: number): string {
+  return status === 401 || status === 403
+    ? `The provider rejected the credentials (HTTP ${status}).`
+    : `The provider answered with HTTP ${status}.`;
+}
+
 export async function testLlmConnection(input: LlmTestInput = {}) {
   const saved = (await getSection('llm')) as {
     provider: string;
@@ -335,29 +377,13 @@ export async function testLlmConnection(input: LlmTestInput = {}) {
   if (provider === 'none') {
     throw new BadRequestError('No LLM provider is configured. Choose a provider first.');
   }
-  const apiKey = input.apiKey ? input.apiKey : await getLlmApiKey();
   const baseUrl = stripTrailingSlashes((input.baseUrl ?? saved.baseUrl ?? '').trim());
+  // The stored key is only ever sent to the stored endpoint: testing a different base URL
+  // must come with its own key, otherwise the saved secret could be exfiltrated (SSRF).
+  const savedBaseUrl = stripTrailingSlashes((saved.baseUrl ?? '').trim());
+  const apiKey = input.apiKey || (baseUrl === savedBaseUrl ? await getLlmApiKey() : null);
 
-  let url: string;
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  switch (provider) {
-    case 'openai':
-      url = `${baseUrl || 'https://api.openai.com/v1'}/models`;
-      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-      break;
-    case 'azure':
-      if (!baseUrl) throw new BadRequestError('Azure OpenAI requires a base URL (your resource endpoint).');
-      url = `${baseUrl}/openai/models?api-version=2024-10-21`;
-      if (apiKey) headers['api-key'] = apiKey;
-      break;
-    case 'ollama':
-      url = `${baseUrl || 'http://localhost:11434'}/api/tags`;
-      break;
-    default:
-      if (!baseUrl) throw new BadRequestError('A base URL is required for a custom provider.');
-      url = `${baseUrl}/models`;
-      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-  }
+  const { url, headers } = buildLlmRequest(provider, baseUrl, apiKey);
 
   if (!/^https?:\/\//i.test(url)) {
     throw new BadRequestError('Base URL must start with http:// or https://');
@@ -370,6 +396,7 @@ export async function testLlmConnection(input: LlmTestInput = {}) {
   try {
     const response = await fetch(url, {
       headers,
+      redirect: 'error', // never follow redirects (keeps credentials and probes on the target host)
       signal: AbortSignal.timeout(Math.min(saved.timeoutMs || 10_000, 15_000)),
     });
     const latencyMs = Date.now() - start;
@@ -379,10 +406,7 @@ export async function testLlmConnection(input: LlmTestInput = {}) {
         provider,
         latencyMs,
         status: response.status,
-        message:
-          response.status === 401 || response.status === 403
-            ? 'The provider rejected the credentials (HTTP ' + response.status + ').'
-            : `The provider answered with HTTP ${response.status}.`,
+        message: describeLlmHttpFailure(response.status),
       };
     }
     let modelCount: number | null = null;
@@ -392,13 +416,14 @@ export async function testLlmConnection(input: LlmTestInput = {}) {
     } catch {
       /* non-JSON success body is fine */
     }
+    const modelSuffix = modelCount === null ? '' : ` (${modelCount} models available)`;
     return {
       ok: true,
       provider,
       latencyMs,
       status: response.status,
       modelCount,
-      message: `Connected in ${latencyMs} ms${modelCount === null ? '' : ` (${modelCount} models available)`}`,
+      message: `Connected in ${latencyMs} ms${modelSuffix}`,
     };
   } catch (error) {
     logger.warn('LLM connection test failed', { provider, error: safeError(error) });
@@ -635,6 +660,8 @@ export async function updateUserAccess(
     'UPDATE users SET role = $1, is_active = $2, updated_at = NOW() WHERE id = $3',
     [nextRole, nextActive, targetId]
   );
+  // Make the change effective for already-issued access tokens right away.
+  invalidateUserStatus(targetId);
 
   if (!nextActive) {
     try {

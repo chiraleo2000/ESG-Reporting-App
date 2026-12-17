@@ -1,11 +1,11 @@
 import { Request, Response } from 'express';
 import { db } from '../config/database';
 import { redisClient as redis } from '../config/redis';
-import { generateId, roundTo } from '../utils/helpers';
+import { generateId } from '../utils/helpers';
 import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as reportService from '../services/reportService';
-import type { ReportStandard, ReportStatus, AuditAction } from '../types';
+import type { ReportStandard, AuditAction } from '../types';
 import { buildPagination } from '../utils/response';
 
 // Audit log helper
@@ -28,6 +28,18 @@ async function logAudit(
   }
 }
 
+/**
+ * Resolve the report id and its project for both route shapes: nested
+ * (/projects/:projectId/reports/:reportId) and flat (/reports/:id), where the
+ * project is resolved from the report row by uthorizeEntityProjectMember.
+ */
+function reportRefs(req: Request): { projectId: string; reportId: string } {
+  const params = req.params as Record<string, string>;
+  return {
+    projectId: params.projectId ?? req.projectId ?? '',
+    reportId: params.reportId ?? params.id,
+  };
+}
 /** report_status enum value stored for a freshly generated report awaiting review (there is no 'generated' enum value). */
 const GENERATED_STATUS = 'pending_review';
 
@@ -198,8 +210,8 @@ export async function generateBatchReports(req: Request, res: Response): Promise
     });
   }
 
-  // Generate each report
-  for (const standard of validStandards) {
+  // Generate each report (independent per standard; results are collected in input order)
+  const outcomes = await Promise.all(validStandards.map(async (standard) => {
     try {
       const reportId = generateId();
       const reportData = await reportService.generateReportData(projectId, standard, options);
@@ -228,18 +240,30 @@ export async function generateBatchReports(req: Request, res: Response): Promise
         ]
       );
 
-      results.generated.push({
-        id: reportId,
-        standard,
-        status: validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
-        warnings: validation.warnings,
-        errors: validation.errors,
-      });
+      return {
+        generated: {
+          id: reportId,
+          standard,
+          status: validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
+          warnings: validation.warnings,
+          errors: validation.errors,
+        },
+      };
     } catch (error: any) {
-      results.errors.push({
-        standard,
-        error: error.message,
-      });
+      return {
+        failed: {
+          standard,
+          error: error.message,
+        },
+      };
+    }
+  }));
+
+  for (const outcome of outcomes) {
+    if ('generated' in outcome) {
+      results.generated.push(outcome.generated);
+    } else {
+      results.errors.push(outcome.failed);
     }
   }
 
@@ -303,7 +327,10 @@ export async function getReports(req: Request, res: Response): Promise<void> {
 
   params.push(Number(limit), offset);
   const result = await db.query(
-    `SELECT r.*, u.name as generated_by_name
+    `SELECT r.id, r.name, r.standard, r.reporting_year, r.format, r.status, r.validation_warnings,
+            r.validation_errors, r.signed_at, r.signed_by, r.created_at, r.updated_at,
+            (r.report_data->'emissions'->>'total') AS emissions_total,
+            u.name as generated_by_name
      FROM reports r
      LEFT JOIN users u ON r.generated_by = u.id
      ${whereClause}
@@ -316,6 +343,9 @@ export async function getReports(req: Request, res: Response): Promise<void> {
     success: true,
     data: result.rows.map((row) => ({
       id: row.id,
+      name: row.name,
+      reportingYear: row.reporting_year,
+      emissionsTotal: row.emissions_total === null || row.emissions_total === undefined ? null : Number(row.emissions_total),
       standard: row.standard,
       format: row.format,
       status: row.status,
@@ -335,7 +365,7 @@ export async function getReports(req: Request, res: Response): Promise<void> {
  * Get a single report
  */
 export async function getReport(req: Request, res: Response): Promise<void> {
-  const { projectId, reportId } = (req.params as Record<string, string>);
+  const { projectId, reportId } = reportRefs(req);
 
   const result = await db.query(
     `SELECT r.*, u.name as generated_by_name, s.name as signed_by_name
@@ -376,7 +406,7 @@ export async function getReport(req: Request, res: Response): Promise<void> {
  * Download report file
  */
 export async function downloadReport(req: Request, res: Response): Promise<void> {
-  const { projectId, reportId } = (req.params as Record<string, string>);
+  const { projectId, reportId } = reportRefs(req);
 
   const result = await db.query(
     `SELECT r.*, p.name as project_name
@@ -408,7 +438,7 @@ export async function downloadReport(req: Request, res: Response): Promise<void>
  * Update report status
  */
 export async function updateReportStatus(req: Request, res: Response): Promise<void> {
-  const { projectId, reportId } = (req.params as Record<string, string>);
+  const { projectId, reportId } = reportRefs(req);
   const userId = req.user!.id;
   const { status } = req.body;
 
@@ -439,7 +469,7 @@ export async function updateReportStatus(req: Request, res: Response): Promise<v
  * Regenerate a report
  */
 export async function regenerateReport(req: Request, res: Response): Promise<void> {
-  const { projectId, reportId } = (req.params as Record<string, string>);
+  const { projectId, reportId } = reportRefs(req);
   const userId = req.user!.id;
   const { options } = req.body;
 
@@ -509,7 +539,7 @@ export async function regenerateReport(req: Request, res: Response): Promise<voi
  * Delete a report
  */
 export async function deleteReport(req: Request, res: Response): Promise<void> {
-  const { projectId, reportId } = (req.params as Record<string, string>);
+  const { projectId, reportId } = reportRefs(req);
   const userId = req.user!.id;
 
   // Check if report is signed
@@ -594,7 +624,10 @@ export async function getReportRequirements(req: Request, res: Response): Promis
  */
 export async function batchGenerateReports(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
-  const { projectId, standards, format, options } = req.body;
+  const { projectId, standards, options } = req.body;
+  // The validated body carries `formats` (array); older clients send a single `format`.
+  const formats: string[] =
+    Array.isArray(req.body.formats) && req.body.formats.length > 0 ? req.body.formats : [req.body.format || 'pdf'];
 
   if (!projectId) {
     throw new BadRequestError('Project ID is required');
@@ -610,10 +643,10 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
     id: batchId,
     projectId,
     standards,
-    format: format || 'pdf',
+    formats,
     status: 'processing',
     progress: 0,
-    totalReports: standards.length,
+    totalReports: standards.length * formats.length,
     generatedReports: 0,
     errors: [] as any[],
     createdAt: new Date().toISOString(),
@@ -633,21 +666,29 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
   }
 
   const project = projectResult.rows[0];
-  const validStandards = standards.filter((s: string) => parseStandards(project.reporting_standards).includes(s));
+  // Standards match the project's own list case-insensitively (the request enum is upper-case,
+  // projects store whichever spelling they were created with); the project's spelling is used.
+  const projectStandards = parseStandards(project.reporting_standards);
+  const validStandards = standards.flatMap((s: string) => {
+    const match = projectStandards.find((p) => p.toLowerCase() === String(s).toLowerCase());
+    return match ? [match as ReportStandard] : [];
+  });
+  const tasks = validStandards.flatMap((standard) => formats.map((format) => ({ standard, format })));
 
   const results = {
     generated: [] as any[],
     errors: [] as any[],
   };
 
-  // Generate each report
-  for (let i = 0; i < validStandards.length; i++) {
-    const standard = validStandards[i];
+  // Generate each report (independent per standard; results are collected in input order)
+  const outcomes = await Promise.all(tasks.map(async ({ standard, format }, i) => {
+    let generatedEntry: { id: string; standard: string; format: string } | undefined;
+    let failedEntry: { standard: string; format: string; error: string } | undefined;
     try {
       const reportId = generateId();
       const reportData = await reportService.generateReportData(projectId, standard, options);
       const validation = await reportService.validateReportData(reportData, standard);
-      const files = await reportService.generateReportFiles(reportData, format || 'pdf', standard);
+      const files = await reportService.generateReportFiles(reportData, format, standard);
 
       await db.query(
         `INSERT INTO reports (
@@ -656,7 +697,7 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
         [
-          reportId, projectId, reportName(project, standard), standard, project.reporting_year, format || 'pdf',
+          reportId, projectId, reportName(project, standard), standard, project.reporting_year, format,
           validation.errors.length > 0 ? 'draft' : GENERATED_STATUS,
           JSON.stringify(reportData), files.filePath,
           JSON.stringify(validation.warnings), JSON.stringify(validation.errors),
@@ -664,15 +705,25 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
         ]
       );
 
-      results.generated.push({ id: reportId, standard });
+      generatedEntry = { id: reportId, standard, format };
 
       // Update batch progress
-      batchStatus.generatedReports = i + 1;
-      batchStatus.progress = Math.round(((i + 1) / standards.length) * 100);
+      batchStatus.generatedReports = Math.max(batchStatus.generatedReports, i + 1);
+      batchStatus.progress = Math.max(batchStatus.progress, Math.round(((i + 1) / batchStatus.totalReports) * 100));
       await redis.set(`batch:${batchId}`, JSON.stringify(batchStatus), 3600);
     } catch (error: any) {
-      results.errors.push({ standard, error: error.message });
-      batchStatus.errors.push({ standard, error: error.message });
+      failedEntry = { standard, format, error: error.message };
+    }
+    return { generatedEntry, failedEntry };
+  }));
+
+  for (const { generatedEntry, failedEntry } of outcomes) {
+    if (generatedEntry) {
+      results.generated.push(generatedEntry);
+    }
+    if (failedEntry) {
+      results.errors.push(failedEntry);
+      batchStatus.errors.push(failedEntry);
     }
   }
 
@@ -693,7 +744,7 @@ export async function batchGenerateReports(req: Request, res: Response): Promise
       batchId,
       ...results,
       summary: {
-        requested: standards.length,
+        requested: standards.length * formats.length,
         generated: results.generated.length,
         failed: results.errors.length,
       },
@@ -793,58 +844,5 @@ export async function getBatchManifest(req: Request, res: Response): Promise<voi
  * Get reports for a project (alias for getReports for route compatibility)
  */
 export async function getProjectReports(req: Request, res: Response): Promise<void> {
-  const { projectId } = (req.params as Record<string, string>);
-  const { standard, status, page = 1, limit = 20 } = req.query;
-  const offset = (Number(page) - 1) * Number(limit);
-
-  let whereClause = 'WHERE project_id = $1';
-  const params: any[] = [projectId];
-  let paramIndex = 2;
-
-  if (standard) {
-    whereClause += ` AND standard = $${paramIndex}`;
-    params.push(standard);
-    paramIndex++;
-  }
-
-  if (status) {
-    whereClause += ` AND status = $${paramIndex}`;
-    params.push(status);
-    paramIndex++;
-  }
-
-  const countResult = await db.query(
-    `SELECT COUNT(*) FROM reports ${whereClause}`,
-    params
-  );
-  const total = Number.parseInt(countResult.rows[0].count, 10);
-
-  params.push(Number(limit), offset);
-  const result = await db.query(
-    `SELECT r.*, u.name as generated_by_name
-     FROM reports r
-     LEFT JOIN users u ON r.generated_by = u.id
-     ${whereClause}
-     ORDER BY r.created_at DESC
-     LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
-    params
-  );
-
-  res.json({
-    success: true,
-    data: result.rows.map((row) => ({
-      id: row.id,
-      standard: row.standard,
-      format: row.format,
-      status: row.status,
-      validationWarnings: row.validation_warnings,
-      validationErrors: row.validation_errors,
-      generatedBy: row.generated_by_name,
-      signedAt: row.signed_at,
-      signedBy: row.signed_by,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    })),
-    pagination: buildPagination(Number(page), Number(limit), total),
-  });
+  return getReports(req, res);
 }

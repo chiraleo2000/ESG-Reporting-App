@@ -109,9 +109,10 @@ export const IconButton: React.FC<IconButtonProps> = ({
     <button
       className={clsx(baseStyles, variants[variant], sizes[size], className)}
       title={tooltip}
+      aria-label={props['aria-label'] ?? tooltip}
       {...props}
     >
-      <span className={iconSizes[size]}>{icon}</span>
+      <span className={iconSizes[size]} aria-hidden="true">{icon}</span>
     </button>
   );
 };

@@ -19,7 +19,6 @@ import {
   Download,
   Users,
   Building2,
-  Globe,
   Target,
   Bell,
   FileText,
@@ -126,6 +125,132 @@ const settingsNavItems: NavItem[] = [
   { name: 'Help & Support', path: '/help', icon: HelpCircle },
 ];
 
+const BADGE_CLASSES: Record<string, string> = {
+  New: 'bg-grass-100 text-grass-700 dark:bg-grass-900/30 dark:text-grass-400',
+  Beta: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
+  Live: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+};
+const DEFAULT_BADGE_CLASSES = 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400';
+
+interface NavItemComponentProps {
+  item: NavItem;
+  level?: number;
+  isActive: (path: string) => boolean;
+  expandedItems: string[];
+  toggleExpand: (path: string) => void;
+  sidebarCollapsed: boolean;
+  animationsEnabled: boolean;
+}
+
+const NavItemComponent: React.FC<NavItemComponentProps> = ({
+  item,
+  level = 0,
+  isActive,
+  expandedItems,
+  toggleExpand,
+  sidebarCollapsed,
+  animationsEnabled,
+}) => {
+  const Icon = item.icon;
+  const active = isActive(item.path);
+  const hasChildren = item.children && item.children.length > 0;
+  const isExpanded = expandedItems.includes(item.path);
+
+  return (
+    <div>
+      <NavLink 
+        to={hasChildren ? '#' : item.path}
+        onClick={(e) => {
+          if (hasChildren) {
+            e.preventDefault();
+            toggleExpand(item.path);
+          }
+        }}
+      >
+        <motion.div
+          className={`nav-item group relative ${active ? 'active' : ''} ${level > 0 ? 'ml-4 pl-4 border-l-2 border-grass-200 dark:border-earth-600' : ''}`}
+          whileHover={animationsEnabled ? { x: 4 } : undefined}
+          whileTap={animationsEnabled ? { scale: 0.98 } : undefined}
+        >
+          <Icon className={`w-5 h-5 flex-shrink-0 ${active ? '' : 'group-hover:text-grass-600'}`} />
+          
+          <AnimatePresence>
+            {!sidebarCollapsed && (
+              <motion.span
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                className="whitespace-nowrap flex-1"
+              >
+                {item.name}
+              </motion.span>
+            )}
+          </AnimatePresence>
+
+          {item.badge && !sidebarCollapsed && (
+              <span className={`ml-auto text-[10px] px-2 py-0.5 rounded-full font-medium
+                ${BADGE_CLASSES[item.badge] ?? DEFAULT_BADGE_CLASSES}`}
+              >
+              {item.badge}
+            </span>
+          )}
+
+          {hasChildren && !sidebarCollapsed && (
+            <motion.div
+              animate={{ rotate: isExpanded ? 180 : 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <ChevronDown className="w-4 h-4 text-earth-400" />
+            </motion.div>
+          )}
+
+          {/* Tooltip for collapsed state */}
+          {sidebarCollapsed && (
+            <div className="absolute left-full ml-3 px-3 py-2 bg-earth-800 text-white 
+                          text-sm rounded-lg opacity-0 invisible group-hover:opacity-100 
+                          group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
+              {item.name}
+              {item.badge && (
+                <span className="ml-2 badge-grass text-[10px]">{item.badge}</span>
+              )}
+            </div>
+          )}
+        </motion.div>
+      </NavLink>
+
+      {/* Children */}
+      <AnimatePresence>
+        {hasChildren && isExpanded && !sidebarCollapsed && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            {item.children!.map((child) => (
+              <NavLink key={child.path} to={child.path}>
+                <motion.div
+                  className={`nav-item group ml-6 pl-4 border-l-2 ${
+                    isActive(child.path) 
+                      ? 'border-grass-500 bg-grass-50 dark:bg-grass-900/20' 
+                      : 'border-earth-200 dark:border-earth-700'
+                  }`}
+                  whileHover={animationsEnabled ? { x: 2 } : undefined}
+                >
+                  <span className={`text-sm ${isActive(child.path) ? 'text-grass-700 dark:text-grass-400 font-medium' : 'text-earth-600 dark:text-earth-400'}`}>
+                    {child.name}
+                  </span>
+                </motion.div>
+              </NavLink>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
 export const Sidebar: React.FC = () => {
   const { sidebarCollapsed, toggleSidebar, animationsEnabled } = useThemeStore();
   const { user } = useAppStore();
@@ -148,109 +273,7 @@ export const Sidebar: React.FC = () => {
     );
   };
 
-  const NavItemComponent: React.FC<{ item: NavItem; level?: number }> = ({ item, level = 0 }) => {
-    const Icon = item.icon;
-    const active = isActive(item.path);
-    const hasChildren = item.children && item.children.length > 0;
-    const isExpanded = expandedItems.includes(item.path);
-
-    return (
-      <div>
-        <NavLink 
-          to={hasChildren ? '#' : item.path}
-          onClick={(e) => {
-            if (hasChildren) {
-              e.preventDefault();
-              toggleExpand(item.path);
-            }
-          }}
-        >
-          <motion.div
-            className={`nav-item group relative ${active ? 'active' : ''} ${level > 0 ? 'ml-4 pl-4 border-l-2 border-grass-200 dark:border-earth-600' : ''}`}
-            whileHover={animationsEnabled ? { x: 4 } : undefined}
-            whileTap={animationsEnabled ? { scale: 0.98 } : undefined}
-          >
-            <Icon className={`w-5 h-5 flex-shrink-0 ${active ? '' : 'group-hover:text-grass-600'}`} />
-            
-            <AnimatePresence>
-              {!sidebarCollapsed && (
-                <motion.span
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -10 }}
-                  className="whitespace-nowrap flex-1"
-                >
-                  {item.name}
-                </motion.span>
-              )}
-            </AnimatePresence>
-
-            {item.badge && !sidebarCollapsed && (
-              <span className={`ml-auto text-[10px] px-2 py-0.5 rounded-full font-medium
-                ${item.badge === 'New' ? 'bg-grass-100 text-grass-700 dark:bg-grass-900/30 dark:text-grass-400' :
-                  item.badge === 'Beta' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
-                  item.badge === 'Live' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                  'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-400'}`}
-              >
-                {item.badge}
-              </span>
-            )}
-
-            {hasChildren && !sidebarCollapsed && (
-              <motion.div
-                animate={{ rotate: isExpanded ? 180 : 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <ChevronDown className="w-4 h-4 text-earth-400" />
-              </motion.div>
-            )}
-
-            {/* Tooltip for collapsed state */}
-            {sidebarCollapsed && (
-              <div className="absolute left-full ml-3 px-3 py-2 bg-earth-800 text-white 
-                            text-sm rounded-lg opacity-0 invisible group-hover:opacity-100 
-                            group-hover:visible transition-all duration-200 whitespace-nowrap z-50">
-                {item.name}
-                {item.badge && (
-                  <span className="ml-2 badge-grass text-[10px]">{item.badge}</span>
-                )}
-              </div>
-            )}
-          </motion.div>
-        </NavLink>
-
-        {/* Children */}
-        <AnimatePresence>
-          {hasChildren && isExpanded && !sidebarCollapsed && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              {item.children!.map((child) => (
-                <NavLink key={child.path} to={child.path}>
-                  <motion.div
-                    className={`nav-item group ml-6 pl-4 border-l-2 ${
-                      isActive(child.path) 
-                        ? 'border-grass-500 bg-grass-50 dark:bg-grass-900/20' 
-                        : 'border-earth-200 dark:border-earth-700'
-                    }`}
-                    whileHover={animationsEnabled ? { x: 2 } : undefined}
-                  >
-                    <span className={`text-sm ${isActive(child.path) ? 'text-grass-700 dark:text-grass-400 font-medium' : 'text-earth-600 dark:text-earth-400'}`}>
-                      {child.name}
-                    </span>
-                  </motion.div>
-                </NavLink>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    );
-  };
+  const navProps = { isActive, expandedItems, toggleExpand, sidebarCollapsed, animationsEnabled };
 
   return (
     <motion.aside
@@ -307,7 +330,7 @@ export const Sidebar: React.FC = () => {
             </p>
           )}
           {mainNavItems.map((item) => (
-            <NavItemComponent key={item.path} item={item} />
+            <NavItemComponent key={item.path} item={item} {...navProps} />
           ))}
         </div>
 
@@ -319,7 +342,7 @@ export const Sidebar: React.FC = () => {
             </p>
           )}
           {analyticsNavItems.map((item) => (
-            <NavItemComponent key={item.path} item={item} />
+            <NavItemComponent key={item.path} item={item} {...navProps} />
           ))}
         </div>
 
@@ -331,7 +354,7 @@ export const Sidebar: React.FC = () => {
             </p>
           )}
           {toolsItems.map((item) => (
-            <NavItemComponent key={item.path} item={item} />
+            <NavItemComponent key={item.path} item={item} {...navProps} />
           ))}
         </div>
       </nav>
@@ -339,7 +362,7 @@ export const Sidebar: React.FC = () => {
       {/* Bottom Navigation */}
       <div className="border-t border-earth-200 dark:border-earth-700 py-4 px-3 space-y-1">
         {settingsNavItems.slice(0, 2).map((item) => (
-          <NavItemComponent key={item.path} item={item} />
+          <NavItemComponent key={item.path} item={item} {...navProps} />
         ))}
       </div>
 

@@ -27,20 +27,20 @@ const OptionsForm: React.FC<{ options: DatabaseOptions; onSaved: (next: Database
   onSaved,
 }) => {
   const { addToast } = useToast();
-  const [timeout, setTimeoutText] = useState(String(options.statementTimeoutMs));
+  const [timeoutText, setTimeoutText] = useState(String(options.statementTimeoutMs));
   const [slow, setSlow] = useState(String(options.slowQueryThresholdMs));
   const [saving, setSaving] = useState(false);
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
 
-  const clientErrors = validateDatabaseOptions(timeout, slow);
+  const clientErrors = validateDatabaseOptions(timeoutText, slow);
   const errors = { ...serverErrors, ...clientErrors };
-  const dirty = timeout !== String(options.statementTimeoutMs) || slow !== String(options.slowQueryThresholdMs);
+  const dirty = timeoutText !== String(options.statementTimeoutMs) || slow !== String(options.slowQueryThresholdMs);
 
   const save = async () => {
     setSaving(true);
     setServerErrors({});
     const response = await adminApi.updateSection('database', {
-      statementTimeoutMs: Number(timeout),
+      statementTimeoutMs: Number(timeoutText),
       slowQueryThresholdMs: Number(slow),
     });
     setSaving(false);
@@ -62,7 +62,7 @@ const OptionsForm: React.FC<{ options: DatabaseOptions; onSaved: (next: Database
           inputMode="numeric"
           min={0}
           max={600000}
-          value={timeout}
+          value={timeoutText}
           error={dirty ? errors.statementTimeoutMs : serverErrors.statementTimeoutMs}
           hint="Cancel queries running longer than this. 0 = no limit."
           onChange={(event) => setTimeoutText(event.target.value)}
@@ -164,16 +164,15 @@ export const DatabaseSection: React.FC = () => {
             <KeyValue label="TLS">{connection.ssl ? 'Required' : 'Not required'}</KeyValue>
           </dl>
           {result && (
-            <p
-              role="status"
-              className={`mt-4 rounded-lg border px-3 py-2 text-sm ${
+            <output
+              className={`mt-4 block rounded-lg border px-3 py-2 text-sm ${
                 result.ok
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
                   : 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200'
               }`}
             >
               {result.message}
-            </p>
+            </output>
           )}
         </SectionCard>
 

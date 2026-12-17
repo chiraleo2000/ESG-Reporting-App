@@ -14,11 +14,12 @@ import {
 import { generateId } from '../utils/helpers';
 import { BadRequestError, UnauthorizedError, NotFoundError, ForbiddenError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
-import type { UserRole, AuthPayload } from '../types';
+import type { UserRole } from '../types';
 import * as mfa from '../services/mfaService';
 import { logSecurityEvent } from '../services/auditService';
 import { buildPagination } from '../utils/response';
 import { getMfaEnforcement } from '../config/runtimeSettings';
+import { invalidateUserStatus } from '../config/userStatusCache';
 
 interface User {
   id: string;
@@ -82,6 +83,18 @@ async function logAudit(
     );
   } catch (error) {
     logger.error('Failed to create audit log:', error);
+  }
+}
+
+/** Revoke every active refresh token of a user; failures are logged, never thrown. */
+async function revokeRefreshTokens(userId: string): Promise<void> {
+  try {
+    await db.query(
+      'UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
+      [userId]
+    );
+  } catch (error) {
+    logger.error('Failed to revoke refresh tokens:', error);
   }
 }
 
@@ -492,6 +505,8 @@ export async function logout(req: Request, res: Response): Promise<void> {
   }
 
   if (req.user) {
+    // A logged-out session must not be revivable through its refresh token.
+    await revokeRefreshTokens(req.user.userId);
     await logAudit(req.user.userId, 'LOGOUT', 'user', req.user.userId, {}, req);
   }
 
@@ -543,7 +558,18 @@ export async function getProfile(req: Request, res: Response): Promise<void> {
  */
 export async function updateProfile(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
-  const { name, company } = req.body;
+  const rawName: unknown = req.body?.name;
+  const rawCompany: unknown = req.body?.company;
+  const clean = (value: unknown, field: string, required: boolean): string | null => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== 'string') throw new BadRequestError(`${field} must be a string`);
+    const trimmed = value.trim();
+    if (required && trimmed.length === 0) throw new BadRequestError(`${field} cannot be empty`);
+    if (trimmed.length > 255) throw new BadRequestError(`${field} must be at most 255 characters`);
+    return trimmed;
+  };
+  const name = clean(rawName, 'name', true);
+  const company = clean(rawCompany, 'company', false);
 
   const result = await db.query(
     `UPDATE users SET name = COALESCE($1, name), organization = COALESCE($2, organization), updated_at = NOW()
@@ -601,6 +627,8 @@ export async function changePassword(req: Request, res: Response): Promise<void>
     [newPasswordHash, userId]
   );
 
+  // Existing refresh tokens (possibly held by whoever knew the old password) stop working.
+  await revokeRefreshTokens(userId);
   await logAudit(userId, 'UPDATE', 'user', userId, { action: 'password_change' }, req);
 
   res.json({
@@ -626,7 +654,7 @@ export async function getUsers(req: Request, res: Response): Promise<void> {
     paramIndex++;
   }
 
-  if (search) {
+  if (typeof search === 'string' && search) {
     whereClause += ` AND (name ILIKE $${paramIndex} OR email ILIKE $${paramIndex})`;
     params.push(`%${search}%`);
     paramIndex++;
@@ -674,6 +702,15 @@ export async function updateUser(req: Request, res: Response): Promise<void> {
 
   if (result.rows.length === 0) {
     throw new NotFoundError('User not found');
+  }
+
+  // Apply role / deactivation to already-issued access tokens immediately.
+  invalidateUserStatus(id);
+  if (isActive === false) {
+    await db.query(
+      'UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL',
+      [id]
+    );
   }
 
   await logAudit(req.user!.id, 'UPDATE', 'user', id, { role, isActive }, req);

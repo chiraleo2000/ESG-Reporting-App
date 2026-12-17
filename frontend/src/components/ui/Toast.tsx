@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion';
 import { clsx } from 'clsx';
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from 'lucide-react';
@@ -43,8 +43,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const contextValue = useMemo(() => ({ toasts, addToast, removeToast }), [toasts, addToast, removeToast]);
+
   return (
-    <ToastContext.Provider value={{ toasts, addToast, removeToast }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
       <ToastContainer />
     </ToastContext.Provider>
@@ -56,8 +58,7 @@ const ToastContainer: React.FC = () => {
   const { toasts } = useToast();
 
   return (
-    <div
-      role="region"
+    <section
       aria-label="Notifications"
       aria-live="polite"
       className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"
@@ -67,7 +68,7 @@ const ToastContainer: React.FC = () => {
           <ToastItem key={toast.id} toast={toast} />
         ))}
       </AnimatePresence>
-    </div>
+    </section>
   );
 };
 

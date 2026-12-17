@@ -1,17 +1,21 @@
 import { test, expect, Page } from '@playwright/test';
 import path from 'node:path';
+import { gotoWithRetry, setColorMode } from './helpers';
 
 /**
  * UX/UI screenshot tour.
  *
  * Visits every key page of the app (logged in as the demo admin) and saves a
- * full-page screenshot per page into test-reports/screenshots/<project>/ for
+ * screenshot per page (full page on desktop, viewport only on mobile) into test-reports/screenshots/<project>/ for
  * the desktop and mobile Playwright projects. Each step also asserts that the
  * page really rendered (right main tab selected, a heading is visible, no
  * crash screen, no bounce back to the login page).
  */
 
 const SHOT_ROOT = path.join(__dirname, '..', 'test-reports', 'screenshots');
+
+/** Mobile shots are viewport-only to keep the repository small; desktop shots are full page. */
+const isMobile = (testInfo: { project: { name: string } }) => testInfo.project.name === 'mobile';
 
 const pages: Array<{ slug: string; route: string; tab: string }> = [
   { slug: '01-dashboard', route: '/dashboard', tab: 'Home' },
@@ -43,7 +47,7 @@ const pages: Array<{ slug: string; route: string; tab: string }> = [
 ];
 
 async function loginAsDemoAdmin(page: Page) {
-  await page.goto('/login');
+  await gotoWithRetry(page, '/login');
   const signIn = page.getByRole('button', { name: /^sign in$/i }).first();
   if (await signIn.isVisible().catch(() => false)) await signIn.click();
   await expect(page.locator('input[type="email"]')).toBeVisible();
@@ -70,14 +74,14 @@ test.describe('UX/UI screenshot tour', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('login page renders the sign-in form', async ({ page }, testInfo) => {
-    await page.goto('/login');
+    await gotoWithRetry(page, '/login');
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]').first()).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeEnabled();
     await settle(page);
     await page.screenshot({
       path: path.join(SHOT_ROOT, testInfo.project.name, '00-login.png'),
-      fullPage: true,
+      fullPage: !isMobile(testInfo),
     });
   });
 
@@ -92,7 +96,7 @@ test.describe('UX/UI screenshot tour', () => {
         await settle(page);
         await page.screenshot({
           path: path.join(SHOT_ROOT, testInfo.project.name, `${entry.slug}.png`),
-          fullPage: true,
+          fullPage: !isMobile(testInfo),
         });
       });
     }
@@ -100,15 +104,16 @@ test.describe('UX/UI screenshot tour', () => {
 
   test('dashboard in dark mode', async ({ page }, testInfo) => {
     await loginAsDemoAdmin(page);
-    for (let i = 0; i < 3 && !(await page.locator('html.dark').count()); i++) {
-      await page.getByRole('button', { name: /theme/i }).click();
+    await setColorMode(page, 'dark');
+    try {
+      await expectHealthyPage(page, 'Home');
+      await settle(page);
+      await page.screenshot({
+        path: path.join(SHOT_ROOT, testInfo.project.name, '18-dashboard-dark.png'),
+        fullPage: !isMobile(testInfo),
+      });
+    } finally {
+      await setColorMode(page, 'light');
     }
-    await expect(page.locator('html.dark')).toHaveCount(1);
-    await expectHealthyPage(page, 'Home');
-    await settle(page);
-    await page.screenshot({
-      path: path.join(SHOT_ROOT, testInfo.project.name, '18-dashboard-dark.png'),
-      fullPage: true,
-    });
   });
 });

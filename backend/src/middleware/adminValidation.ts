@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ValidationError } from './errorHandler';
-import { ACCENT_PRESETS, SETTINGS_SECTIONS, themeSchema } from '../services/settingsService';
+import { SETTINGS_SECTIONS, themeSchema } from '../services/settingsService';
 import { ASSIGNABLE_ROLES, CACHE_SCOPES } from '../services/adminService';
 
 /** Parse with a Zod schema and raise the standard 422 validation error on failure. */
@@ -69,4 +69,4 @@ export const llmTestSchema = z
   })
   .strict();
 
-export { ACCENT_PRESETS };
+export { ACCENT_PRESETS } from '../services/settingsService';

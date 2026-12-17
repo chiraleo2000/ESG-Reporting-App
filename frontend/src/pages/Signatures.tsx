@@ -94,7 +94,7 @@ export const Signatures: React.FC = () => {
       </div>
 
       {error && <div role="alert" className="rounded-lg border border-error-500 bg-red-50 px-4 py-3 text-sm text-error-600">{error}</div>}
-      {notice && <div className="rounded-lg border border-sustain-500 bg-green-50 px-4 py-3 text-sm text-sustain-700">{notice}</div>}
+      {notice && <output className="block rounded-lg border border-sustain-500 bg-green-50 px-4 py-3 text-sm text-sustain-700 dark:bg-green-900/20 dark:text-green-200">{notice}</output>}
 
       <Card>
         <h2 className="mb-3 text-lg font-medium">Sign a report</h2>
@@ -103,7 +103,7 @@ export const Signatures: React.FC = () => {
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             <label className="text-sm">
-              Report
+              Report{' '}
               <select className="mt-1 w-full rounded-lg border border-earth-200 px-3 py-2 dark:border-earth-600 dark:bg-earth-900" value={reportId} onChange={(event) => setReportId(event.target.value)}>
                 <option value="">Choose a report</option>
                 {reports.map((report) => (
@@ -112,11 +112,11 @@ export const Signatures: React.FC = () => {
               </select>
             </label>
             <label className="text-sm">
-              Title
+              Title{' '}
               <input className="mt-1 w-full rounded-lg border border-earth-200 px-3 py-2 dark:border-earth-600 dark:bg-earth-900" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Sustainability lead" />
             </label>
             <label className="text-sm md:col-span-2">
-              Organization
+              Organization{' '}
               <input className="mt-1 w-full rounded-lg border border-earth-200 px-3 py-2 dark:border-earth-600 dark:bg-earth-900" value={organization} onChange={(event) => setOrganization(event.target.value)} />
             </label>
             <Button variant="primary" onClick={sign} disabled={!reportId}>Sign report</Button>

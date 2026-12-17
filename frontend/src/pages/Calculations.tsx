@@ -14,20 +14,19 @@ import {
   CheckCircle,
   Clock,
   Plus,
-  Settings,
-  Edit,
   Trash2,
   Save,
-  FileText,
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Input, Select, Toggle } from '@/components/ui/Input';
+import { Input, Select } from '@/components/ui/Input';
+import { FormMessage } from '@/components/ui/FormMessage';
 import { Badge, ScopeBadge } from '@/components/ui/Badge';
 import { projectsApi, calculationsApi, activitiesApi } from '@/lib/api';
 import { formatFactor, formatTonnes } from '@/lib/carbonFormat';
+import { downloadCsv } from '@/lib/download';
 
 const container = {
   hidden: { opacity: 0 },
@@ -346,6 +345,46 @@ export const Calculations: React.FC = () => {
     setCustomFactors(customFactors.filter((f) => f.id !== id));
   };
 
+  const [batchRunning, setBatchRunning] = useState(false);
+  const [batchMessage, setBatchMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const runBatchCalculation = async () => {
+    if (!selectedProject) return;
+    setBatchRunning(true);
+    setBatchMessage(null);
+    try {
+      const res = await calculationsApi.calculateAll(selectedProject);
+      if (res.success) {
+        setBatchMessage({ ok: true, text: 'Batch calculation completed. Totals have been refreshed.' });
+        await loadData();
+      } else {
+        setBatchMessage({ ok: false, text: res.error || 'Batch calculation failed.' });
+      }
+    } catch (err) {
+      setBatchMessage({ ok: false, text: err instanceof Error ? err.message : 'Batch calculation failed.' });
+    } finally {
+      setBatchRunning(false);
+    }
+  };
+
+  const handleExportResult = () => {
+    if (calculationResult === null) return;
+    const rows: Array<Array<string | number>> = [
+      ['Method', currentMethod?.name ?? selectedMethod],
+      ['Formula', resultBreakdown?.formula ?? ''],
+      ['Result (kgCO2e)', calculationResult],
+      ['Result (tCO2e)', calculationResult / 1000],
+      ...(resultBreakdown?.steps ?? []).map((step: string) => ['Step', step]),
+    ];
+    downloadCsv(`calculation-${selectedMethod}.csv`, rows);
+  };
+
+  const handleExportHistory = () => {
+    downloadCsv('calculation-history.csv', [
+      ['Name', 'Project', 'Method', 'Result', 'Unit', 'Calculated at'],
+      ...calculationHistory.map((h) => [h.name, h.project, h.method, h.result, h.resultUnit, h.calculatedAt]),
+    ]);
+  };
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -370,13 +409,9 @@ export const Calculations: React.FC = () => {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExportHistory} disabled={calculationHistory.length === 0}>
             <Download className="w-4 h-4" />
-            Export All
-          </Button>
-          <Button variant="outline" size="sm">
-            <Settings className="w-4 h-4" />
-            Settings
+            Export CSV
           </Button>
         </div>
       </motion.div>
@@ -453,7 +488,7 @@ export const Calculations: React.FC = () => {
                 title={currentMethod.name}
                 subtitle={currentMethod.description}
               />
-              <Button variant="ghost" size="sm" onClick={() => setShowFormulaDetails(!showFormulaDetails)}>
+              <Button variant="ghost" size="sm" aria-label={showFormulaDetails ? 'Hide formula details' : 'Show formula details'} aria-expanded={showFormulaDetails} onClick={() => setShowFormulaDetails(!showFormulaDetails)}>
                 {showFormulaDetails ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </Button>
             </div>
@@ -682,11 +717,7 @@ export const Calculations: React.FC = () => {
                     )}
 
                     <div className="flex gap-2 mt-5">
-                      <Button variant="outline" size="sm">
-                        <Save className="w-4 h-4" />
-                        Save
-                      </Button>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={handleExportResult}>
                         <Download className="w-4 h-4" />
                         Export
                       </Button>
@@ -803,8 +834,7 @@ export const Calculations: React.FC = () => {
                       <td className="text-xs text-earth-500">{factor.source}</td>
                       <td>
                         <div className="flex gap-1">
-                          <Button variant="ghost" size="sm"><Edit className="w-4 h-4" /></Button>
-                          <Button variant="ghost" size="sm" onClick={() => deleteCustomFactor(factor.id)}>
+                          <Button variant="ghost" size="sm" aria-label={`Delete ${factor.name}`} onClick={() => deleteCustomFactor(factor.id)}>
                             <Trash2 className="w-4 h-4 text-red-500" />
                           </Button>
                         </div>
@@ -866,7 +896,7 @@ export const Calculations: React.FC = () => {
                       <p className="text-xs text-earth-500">activities</p>
                     </Card>
                     <Card variant="default" padding="sm">
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Est. Total</p>
+                      <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Est. Total</p>
                       <p className="text-2xl font-bold font-mono tabular-nums text-teal-700 dark:text-teal-300 mt-1">
                         {formatTonnes(selectedBatchProject.estimatedEmissions)}
                       </p>
@@ -874,36 +904,14 @@ export const Calculations: React.FC = () => {
                     </Card>
                   </div>
 
-                  <div className="p-4 bg-earth-50 dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                    <h4 className="text-xs font-mono uppercase tracking-wider text-earth-500 mb-3">Batch Controls</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="flex items-center justify-between p-3 bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-                        <span className="text-sm text-earth-700 dark:text-earth-300">Use verified emission factors only</span>
-                        <Toggle checked={true} onChange={() => {}} />
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-                        <span className="text-sm text-earth-700 dark:text-earth-300">Include uncertainty analysis</span>
-                        <Toggle checked={false} onChange={() => {}} />
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-                        <span className="text-sm text-earth-700 dark:text-earth-300">Generate detailed breakdown</span>
-                        <Toggle checked={true} onChange={() => {}} />
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-white dark:bg-earth-900 rounded-lg border border-earth-200 dark:border-earth-700">
-                        <span className="text-sm text-earth-700 dark:text-earth-300">Auto-save to history</span>
-                        <Toggle checked={true} onChange={() => {}} />
-                      </div>
-                    </div>
-                  </div>
+                  {batchMessage && (
+                    <FormMessage ok={batchMessage.ok}>{batchMessage.text}</FormMessage>
+                  )}
 
                   <div className="flex justify-end gap-2">
-                    <Button variant="outline" size="sm">
-                      <FileText className="w-4 h-4" />
-                      Preview Calculations
-                    </Button>
-                    <Button variant="primary" size="sm">
+                    <Button variant="primary" size="sm" onClick={() => void runBatchCalculation()} disabled={batchRunning}>
                       <Play className="w-4 h-4" />
-                      Start Batch Calculation
+                      {batchRunning ? 'Calculating...' : 'Start Batch Calculation'}
                     </Button>
                   </div>
                 </>
@@ -927,7 +935,7 @@ export const Calculations: React.FC = () => {
               subtitle={`${calculationHistory.length} saved calculation runs`}
               action={
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" onClick={handleExportHistory} disabled={calculationHistory.length === 0}>
                     <Download className="w-4 h-4" />
                     Export All
                   </Button>

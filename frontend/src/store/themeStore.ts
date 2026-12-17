@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type Theme = 'light' | 'dark' | 'system';
-export type ThemeMode = Theme;
 export const ACCENT_COLORS = ['teal', 'ocean', 'forest', 'sunset', 'violet', 'rose'] as const;
 export type AccentColor = (typeof ACCENT_COLORS)[number];
 export type Density = 'compact' | 'comfortable' | 'spacious';
@@ -73,10 +72,10 @@ export const useThemeStore = create<ThemeState>()(
       setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
 
       setCompactMode: (compactMode) =>
-        set((state) => ({
-          compactMode,
-          density: compactMode ? 'compact' : state.density === 'compact' ? 'comfortable' : state.density,
-        })),
+        set((state) => {
+          if (compactMode) return { compactMode, density: 'compact' as const };
+          return { compactMode, density: state.density === 'compact' ? ('comfortable' as const) : state.density };
+        }),
 
       setAnimationsEnabled: (animationsEnabled) => set({ animationsEnabled }),
 
@@ -85,10 +84,12 @@ export const useThemeStore = create<ThemeState>()(
           const density = prefs.density ?? state.density;
           const theme = prefs.mode ?? state.theme;
           if (prefs.mode) applyTheme(theme);
+          let brandColor = state.brandColor;
+          if (prefs.brandColor !== undefined) brandColor = isHex(prefs.brandColor) ? prefs.brandColor : null;
           return {
             theme,
             accentColor: isAccent(prefs.accent) ? prefs.accent : state.accentColor,
-            brandColor: prefs.brandColor === undefined ? state.brandColor : isHex(prefs.brandColor) ? prefs.brandColor : null,
+            brandColor,
             density,
             compactMode: density === 'compact',
             animationsEnabled: prefs.animations ?? state.animationsEnabled,
@@ -137,7 +138,8 @@ export function applyAppearance(
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
   const brand = isHex(state.brandColor) ? state.brandColor : null;
-  root.dataset.accent = brand ? 'custom' : isAccent(state.accentColor) ? state.accentColor : 'teal';
+  const preset = isAccent(state.accentColor) ? state.accentColor : 'teal';
+  root.dataset.accent = brand ? 'custom' : preset;
   root.dataset.density = state.density ?? 'comfortable';
   root.dataset.motion = state.animationsEnabled === false ? 'reduced' : 'full';
   if (brand) root.style.setProperty('--brand', brand);

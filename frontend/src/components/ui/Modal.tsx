@@ -58,7 +58,7 @@ export const Modal: React.FC<ModalProps> = ({
 
     const focusTimer = window.setTimeout(() => {
       const autoFocus = dialogRef.current?.querySelector<HTMLElement>('[data-autofocus]');
-      const target = autoFocus ?? focusables().find((el) => !el.hasAttribute('data-modal-close')) ?? dialogRef.current;
+      const target = autoFocus ?? focusables().find((el) => el.dataset.modalClose === undefined) ?? dialogRef.current;
       target?.focus();
     }, 0);
 
@@ -76,7 +76,7 @@ export const Modal: React.FC<ModalProps> = ({
         return;
       }
       const first = items[0];
-      const last = items[items.length - 1];
+      const last = items.at(-1) ?? first;
       const active = document.activeElement;
       if (event.shiftKey && (active === first || active === dialogRef.current)) {
         event.preventDefault();

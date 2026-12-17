@@ -130,7 +130,7 @@ export const DataImport: React.FC = () => {
         </div>
       </div>
       {error && <div role="alert" className="rounded-lg border border-error-500 bg-red-50 px-4 py-3 text-sm text-error-600">{error}</div>}
-      {notice && <div className="rounded-lg border border-sustain-500 bg-green-50 px-4 py-3 text-sm">{notice}</div>}
+      {notice && <output className="block rounded-lg border border-sustain-500 bg-green-50 px-4 py-3 text-sm text-earth-800 dark:bg-green-900/20 dark:text-green-200">{notice}</output>}
       <Card>
         {!currentProject && <p className="text-sm text-earth-500">Select a project before uploading.</p>}
         {currentProject && (

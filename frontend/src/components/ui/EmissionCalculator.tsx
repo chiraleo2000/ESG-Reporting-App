@@ -396,6 +396,7 @@ export const QuickCalculatorWidget: React.FC<{
             const cat = categories.find((c) => c.id === e.target.value);
             if (cat) setCategory(cat);
           }}
+          aria-label="Emission category"
           className="select py-2 text-sm"
         >
           {categories.map((c) => (

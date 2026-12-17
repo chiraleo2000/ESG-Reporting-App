@@ -11,11 +11,8 @@ import {
   FileSpreadsheet,
   FileBadge,
   Eye,
-  Send,
   Trash2,
-  MoreVertical,
   Plus,
-  Settings,
   Leaf,
   Globe,
   Loader2,
@@ -24,14 +21,14 @@ import {
 } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button, IconButton } from '@/components/ui/Button';
-import { Badge, StatusBadge } from '@/components/ui/Badge';
+import { Badge } from '@/components/ui/Badge';
 import { Modal, ModalFooter } from '@/components/ui/Modal';
 import { EmptyReports } from '@/components/ui/EmptyState';
-import { Input, Select, Checkbox, Toggle } from '@/components/ui/Input';
+import { Input, Select, Checkbox } from '@/components/ui/Input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
 import { Progress } from '@/components/ui/Progress';
-import { projectsApi, reportsApi, calculationsApi } from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
+import { projectsApi, reportsApi } from '@/lib/api';
+
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
 // Reporting standards
@@ -97,7 +94,6 @@ interface Project {
 }
 
 export const Reports: React.FC = () => {
-  const { user } = useAuthStore();
 
   // State
   const [reports, setReports] = useState<Report[]>([]);
@@ -108,6 +104,12 @@ export const Reports: React.FC = () => {
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [selectedReportType, setSelectedReportType] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('all');
+  const [viewReport, setViewReport] = useState<Report | null>(null);
+  const [viewDetail, setViewDetail] = useState<{
+    emissions?: { scope1?: number; scope2?: number; scope3?: number; total?: number };
+    warnings: string[];
+  } | null>(null);
+  const [viewLoading, setViewLoading] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -134,6 +136,8 @@ export const Reports: React.FC = () => {
   const mapReportStatus = (status: string): ReportStatus => {
     switch (status?.toLowerCase()) {
       case 'generated':
+      case 'pending_review':
+      case 'approved':
       case 'signed':
       case 'completed':
         return 'completed';
@@ -170,7 +174,7 @@ export const Reports: React.FC = () => {
             if (reportsResponse.success && reportsResponse.data) {
               const projectReports = (reportsResponse.data as any[]).map((r: any) => ({
                 id: r.id,
-                name: `${r.standard?.toUpperCase() || 'GHG'} Report - ${project.name}`,
+                name: r.name || `${r.standard?.toUpperCase() || 'GHG'} Report - ${project.name}`,
                 type: r.standard || 'GHG Inventory Report',
                 standard: r.standard,
                 projectId: project.id,
@@ -179,7 +183,7 @@ export const Reports: React.FC = () => {
                 status: mapReportStatus(r.status),
                 createdAt: r.createdAt,
                 completedAt: r.signedAt,
-                emissions: r.reportData?.totals?.total,
+                emissions: r.emissionsTotal ?? r.reportData?.emissions?.total ?? undefined,
               }));
               allReports.push(...projectReports);
             }
@@ -187,7 +191,7 @@ export const Reports: React.FC = () => {
             console.warn(`Failed to load reports for project ${project.id}:`, projErr);
           }
         }
-        setReports(allReports.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
+        setReports(allReports.toSorted((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
       }
     } catch (err) {
       setError('Failed to load data');
@@ -257,21 +261,58 @@ export const Reports: React.FC = () => {
   };
 
   const handleDownloadReport = async (report: Report) => {
+    setError(null);
     try {
       const response = await reportsApi.download(report.id, report.format.toLowerCase());
-      if (response.ok) {
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${report.name}.${report.format.toLowerCase()}`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
+      if (!response.ok) {
+        let message = `Download failed (HTTP ${response.status})`;
+        try {
+          const body = await response.json();
+          const apiMessage = body?.error?.message ?? body?.error ?? body?.message;
+          if (typeof apiMessage === 'string') message = apiMessage;
+          if (response.status === 403 && /MFA/i.test(message)) {
+            message =
+              'Downloading reports requires two-factor authentication. Enable MFA under Security, sign in again, and retry.';
+          }
+        } catch {
+          /* non-JSON error body */
+        }
+        setError(message);
+        return;
       }
+      const blob = await response.blob();
+      const url = globalThis.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${report.name}.${report.format.toLowerCase()}`;
+      document.body.appendChild(a);
+      a.click();
+      globalThis.URL.revokeObjectURL(url);
+      a.remove();
     } catch (err) {
       console.error('Failed to download report:', err);
+      setError('Failed to download the report. Check your connection and try again.');
+    }
+  };
+
+  const handleViewReport = async (report: Report) => {
+    setViewReport(report);
+    setViewDetail(null);
+    setViewLoading(true);
+    try {
+      const response = await reportsApi.getById(report.id);
+      if (response.success && response.data) {
+        const data = response.data as any;
+        const warnings: unknown[] = Array.isArray(data.validationWarnings) ? data.validationWarnings : [];
+        setViewDetail({
+          emissions: data.reportData?.emissions,
+          warnings: warnings.map((w: any) => (typeof w === 'string' ? w : (w?.message ?? JSON.stringify(w)))),
+        });
+      }
+    } catch (err) {
+      console.error('Failed to load report details:', err);
+    } finally {
+      setViewLoading(false);
     }
   };
 
@@ -288,8 +329,8 @@ export const Reports: React.FC = () => {
         setError(response.error || 'Failed to delete report');
       }
     } catch (err) {
-      // If API fails, still remove from local state for now
-      setReports(prev => prev.filter(r => r.id !== reportId));
+      // Do not pretend the report was removed: it still exists on the server.
+      setError('Failed to delete report');
       console.error('Failed to delete report:', err);
     }
   };
@@ -362,6 +403,7 @@ export const Reports: React.FC = () => {
           <IconButton
             icon={<RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />}
             variant="outline"
+            tooltip="Refresh reports"
             onClick={() => void loadData()}
             disabled={loading}
           />
@@ -396,6 +438,7 @@ export const Reports: React.FC = () => {
               padding="sm"
               hover
               className="cursor-pointer"
+              ariaLabel={`Generate a ${standard.name} report`}
               onClick={() => {
                 setFormData(prev => ({ ...prev, standard: standard.id }));
                 setSelectedReportType('compliance');
@@ -473,14 +516,16 @@ export const Reports: React.FC = () => {
             />
 
             <TabsContent value={activeTab} forceMount className="mt-0">
-              {loading ? (
+              {loading && (
                 <div className="flex items-center justify-center py-12">
                   <Loader2 className="w-8 h-8 animate-spin text-grass-600" />
                   <span className="ml-2 text-earth-500">Loading reports...</span>
                 </div>
-              ) : filteredReports.length === 0 ? (
+              )}
+              {!loading && filteredReports.length === 0 && (
                 <EmptyReports onGenerate={() => setShowGenerateModal(true)} />
-              ) : (
+              )}
+              {!loading && filteredReports.length > 0 && (
                 <div className="divide-y divide-earth-200 dark:divide-earth-700">
                   {filteredReports.map((report) => {
                     const status = statusConfig[report.status];
@@ -541,26 +586,30 @@ export const Reports: React.FC = () => {
                           </div>
 
                           <div className="flex items-center gap-1">
+                            {/* Drafts (required fields missing) can be opened to read the validation notes. */}
+                            {(report.status === 'completed' || report.status === 'pending') && (
+                              <IconButton
+                                icon={<Eye className="w-4 h-4" />}
+                                variant="ghost"
+                                size="sm"
+                                tooltip={`View ${report.name}`}
+                                onClick={() => void handleViewReport(report)}
+                              />
+                            )}
                             {report.status === 'completed' && (
-                              <>
-                                <IconButton
-                                  icon={<Eye className="w-4 h-4" />}
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => {/* View report */}}
-                                />
-                                <IconButton
-                                  icon={<Download className="w-4 h-4" />}
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => void handleDownloadReport(report)}
-                                />
-                              </>
+                              <IconButton
+                                icon={<Download className="w-4 h-4" />}
+                                variant="ghost"
+                                size="sm"
+                                tooltip={`Download ${report.name}`}
+                                onClick={() => void handleDownloadReport(report)}
+                              />
                             )}
                             <IconButton
                               icon={<Trash2 className="w-4 h-4" />}
                               variant="ghost"
                               size="sm"
+                              tooltip={`Delete ${report.name}`}
                               onClick={() => void handleDeleteReport(report.id)}
                             />
                           </div>
@@ -574,6 +623,92 @@ export const Reports: React.FC = () => {
           </Tabs>
         </Card>
       </motion.div>
+
+      {/* View Report Modal */}
+      <Modal
+        isOpen={Boolean(viewReport)}
+        onClose={() => setViewReport(null)}
+        title={viewReport?.name ?? 'Report'}
+        size="lg"
+      >
+        {viewReport && (
+          <div className="space-y-5" data-testid="report-details">
+            <dl className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Project</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">{viewReport.projectName ?? 'Unknown'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Standard</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">
+                  {reportingStandards.find((s) => s.id === viewReport.standard)?.name ?? viewReport.standard ?? 'GHG Protocol'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Format</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">{viewReport.format}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Generated</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">
+                  {new Date(viewReport.createdAt).toLocaleString()}
+                </dd>
+              </div>
+              {viewReport.emissions !== undefined && (
+                <div>
+                  <dt className="text-xs text-earth-500 dark:text-earth-400">Total emissions</dt>
+                  <dd className="font-medium text-earth-800 dark:text-earth-100">
+                    {(viewReport.emissions / 1000).toFixed(2)} tCO₂e
+                  </dd>
+                </div>
+              )}
+            </dl>
+            {viewLoading && (
+              <p className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
+                <Loader2 className="w-4 h-4 animate-spin" /> Loading report details...
+              </p>
+            )}
+            {viewDetail && (
+              <>
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  {(['scope1', 'scope2', 'scope3'] as const).map((scope) => (
+                    <div key={scope} className="rounded-lg bg-earth-50 dark:bg-earth-800 p-3">
+                      <p className="text-xs text-earth-500 dark:text-earth-400">Scope {scope.slice(-1)}</p>
+                      <p className="text-lg font-semibold tabular-nums text-earth-800 dark:text-earth-100">
+                        {((viewDetail.emissions?.[scope] ?? 0) / 1000).toFixed(2)}
+                        <span className="ml-1 text-xs font-normal text-earth-500 dark:text-earth-400">tCO₂e</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {viewDetail.warnings.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-earth-800 dark:text-earth-100 mb-1">
+                      Validation notes ({viewDetail.warnings.length})
+                    </p>
+                    <ul className="list-disc pl-5 text-sm text-earth-600 dark:text-earth-300 space-y-0.5">
+                      {viewDetail.warnings.map((w) => (
+                        <li key={w}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        <ModalFooter>
+          <Button variant="outline" onClick={() => setViewReport(null)}>
+            Close
+          </Button>
+          {viewReport?.status === 'completed' && (
+            <Button variant="primary" onClick={() => void handleDownloadReport(viewReport)}>
+              <Download className="w-4 h-4" />
+              Download
+            </Button>
+          )}
+        </ModalFooter>
+      </Modal>
 
       {/* Generate Report Modal */}
       <Modal

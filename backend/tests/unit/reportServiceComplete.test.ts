@@ -245,7 +245,7 @@ describe('Report Service', () => {
       const result = await generateReportFiles(makeData() as any, 'pdf', 'eu_cbam' as any);
 
       expect(result.filePath).toContain('.pdf');
-      expect(result.files.length).toBe(1);
+      expect(result.files).toHaveLength(1);
     });
 
     it('should generate XLSX report', async () => {
@@ -260,7 +260,7 @@ describe('Report Service', () => {
     it('should generate both PDF and XLSX', async () => {
       const result = await generateReportFiles(makeData() as any, 'both', 'eu_cbam' as any);
 
-      expect(result.files.length).toBe(2);
+      expect(result.files).toHaveLength(2);
       expect(result.filePath).toContain('.pdf'); // PDF is primary
     });
   });

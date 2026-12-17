@@ -1,9 +1,8 @@
 import { db } from '../config/database';
-import { logger } from '../utils/logger';
 import { roundTo, generateId } from '../utils/helpers';
 import * as ghgService from './ghgService';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import PDFDocument from 'pdfkit';
 import * as XLSX from 'xlsx';
 import type { ReportStandard } from '../types';
@@ -669,7 +668,7 @@ function formatFieldName(name: string): string {
   return name
     .replace(/([A-Z])/g, ' $1')
     .replace(/^./, (s) => s.toUpperCase())
-    .replace(/_/g, ' ');
+    .replaceAll('_', ' ');
 }
 
 function formatValue(value: any): string {

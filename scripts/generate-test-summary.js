@@ -20,6 +20,14 @@ const readJson = (rel) => {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
 };
 
+// Suites run in parallel, so wall-clock time is first start -> last end (not the sum per suite).
+function wallClockSec(json) {
+  const ends = json.testResults.map((r) => r.endTime).filter(Number.isFinite);
+  const starts = [json.startTime, ...json.testResults.map((r) => r.startTime)].filter(Number.isFinite);
+  if (!ends.length || !starts.length) return 0;
+  return (Math.max(...ends) - Math.min(...starts)) / 1000;
+}
+
 function jestStats(json) {
   if (!json) return null;
   return {
@@ -29,7 +37,7 @@ function jestStats(json) {
     passed: json.numPassedTests,
     failed: json.numFailedTests,
     skipped: json.numPendingTests + (json.numTodoTests || 0),
-    durationSec: json.testResults.reduce((sum, r) => sum + (r.endTime - r.startTime), 0) / 1000,
+    durationSec: wallClockSec(json),
   };
 }
 
@@ -42,7 +50,7 @@ function vitestStats(json) {
     passed: json.numPassedTests,
     failed: json.numFailedTests,
     skipped: (json.numPendingTests || 0) + (json.numTodoTests || 0),
-    durationSec: json.testResults.reduce((sum, r) => sum + (r.endTime - r.startTime), 0) / 1000,
+    durationSec: wallClockSec(json),
   };
 }
 
@@ -82,24 +90,23 @@ function coverageRow(name, summary) {
 }
 
 const suites = [
-  ['Backend unit (Jest)', jestStats(readJson('results/backend-unit.json'))],
-  ['Frontend (Vitest)', vitestStats(readJson('results/frontend.json'))],
-  ['Live API (Jest vs running stack)', jestStats(readJson('results/live-api.json'))],
-  ['Playwright E2E (UI)', playwrightStats(readJson('results/playwright.json'))],
+  { name: 'Backend unit (Jest)', stats: jestStats(readJson('results/backend-unit.json')) },
+  { name: 'Frontend (Vitest)', stats: vitestStats(readJson('results/frontend.json')) },
+  { name: 'Live API (Jest vs running stack)', stats: jestStats(readJson('results/live-api.json')) },
+  { name: 'Playwright E2E (UI)', stats: playwrightStats(readJson('results/playwright.json')) },
 ];
 
 const fmtDur = (s) => `${s.toFixed(1)}s`;
 const lines = [];
 const args = process.argv.slice(2);
 const commitIdx = args.indexOf('--commit');
-lines.push('# Test report summary', '');
-lines.push(`Generated: ${new Date().toISOString()}`);
+lines.push('# Test report summary', '', `Generated: ${new Date().toISOString()}`);
 if (commitIdx >= 0) lines.push(`Commit: ${args[commitIdx + 1]}`);
 lines.push('');
 
 let allGreen = true;
 lines.push('## Results', '', '| Suite | Total | Passed | Failed | Skipped | Duration |', '|---|---:|---:|---:|---:|---:|');
-for (const [name, s] of suites) {
+for (const { name, stats: s } of suites) {
   if (!s) {
     allGreen = false;
     lines.push(`| ${name} | n/a | n/a | n/a | n/a | n/a |`);
@@ -110,7 +117,7 @@ for (const [name, s] of suites) {
 }
 lines.push('', allGreen ? '**Overall: all suites passed.**' : '**Overall: FAILURES or missing results - see logs.**', '');
 
-const pw = suites[3][1];
+const pw = suites[3].stats;
 if (pw) {
   lines.push('### Playwright by viewport project', '', '| Project | Passed | Failed | Skipped | Flaky |', '|---|---:|---:|---:|---:|');
   for (const [project, p] of Object.entries(pw.byProject)) {
@@ -119,16 +126,19 @@ if (pw) {
   lines.push('');
 }
 
-lines.push('## Code coverage', '', '| Package | Statements | Branches | Functions | Lines |', '|---|---:|---:|---:|---:|');
-lines.push(coverageRow('Backend (Jest, src/)', readJson('coverage/backend-coverage-summary.json')));
-lines.push(coverageRow('Frontend (Vitest/v8, src/)', readJson('coverage/frontend-coverage-summary.json')));
 lines.push(
+  '## Code coverage',
+  '',
+  '| Package | Statements | Branches | Functions | Lines |',
+  '|---|---:|---:|---:|---:|',
+  coverageRow('Backend (Jest, src/)', readJson('coverage/backend-coverage-summary.json')),
+  coverageRow('Frontend (Vitest/v8, src/)', readJson('coverage/frontend-coverage-summary.json')),
   '',
   'Full HTML coverage reports are generated locally (and git-ignored, as before) at `backend/coverage/index.html` and `frontend/coverage/index.html`; the numeric summaries are in `test-reports/coverage/`.',
+  '',
+  '## UX/UI screenshots',
   ''
 );
-
-lines.push('## UX/UI screenshots', '');
 const shotRoot = path.join(reports, 'screenshots');
 if (fs.existsSync(shotRoot)) {
   for (const project of fs.readdirSync(shotRoot).sort()) {

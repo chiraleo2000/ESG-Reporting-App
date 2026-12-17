@@ -240,7 +240,7 @@ async function runDatabaseHealthCheck(): Promise<void> {
     await db.query('DELETE FROM audit_logs WHERE id = $1', [writeResult.rows[0].id]);
 
     // Index health check (check for unused/bloated indexes)
-    const indexResult = await db.query(
+    await db.query(
       `SELECT schemaname, tablename, indexname, idx_scan
        FROM pg_stat_user_indexes
        WHERE idx_scan = 0
@@ -248,7 +248,7 @@ async function runDatabaseHealthCheck(): Promise<void> {
     );
     checks.indexHealth = true; // Log unused indexes for review
 
-    const allHealthy = Object.values(checks).every(v => v);
+    const allHealthy = Object.values(checks).every(Boolean);
     
     if (allHealthy) {
       logger.info('Database health check passed', checks);

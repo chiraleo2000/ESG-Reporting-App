@@ -35,21 +35,29 @@ jest.mock('../../src/services/auditService', () => ({
 }));
 
 import app from '../../src/app';
+import { setCachedUserStatus, clearUserStatusCache } from '../../src/config/userStatusCache';
 import * as admin from '../../src/services/adminService';
 import * as settings from '../../src/services/settingsService';
 import { logSecurityEvent } from '../../src/services/auditService';
 
 const secret = process.env.JWT_SECRET as string;
-const tokenFor = (role: string) =>
-  jwt.sign(
+const tokenFor = (role: string, active = true) => {
+  // The auth middleware re-checks the account in the database; seed the status cache so these
+  // HTTP-level tests exercise the routes without a live database.
+  setCachedUserStatus('u-1', { isActive: active, role });
+  return jwt.sign(
     { id: 'u-1', userId: 'u-1', email: `${role}@example.com`, name: role, role, signatureAuthorized: false },
     secret,
     { expiresIn: '5m' }
   );
-const auth = (role: string) => ({ Authorization: `Bearer ${tokenFor(role)}` });
+};
+const auth = (role: string, active = true) => ({ Authorization: `Bearer ${tokenFor(role, active)}` });
 const USER_ID = '0b8fa5d5-0c4e-4b8e-a6f0-3b8e9a1c2d3e';
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  clearUserStatusCache();
+});
 
 describe('admin API: access control', () => {
   const endpoints: Array<[string, string]> = [
@@ -82,6 +90,20 @@ describe('admin API: access control', () => {
       expect(res.status).toBe(403);
       expect(res.body.success).toBe(false);
     }
+  });
+
+  it('rejects a still-valid token once the account has been deactivated', async () => {
+    const res = await request(app).get('/api/v1/admin/health').set(auth('owner', false));
+    expect(res.status).toBe(401);
+    expect(res.body).toMatchObject({ success: false, error: { code: 'UNAUTHORIZED' } });
+    expect(admin.getSystemHealth).not.toHaveBeenCalled();
+  });
+
+  it('uses the current database role instead of the role baked into the token', async () => {
+    const token = tokenFor('owner');
+    setCachedUserStatus('u-1', { isActive: true, role: 'viewer' });
+    const res = await request(app).get('/api/v1/admin/health').set({ Authorization: `Bearer ${token}` });
+    expect(res.status).toBe(403);
   });
 
   it('lets owners in', async () => {

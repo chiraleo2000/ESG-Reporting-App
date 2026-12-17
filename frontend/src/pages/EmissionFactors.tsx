@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/Input';
 import { Badge, ScopeBadge } from '@/components/ui/Badge';
 import { emissionFactorsApi } from '@/lib/api';
 import { formatFactor } from '@/lib/carbonFormat';
+import { downloadCsv } from '@/lib/download';
 
 const container = {
   hidden: { opacity: 0 },
@@ -273,6 +274,15 @@ export const EmissionFactors: React.FC = () => {
     return f.material.toLowerCase().includes(searchLower);
   });
 
+  const handleExportFactors = () => {
+    if (filteredFactors.length === 0) return;
+    const columns = Object.keys(filteredFactors[0]).filter((key) => key !== 'id');
+    downloadCsv(`emission-factors-${activeTab}-${new Date().toISOString().slice(0, 10)}.csv`, [
+      columns,
+      ...filteredFactors.map((row: any) => columns.map((key) => row[key])),
+    ]);
+  };
+
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-5">
       <motion.div variants={item} className="flex flex-wrap justify-between items-start gap-3">
@@ -285,7 +295,7 @@ export const EmissionFactors: React.FC = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExportFactors} disabled={filteredFactors.length === 0}>
             <Download className="w-4 h-4" />
             Export
           </Button>
@@ -307,7 +317,7 @@ export const EmissionFactors: React.FC = () => {
               <Zap className="w-4 h-4 text-sky-600 dark:text-sky-400" />
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Grid Factors</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Grid Factors</p>
               <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">{activeGridFactors.length}</p>
             </div>
           </div>
@@ -318,7 +328,7 @@ export const EmissionFactors: React.FC = () => {
               <Factory className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Fuel Factors</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Fuel Factors</p>
               <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">{activeFuelFactors.length}</p>
             </div>
           </div>
@@ -329,7 +339,7 @@ export const EmissionFactors: React.FC = () => {
               <Building className="w-4 h-4 text-amber-600 dark:text-amber-400" />
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Materials</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Materials</p>
               <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">{activeMaterialFactors.length}</p>
             </div>
           </div>
@@ -340,7 +350,7 @@ export const EmissionFactors: React.FC = () => {
               <Globe className="w-4 h-4 text-earth-700 dark:text-earth-300" />
             </div>
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Regions</p>
+              <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Regions</p>
               <p className="text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">
                 {new Set(activeGridFactors.map((f: any) => f.country)).size}
               </p>

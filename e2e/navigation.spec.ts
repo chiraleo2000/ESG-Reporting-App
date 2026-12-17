@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { setColorMode } from './helpers';
 
 const tabs = ['Home', 'Measure', 'Calculate', 'Report', 'Insights', 'Connect', 'Account'];
 
@@ -33,9 +34,13 @@ test.describe('main navigation', () => {
     await page.locator('input[type="password"]').first().fill('Demo@123');
     await page.locator('button[type="submit"]').click();
     await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible({ timeout: 15000 });
-    await page.getByRole('button', { name: /theme/i }).click();
-    await page.getByRole('tab', { name: 'Home' }).focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByRole('tab', { name: 'Measure', selected: true })).toBeVisible();
+    await setColorMode(page, 'dark');
+    try {
+      await page.getByRole('tab', { name: 'Home' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('tab', { name: 'Measure', selected: true })).toBeVisible();
+    } finally {
+      await setColorMode(page, 'light');
+    }
   });
 });

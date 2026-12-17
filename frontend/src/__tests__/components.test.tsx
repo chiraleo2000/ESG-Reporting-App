@@ -79,7 +79,7 @@ describe('ESG Reporting App - Unit Tests', () => {
     ];
 
     it('should have all 14 Scope 3 categories', () => {
-      expect(scope3Categories.length).toBe(14);
+      expect(scope3Categories).toHaveLength(14);
     });
 
     it('should have correct category IDs', () => {
@@ -123,7 +123,7 @@ describe('ESG Reporting App - Unit Tests', () => {
     ];
 
     it('should have 6 reporting standards', () => {
-      expect(standards.length).toBe(6);
+      expect(standards).toHaveLength(6);
     });
 
     it('should include EU CBAM', () => {

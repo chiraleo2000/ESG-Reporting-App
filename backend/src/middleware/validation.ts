@@ -176,9 +176,10 @@ export const calculatePrecursorsSchema = z.object({
 
 export const batchReportSchema = z.object({
   projectId: uuidSchema,
-  standards: z.array(z.enum([
-    'EU_CBAM', 'UK_CBAM', 'CHINA_CARBON', 'JAPAN_MAFF', 'KOREA_KESG', 'THAILAND_ESG'
-  ])).min(1),
+  // Same standards a project can use (case-insensitive, so legacy upper-case ids keep working).
+  standards: z.array(
+    z.preprocess((value) => (typeof value === 'string' ? value.toLowerCase() : value), reportingStandardEnum)
+  ).min(1),
   formats: z.array(z.enum(['pdf', 'xlsx'])).min(1),
   includeAuditTrail: z.boolean().default(false),
   signatureRequired: z.boolean().default(false),
@@ -200,6 +201,9 @@ export const gridEFOverrideSchema = z.object({
   projectId: uuidSchema,
   country: countryCodeSchema,
   factor: z.coerce.number().positive().max(10),
+  year: yearSchema.optional(),
+  source: z.string().max(255).optional(),
+  justification: z.string().max(2000).optional(),
   renewablePercentage: z.coerce.number().min(0).max(100).optional(),
   fossilPercentage: z.coerce.number().min(0).max(100).optional(),
   nuclearPercentage: z.coerce.number().min(0).max(100).optional(),
@@ -220,7 +224,9 @@ export const precursorFactorOverrideSchema = z.object({
   materialType: z.enum(['cement', 'iron_steel', 'aluminium', 'fertilizers', 'hydrogen', 'electricity']),
   productionRoute: z.string().min(1),
   factor: z.coerce.number().positive().max(100),
-  year: yearSchema,
+  year: yearSchema.optional(),
+  source: z.string().max(255).optional(),
+  justification: z.string().max(2000).optional(),
 });
 
 // ============================================================================

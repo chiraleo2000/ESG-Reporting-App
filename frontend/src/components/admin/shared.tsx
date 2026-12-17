@@ -81,9 +81,9 @@ export const SaveBar: React.FC<{
   saveLabel?: string;
 }> = ({ dirty, saving, canSave = true, onSave, onDiscard, saveLabel = 'Save changes' }) => (
   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-earth-100 pt-4 dark:border-earth-800">
-    <p className="text-sm text-earth-500 dark:text-earth-400" role="status" aria-live="polite">
+    <output className="block text-sm text-earth-500 dark:text-earth-400" aria-live="polite">
       {dirty ? 'You have unsaved changes.' : 'All changes saved.'}
-    </p>
+    </output>
     <div className="flex gap-2">
       <Button
         variant="ghost"
@@ -132,12 +132,12 @@ export function useSectionForm<K extends SettingsSectionName>(
 
   const { data, setData } = resource;
   useEffect(() => {
-    if (data) setDraft((JSON.parse(JSON.stringify(data)) as SettingsSections[K]));
+    if (data) setDraft(structuredClone(data));
   }, [data]);
 
   const patch = useMemo(() => {
     if (!data || !draft) return {};
-    return { ...diffPatch(data as object, draft as object), ...(options.extraPatch?.() ?? {}) };
+    return { ...diffPatch(data as object, draft as object), ...options.extraPatch?.() };
   }, [data, draft, options]);
 
   const dirty = Object.keys(patch).length > 0;
@@ -148,7 +148,7 @@ export function useSectionForm<K extends SettingsSectionName>(
   }, []);
 
   const discard = useCallback(() => {
-    if (data) setDraft((JSON.parse(JSON.stringify(data)) as SettingsSections[K]));
+    if (data) setDraft(structuredClone(data));
     setServerErrors({});
   }, [data]);
 

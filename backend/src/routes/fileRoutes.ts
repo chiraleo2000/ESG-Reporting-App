@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import multer from 'multer';
-import path from 'path';
-import { asyncHandler } from '../middleware/errorHandler';
+import path from 'node:path';
+import { asyncHandler, BadRequestError } from '../middleware/errorHandler';
 import {
   authenticate,
   authorizeProjectMember,
@@ -29,7 +29,7 @@ const fileFilter = (req: any, file: Express.Multer.File, cb: multer.FileFilterCa
   if ((config.upload.allowedTypes as readonly string[]).includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error(`Invalid file type. Allowed types: ${config.upload.allowedTypes.join(', ')}`));
+    cb(new BadRequestError(`Invalid file type. Allowed types: ${config.upload.allowedTypes.join(', ')}`));
   }
 };
 
@@ -58,6 +58,12 @@ router.get(
 router.get(
   '/template/:format',
   asyncHandler(fileController.downloadTemplate)
+);
+
+router.get(
+  '/:id/download',
+  authorizeEntityProjectMember('files', 'id', 'viewer'),
+  asyncHandler(fileController.downloadFile)
 );
 
 router.get(

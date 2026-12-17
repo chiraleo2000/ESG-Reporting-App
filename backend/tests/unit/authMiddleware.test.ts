@@ -66,6 +66,7 @@ import {
 
 import { db } from '../../src/config/database';
 import { redis } from '../../src/config/redis';
+import { clearUserStatusCache, invalidateUserStatus, USER_STATUS_TTL_MS } from '../../src/config/userStatusCache';
 
 function mockRequest(overrides: any = {}): any {
   return {
@@ -87,6 +88,8 @@ function mockResponse(): any {
 describe('Auth Middleware', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    clearUserStatusCache();
+    (db.queryOne as jest.Mock).mockResolvedValue({ is_active: true, role: 'owner' });
   });
 
   // ==========================================================================
@@ -104,6 +107,28 @@ describe('Auth Middleware', () => {
 
       expect(req.user).toBeDefined();
       expect(req.user.userId).toBe('u-1');
+      expect(next).toHaveBeenCalledWith();
+    });
+
+    it('rejects an MFA challenge token presented as a Bearer access token (MFA bypass)', async () => {
+      const token = jwt.sign({ userId: 'u-1', type: 'mfa_challenge' }, 'test-secret-key-123', { expiresIn: '5m' });
+      const req = mockRequest({ headers: { authorization: `Bearer ${token}` } });
+      const next = jest.fn();
+
+      await authenticate(req, mockResponse(), next);
+
+      expect(req.user).toBeUndefined();
+      expect(next).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 401 }));
+    });
+
+    it('does not attach a user from an MFA challenge token in optionalAuth', async () => {
+      const token = jwt.sign({ userId: 'u-1', type: 'mfa_challenge' }, 'test-secret-key-123', { expiresIn: '5m' });
+      const req = mockRequest({ headers: { authorization: `Bearer ${token}` } });
+      const next = jest.fn();
+
+      await optionalAuth(req, mockResponse(), next);
+
+      expect(req.user).toBeUndefined();
       expect(next).toHaveBeenCalledWith();
     });
 
@@ -154,10 +179,78 @@ describe('Auth Middleware', () => {
 
       await authenticate(req, res, next);
 
-      // Due to inheritance order in auth.ts, expired tokens are caught as JsonWebTokenError
       expect(next).toHaveBeenCalledWith(expect.objectContaining({
-        message: expect.stringContaining('authentication token'),
+        message: 'Authentication token expired',
       }));
+    });
+
+    describe('account status (deactivation / role changes)', () => {
+      const signToken = (role = 'owner') =>
+        jwt.sign({ userId: 'u-1', id: 'u-1', email: 't@t.com', name: 'T', role }, 'test-secret-key-123', { expiresIn: '1h' });
+      const run = async (token: string) => {
+        const req = mockRequest({ headers: { authorization: `Bearer ${token}` } });
+        const next = jest.fn();
+        await authenticate(req, mockResponse(), next);
+        return { req, next };
+      };
+
+      it('rejects a still-valid token once the user is deactivated', async () => {
+        (db.queryOne as jest.Mock).mockResolvedValueOnce({ is_active: false, role: 'owner' });
+        const { req, next } = await run(signToken());
+        expect(req.user).toBeUndefined();
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('disabled') }));
+      });
+
+      it('rejects a token for a user that no longer exists', async () => {
+        (db.queryOne as jest.Mock).mockResolvedValueOnce(null);
+        const { next } = await run(signToken());
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('no longer exists') }));
+      });
+
+      it('rejects a token that carries no subject', async () => {
+        const token = jwt.sign({ email: 'x@y.z', role: 'owner' }, 'test-secret-key-123', { expiresIn: '1h' });
+        const { next } = await run(token);
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('disabled') }));
+        expect(db.queryOne).not.toHaveBeenCalled();
+      });
+
+      it('uses the current database role instead of the stale token role', async () => {
+        (db.queryOne as jest.Mock).mockResolvedValueOnce({ is_active: true, role: 'viewer' });
+        const { req, next } = await run(signToken('owner'));
+        expect(next).toHaveBeenCalledWith();
+        expect(req.user.role).toBe('viewer');
+      });
+
+      it('caches the status, and applies a deactivation right after invalidation', async () => {
+        const token = signToken();
+        await run(token);
+        await run(token);
+        expect(db.queryOne).toHaveBeenCalledTimes(1);
+
+        (db.queryOne as jest.Mock).mockResolvedValueOnce({ is_active: false, role: 'owner' });
+        invalidateUserStatus('u-1');
+        const { next } = await run(token);
+        expect(db.queryOne).toHaveBeenCalledTimes(2);
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('disabled') }));
+      });
+
+      it('re-reads the database after the cache TTL elapses', async () => {
+        const token = signToken();
+        const now = Date.now();
+        const spy = jest.spyOn(Date, 'now');
+        spy.mockReturnValue(now);
+        await run(token);
+        spy.mockReturnValue(now + USER_STATUS_TTL_MS + 1);
+        await run(token);
+        expect(db.queryOne).toHaveBeenCalledTimes(2);
+      });
+
+      it('fails closed when the status lookup errors', async () => {
+        (db.queryOne as jest.Mock).mockRejectedValueOnce(new Error('db down'));
+        const { req, next } = await run(signToken());
+        expect(req.user).toBeUndefined();
+        expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'db down' }));
+      });
     });
   });
 

@@ -100,7 +100,7 @@ describe('ThemeFields', () => {
   it('shows a contrast warning for light brand colours and a clear action', async () => {
     const onChange = vi.fn();
     const el = await mount(<ThemeFields value={{ ...theme, brandColor: '#facc15' }} onChange={onChange} />);
-    expect(el.querySelector('[role="status"]')?.textContent).toMatch(/contrast ratio/);
+    expect(el.querySelector('output')?.textContent).toMatch(/contrast ratio/);
     await click(byText(el, 'button', 'Clear'));
     expect(onChange).toHaveBeenLastCalledWith({ brandColor: null });
   });
@@ -465,7 +465,7 @@ describe('Admin page', () => {
     await settle();
 
     const nav = el.querySelector('nav[aria-label="Administration sections"]')!;
-    expect(nav.querySelectorAll('a').length).toBe(8);
+    expect(nav.querySelectorAll('a')).toHaveLength(8);
     expect(nav.querySelector('a[aria-current="page"]')?.textContent).toContain('Cache');
     expect(el.querySelector('h1')?.textContent).toBe('Administration');
     expect(el.textContent).toContain('Cache behavior');

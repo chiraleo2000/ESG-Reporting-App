@@ -50,6 +50,35 @@ export function validateLlm(draft: LlmSettings): Record<string, string> {
   return errors;
 }
 
+/** Key typed in the form, if any, so a test can use it before it is saved. */
+function apiKeyOverride(typedKey: string): { apiKey?: string } {
+  const key = typedKey.trim();
+  return key ? { apiKey: key } : {};
+}
+
+/** Request patch for the API key field: remove it, replace it, or leave it untouched. */
+function apiKeyPatch(removed: boolean, typedKey: string): { apiKey?: string | null } {
+  if (removed) return { apiKey: null };
+  const key = typedKey.trim();
+  return key ? { apiKey: key } : {};
+}
+function apiKeyHint(removed: boolean, configured: boolean): string {
+  if (removed) return 'The saved key will be removed when you save.';
+  return configured ? 'A key is saved. Paste a new one to replace it.' : 'No key saved yet.';
+}
+
+const RESULT_OK_CLASSES =
+  'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200';
+const RESULT_FAILED_CLASSES =
+  'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200';
+
+const TestResultNotice: React.FC<{ result: TestResult }> = ({ result }) => (
+  <output
+    className={`mt-4 block rounded-lg border px-3 py-2 text-sm ${result.ok ? RESULT_OK_CLASSES : RESULT_FAILED_CLASSES}`}
+  >
+    {result.message}
+  </output>
+);
 const num = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text));
 
 export const LlmSection: React.FC = () => {
@@ -60,9 +89,8 @@ export const LlmSection: React.FC = () => {
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
 
-  const keyPatch = () => (keyRemoved ? { apiKey: null } : newKey.trim() ? { apiKey: newKey.trim() } : {});
   const form = useSectionForm('llm', {
-    extraPatch: keyPatch,
+    extraPatch: () => apiKeyPatch(keyRemoved, newKey),
     onSaved: () => {
       setNewKey('');
       setKeyRemoved(false);
@@ -84,7 +112,7 @@ export const LlmSection: React.FC = () => {
     const response = await adminApi.testLlm({
       provider: draft.provider,
       baseUrl: draft.baseUrl,
-      ...(newKey.trim() ? { apiKey: newKey.trim() } : {}),
+      ...apiKeyOverride(newKey),
     });
     setTesting(false);
     if (!response.success || !response.data) {
@@ -168,13 +196,7 @@ export const LlmSection: React.FC = () => {
               disabled={disabled}
               icon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
               placeholder={hasKey && draft.apiKeyMasked && !newKey ? draft.apiKeyMasked : 'Paste a key to save it'}
-              hint={
-                keyRemoved
-                  ? 'The saved key will be removed when you save.'
-                  : draft.apiKeyConfigured
-                    ? 'A key is saved. Paste a new one to replace it.'
-                    : 'No key saved yet.'
-              }
+              hint={apiKeyHint(keyRemoved, draft.apiKeyConfigured)}
               error={errors.apiKey}
               onChange={(event) => {
                 setNewKey(event.target.value);
@@ -194,18 +216,7 @@ export const LlmSection: React.FC = () => {
           </div>
         </div>
 
-        {result && (
-          <p
-            role="status"
-            className={`mt-4 rounded-lg border px-3 py-2 text-sm ${
-              result.ok
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200'
-                : 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200'
-            }`}
-          >
-            {result.message}
-          </p>
-        )}
+        {result && <TestResultNotice result={result} />}
       </SectionCard>
 
       <SectionCard title="Generation" subtitle="Defaults for text generation requests.">

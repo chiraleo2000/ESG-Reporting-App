@@ -204,6 +204,32 @@ describe('Administration & settings API', () => {
       expect(reset.data.data.temporaryPassword).toEqual(expect.any(String));
     });
 
+    it('stops a deactivated user\'s existing access token immediately and honours role changes', async () => {
+      const email = `admin-api-revoked-${Date.now()}@example.com`;
+      const invite = await admin.post('/admin/users', { email, name: 'Revoked Person', role: 'editor' });
+      expect(invite.status).toBe(201);
+      const userId = invite.data.data.user.id;
+
+      const login = await anon.post('/auth/login', { email, password: invite.data.data.temporaryPassword });
+      expect(login.status).toBe(200);
+      const user = client(login.data.data.token);
+      expect((await user.get('/auth/me')).status).toBe(200);
+
+      // A role change takes effect on the next request (token still says "editor").
+      expect((await admin.patch(`/admin/users/${userId}`, { role: 'viewer' })).status).toBe(200);
+      expect((await user.get('/admin/users')).status).toBe(403);
+
+      expect((await admin.patch(`/admin/users/${userId}`, { isActive: false })).status).toBe(200);
+      const after = await user.get('/auth/me');
+      expect(after.status).toBe(401);
+      expect(after.data.success).toBe(false);
+      expect((await anon.post('/auth/login', { email, password: invite.data.data.temporaryPassword })).status).toBeGreaterThanOrEqual(400);
+
+      // Re-activating restores access without a new token.
+      expect((await admin.patch(`/admin/users/${userId}`, { isActive: true })).status).toBe(200);
+      expect((await user.get('/auth/me')).status).toBe(200);
+    });
+
     it('never lets an administrator demote or deactivate themselves', async () => {
       expect((await admin.patch(`/admin/users/${adminId}`, { isActive: false })).status).toBeGreaterThanOrEqual(400);
       expect((await admin.patch(`/admin/users/${adminId}`, { role: 'viewer' })).status).toBeGreaterThanOrEqual(400);

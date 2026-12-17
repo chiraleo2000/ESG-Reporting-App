@@ -8,6 +8,8 @@ interface CardProps {
   padding?: 'none' | 'sm' | 'md' | 'lg';
   hover?: boolean;
   onClick?: () => void;
+  /** Accessible name for the whole-card action when onClick is set. */
+  ariaLabel?: string;
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -17,6 +19,7 @@ export const Card: React.FC<CardProps> = ({
   padding = 'md',
   hover = false,
   onClick,
+  ariaLabel,
 }) => {
   const baseStyles = 'rounded-xl transition-all duration-200';
 
@@ -38,14 +41,21 @@ export const Card: React.FC<CardProps> = ({
   const combinedClass = clsx(baseStyles, variants[variant], paddings[padding], hoverStyles, className);
 
   if (onClick) {
+    // A whole-card action must not wrap other interactive controls (nested interactive
+    // elements are invalid and unusable with assistive tech), so the action is an overlay
+    // button and nested controls sit above it.
     return (
-      <button
-        type="button"
-        onClick={onClick}
-        className={clsx('block w-full text-left focus:outline-none focus:ring-2 focus:ring-teal-500', combinedClass)}
-      >
-        {children}
-      </button>
+      <div className={clsx('relative', combinedClass)}>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={ariaLabel ?? 'Open'}
+          className="absolute inset-0 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        <div className="pointer-events-none relative [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+          {children}
+        </div>
+      </div>
     );
   }
 

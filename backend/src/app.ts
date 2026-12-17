@@ -64,6 +64,12 @@ app.use(cors({
 // Body parsing middleware — tighter default limit
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+// Express 5 leaves req.body undefined when a request has no body (e.g. a bare POST to
+// /calculate/project/:id/all); handlers destructure optional fields from it.
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.use('/api', globalApiLimiter);
 

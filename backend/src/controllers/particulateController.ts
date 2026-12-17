@@ -6,7 +6,7 @@ import * as particulateService from '../services/particulateService';
 
 function toNullableFloat(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null;
-  const parsed = Number.parseFloat(String(value));
+  const parsed = typeof value === 'number' || typeof value === 'string' ? Number.parseFloat(String(value)) : Number.NaN;
   return Number.isFinite(parsed) ? parsed : null;
 }
 

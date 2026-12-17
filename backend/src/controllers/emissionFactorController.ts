@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { db } from '../config/database';
 import { redisClient as redis } from '../config/redis';
-import { generateId, roundTo } from '../utils/helpers';
+import { generateId } from '../utils/helpers';
 import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
 import * as serpAPIService from '../services/serpAPIService';
@@ -26,6 +26,72 @@ async function logAudit(
   } catch (error) {
     logger.error('Failed to create audit log:', error);
   }
+}
+
+const FACTOR_COLUMNS = `id, name, category, subcategory, factor_value, factor_unit, activity_unit,
+            source, source_year, year, scope, region, country`;
+
+/** Map an `emission_factors` row to the API shape used by the UI. */
+function mapFactorRow(row: any) {
+  return {
+    id: row.id,
+    name: row.name,
+    activityType: row.name,
+    category: row.category,
+    subcategory: row.subcategory,
+    factor: Number(row.factor_value),
+    factorValue: Number(row.factor_value),
+    unit: row.factor_unit,
+    factorUnit: row.factor_unit,
+    activityUnit: row.activity_unit,
+    source: row.source,
+    year: row.year ?? row.source_year,
+    scope: row.scope ? String(row.scope).replace('scope', '') : null,
+    region: row.region,
+    country: row.country,
+  };
+}
+
+/**
+ * List the built-in emission factor library (active rows of emission_factors).
+ *
+ * Query: scope (1|2|3|scope1..), activityType / q (name or category substring), limit (<= 500).
+ */
+export async function listEmissionFactors(req: Request, res: Response): Promise<void> {
+  const { scope, activityType, q } = req.query;
+  const limit = Math.min(Math.max(Number.parseInt(String(req.query.limit ?? '500'), 10) || 500, 1), 500);
+
+  const conditions = ['is_active = true'];
+  const params: unknown[] = [];
+
+  if (typeof scope === 'string' && scope) {
+    const normalized = /^scope[123]$/.test(scope) ? scope : `scope${scope}`;
+    if (!/^scope[123]$/.test(normalized)) {
+      throw new BadRequestError('scope must be 1, 2 or 3');
+    }
+    params.push(normalized);
+    conditions.push(`scope = $${params.length}::emission_scope`);
+  }
+
+  const term = [activityType, q].find((v) => typeof v === 'string' && v.trim()) as string | undefined;
+  if (term) {
+    params.push(`%${term.trim().slice(0, 100)}%`);
+    conditions.push(`(name ILIKE $${params.length} OR category ILIKE $${params.length})`);
+  }
+
+  params.push(limit);
+  const result = await db.query(
+    `SELECT ${FACTOR_COLUMNS}
+       FROM emission_factors
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY category, name
+      LIMIT $${params.length}`,
+    params
+  );
+
+  const data = result.rows.map(mapFactorRow);
+
+  res.json({ success: true, data });
 }
 
 /**
@@ -440,27 +506,12 @@ export async function getStandardEmissionFactors(req: Request, res: Response): P
   }
 
   const result = await db.query(
-    `SELECT * FROM emission_factors ${whereClause}
-     ORDER BY category, activity_type`,
+    `SELECT ${FACTOR_COLUMNS} FROM emission_factors ${whereClause}
+     ORDER BY category, subcategory, name`,
     params
   );
 
-  res.json({
-    success: true,
-    data: result.rows.map((row) => ({
-      id: row.id,
-      category: row.category,
-      activityType: row.activity_type,
-      scope: row.scope,
-      unit: row.unit,
-      factorValue: Number.parseFloat(row.factor_value),
-      factorUnit: row.factor_unit,
-      source: row.source,
-      region: row.region,
-      year: row.year,
-      notes: row.notes,
-    })),
-  });
+  res.json({ success: true, data: result.rows.map(mapFactorRow) });
 }
 
 /**
@@ -535,21 +586,22 @@ export async function bulkImportEmissionFactors(req: Request, res: Response): Pr
           const id = generateId();
           await client.query(
             `INSERT INTO emission_factors (
-              id, category, activity_type, scope, unit, factor_value, factor_unit, source, region, year
+              id, name, category, scope, activity_unit, factor_value, factor_unit, source, region, year, metadata
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            VALUES ($1, $2, $3, $4::emission_scope, $5, $6, $7, $8, $9, $10, $11::jsonb)
             ON CONFLICT DO NOTHING`,
             [
               id,
+              factor.name || factor.activityType,
               factor.category,
-              factor.activityType,
-              factor.scope,
+              factor.scope || null,
               factor.unit,
               factor.factorValue,
               factor.factorUnit,
               factor.source,
               factor.region,
               factor.year,
+              JSON.stringify({ activityType: factor.activityType }),
             ]
           );
           results.imported++;
@@ -602,8 +654,7 @@ export async function serpAPILookup(req: Request, res: Response): Promise<void> 
   const results = await serpAPIService.searchEmissionFactors(
     searchQuery,
     unit as string,
-    region as string,
-    undefined
+    region as string
   );
 
   // Cache results for 24 hours
@@ -681,12 +732,24 @@ export async function getGridEFHistory(req: Request, res: Response): Promise<voi
   });
 }
 
+/** Year an override applies to when the caller does not give one: the project's reporting year. */
+async function defaultOverrideYear(projectId: string): Promise<number> {
+  const row = await db.queryOne<{ reporting_year: number }>(
+    'SELECT reporting_year FROM projects WHERE id = $1',
+    [projectId]
+  );
+  return row?.reporting_year ?? new Date().getFullYear();
+}
+
 /**
  * Override grid emission factor for a project
  */
 export async function overrideGridEF(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
-  const { projectId, country, year, factorKgCo2PerKwh, source, justification } = req.body;
+  const { projectId, country, source, justification } = req.body;
+  // The validated API body calls the value `factor`; `factorKgCo2PerKwh` is the stored name.
+  const factorKgCo2PerKwh = req.body.factorKgCo2PerKwh ?? req.body.factor;
+  const year = req.body.year ?? (await defaultOverrideYear(projectId));
 
   const overrideId = generateId();
 
@@ -843,7 +906,9 @@ export async function getProjectPrecursorFactors(req: Request, res: Response): P
  */
 export async function overridePrecursorFactor(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
-  const { projectId, materialType, productionRoute, factorKgCo2PerKg, source, justification } = req.body;
+  const { projectId, materialType, productionRoute, source, justification } = req.body;
+  // The validated API body calls the value `factor`; `factorKgCo2PerKg` is the stored name.
+  const factorKgCo2PerKg = req.body.factorKgCo2PerKg ?? req.body.factor;
 
   const overrideId = generateId();
 
@@ -924,26 +989,11 @@ export async function getStandardEFs(req: Request, res: Response): Promise<void>
   const { standard } = (req.params as Record<string, string>);
 
   const result = await db.query(
-    `SELECT * FROM emission_factors 
+    `SELECT ${FACTOR_COLUMNS} FROM emission_factors
      WHERE source ILIKE $1 OR category ILIKE $1
-     ORDER BY category, activity_type`,
+     ORDER BY category, subcategory, name`,
     [`%${standard}%`]
   );
 
-  res.json({
-    success: true,
-    data: result.rows.map((row) => ({
-      id: row.id,
-      category: row.category,
-      activityType: row.activity_type,
-      scope: row.scope,
-      unit: row.unit,
-      factorValue: Number.parseFloat(row.factor_value),
-      factorUnit: row.factor_unit,
-      source: row.source,
-      region: row.region,
-      year: row.year,
-      notes: row.notes,
-    })),
-  });
+  res.json({ success: true, data: result.rows.map(mapFactorRow) });
 }

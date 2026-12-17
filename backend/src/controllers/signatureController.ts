@@ -34,7 +34,7 @@ async function logAudit(
 export async function signReport(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
   const userRole = req.user!.role;
-  const { reportId, signatureType, comments, declarationText } = req.body;
+  const { reportId, signatureType } = req.body;
 
   // Verify user role is authorized for signing
   const authorizedRoles = config.signature.authorizedRoles;
@@ -66,10 +66,6 @@ export async function signReport(req: Request, res: Response): Promise<void> {
   if (report.validation_errors && report.validation_errors.length > 0) {
     throw new BadRequestError('Cannot sign a report with validation errors. Please resolve errors first.');
   }
-
-  // Check if standard requires signature (K-ESG, MAFF)
-  const standardsRequiringSignature = ['k_esg', 'maff_esg'];
-  const requiresSpecialSignature = standardsRequiringSignature.includes(report.standard);
 
   // Generate signature
   const signatureId = generateId();
@@ -361,18 +357,4 @@ export async function revokeSignature(req: Request, res: Response): Promise<void
       reason: reason || 'No reason provided',
     },
   });
-}
-
-// Helper function to get default declaration text by standard
-function getDefaultDeclaration(standard: string): string {
-  const declarations: Record<string, string> = {
-    eu_cbam: 'I hereby declare that the information provided in this EU CBAM report is accurate and complete to the best of my knowledge.',
-    uk_cbam: 'I hereby declare that the information provided in this UK CBAM report is accurate and complete to the best of my knowledge.',
-    china_carbon: 'I hereby declare that the information provided in this China Carbon Market report is accurate and complete to the best of my knowledge.',
-    k_esg: '본 보고서에 기재된 모든 정보가 정확하고 완전함을 선언합니다. (I hereby declare that all information in this K-ESG report is accurate and complete.)',
-    maff_esg: '本報告書に記載された情報が正確かつ完全であることを宣言します。(I hereby declare that the information in this MAFF ESG report is accurate and complete.)',
-    thai_esg: 'ข้าพเจ้าขอรับรองว่าข้อมูลในรายงานนี้ถูกต้องและครบถ้วน (I hereby declare that the information in this Thai-ESG report is accurate and complete.)',
-  };
-
-  return declarations[standard] || 'I hereby declare that the information provided in this report is accurate and complete to the best of my knowledge.';
 }

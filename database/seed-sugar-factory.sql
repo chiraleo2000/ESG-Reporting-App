@@ -44,8 +44,8 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO project_members (project_id, user_id, role, invited_by, accepted_at)
 VALUES
   ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'owner', '20000000-0000-0000-0000-000000000001', NOW()),
-  ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 'editor', '20000000-0000-0000-0000-000000000001', NOW()),
-  ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000001', 'auditor', '20000000-0000-0000-0000-000000000001', NOW())
+  ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002', 'editor', '20000000-0000-0000-0000-000000000001', NOW()),
+  ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000003', 'auditor', '20000000-0000-0000-0000-000000000001', NOW())
 ON CONFLICT ON CONSTRAINT unique_project_member DO NOTHING;
 
 -- ============================================
@@ -453,71 +453,57 @@ ON CONFLICT (id) DO NOTHING;
 -- GRID EMISSION FACTORS for Thailand
 -- ============================================
 
-INSERT INTO grid_emission_factors (id, country, region, year, factor_kg_co2_per_kwh, source, is_default)
+INSERT INTO grid_emission_factors (id, country, region, year, location_based_ef, factor_location, unit, source)
 VALUES
-  ('60000000-0000-0000-0000-000000000001', 'Thailand', 'National', 2024, 0.4999, 'TGO Thailand Grid Emission Factor 2023', true),
-  ('60000000-0000-0000-0000-000000000002', 'Thailand', 'National', 2023, 0.5086, 'TGO Thailand Grid Emission Factor 2022', false),
-  ('60000000-0000-0000-0000-000000000003', 'China', 'National', 2024, 0.5810, 'China MEE Grid EF 2023', true)
-ON CONFLICT (id) DO NOTHING;
+  ('60000000-0000-0000-0000-000000000001', 'Thailand', 'National', 2024, 0.4999, 0.4999, 'kgCO2e/kWh', 'TGO Thailand Grid Emission Factor 2023'),
+  ('60000000-0000-0000-0000-000000000002', 'Thailand', 'National', 2023, 0.5086, 0.5086, 'kgCO2e/kWh', 'TGO Thailand Grid Emission Factor 2022'),
+  ('60000000-0000-0000-0000-000000000003', 'China', 'National', 2024, 0.5810, 0.5810, 'kgCO2e/kWh', 'China MEE Grid EF 2023')
+ON CONFLICT DO NOTHING;
 
 -- ============================================
 -- CFP RESULTS (Carbon Footprint of Product)
 -- 50 tons white sugar in 500g bags = 100,000 bags
+-- Lifecycle stages: raw materials 103,080 + production 88,648.50
+--   + distribution 7,568 + end of life 3,300 = 202,596.50 kgCO2e
 -- ============================================
 
-INSERT INTO cfp_results (id, project_id, product_name, functional_unit, functional_unit_quantity,
+INSERT INTO cfp_results (id, project_id, product_name, product_unit, functional_unit,
+  total_cfp, raw_materials, manufacturing, transport, end_of_life,
   production_volume, allocation_method,
-  raw_materials_emissions, production_emissions, distribution_emissions,
-  end_of_life_emissions, cfp_total, cfp_per_unit,
-  year, report_standard, methodology, verification_status,
-  calculated_by, created_at)
+  year, calculation_method, notes, calculated_by)
 VALUES
   ('70000000-0000-0000-0000-000000000001',
    '30000000-0000-0000-0000-000000000001',
-   'Thai Sweet White Sugar 500g', '500g bag', 100000,
-   50000, 'mass',
-   -- Raw materials: cane (78,000) + chemicals (5,830) + packaging (19,250) = 103,080
-   103080.00,
-   -- Production: bagasse (5,850) + fuel oil (6,228) + diesel (8,040) + refrigerant (1,044) + electricity (59,988 + 7,498.50) = 88,648.50
-   88648.50,
-   -- Distribution: truck to port (1,498) + sea freight (2,560) + cane transport (3,510) = 7,568
-   7568.00,
-   -- End of life: packaging (3,300)
-   3300.00,
-   -- Total = 103,080 + 88,648.50 + 7,568 + 3,300 = 202,596.50 kgCO2e
-   202596.50,
-   -- Per unit (per bag): 202,596.50 / 100,000 = 2.026 kgCO2e/bag
-   2.026,
-   2024, 'thai_esg', 'ISO 14067:2018 / TGO CFP Guidelines', 'pending',
-   '20000000-0000-0000-0000-000000000001', NOW())
+   'Thai Sweet White Sugar 500g', 'bag', '500g bag',
+   2.026, 1.0308, 0.886485, 0.07568, 0.033,
+   100000, 'mass',
+   2024, 'ISO 14067:2018 / TGO CFP Guidelines',
+   'Per-bag footprint: 202,596.50 kgCO2e / 100,000 bags', '20000000-0000-0000-0000-000000000001'),
+  ('70000000-0000-0000-0000-000000000002',
+   '30000000-0000-0000-0000-000000000001',
+   'Thai Sweet White Sugar - China Carbon Market', 'tonne', '1 tonne',
+   4051.93, 2061.60, 1772.97, 151.36, 66.00,
+   50, 'mass',
+   2024, 'China Carbon Market MRV Guidelines',
+   'Per-tonne footprint: 202,596.50 kgCO2e / 50 tonnes', '20000000-0000-0000-0000-000000000001')
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================
 -- CFO RESULTS (Carbon Footprint of Organization)
+-- Scope 1 21,162 + Scope 2 67,486.50 + Scope 3 upstream 123,299.90
+--   + Scope 3 downstream 7,358 = 219,306.40 kgCO2e
 -- ============================================
 
-INSERT INTO cfo_results (id, project_id, organization_name, reporting_boundary, organizational_boundary,
-  reporting_year, consolidation_method, operational_boundary,
-  scope1_emissions, scope2_location_emissions,
-  scope3_upstream_emissions, scope3_downstream_emissions,
-  scope3_category_breakdown,
-  cfo_total,
-  report_standard, methodology, verification_status,
-  calculated_by, created_at)
+INSERT INTO cfo_results (id, project_id, organization_name, reporting_boundary, consolidation_approach,
+  total_emissions, scope1_total, scope2_total, scope2_location_based,
+  scope3_total, scope3_upstream, scope3_downstream, scope3_by_category,
+  year, methodology, notes, calculated_by)
 VALUES
   ('80000000-0000-0000-0000-000000000001',
    '30000000-0000-0000-0000-000000000001',
-   'Thai Sweet Sugar Co., Ltd.', 'Operational Control', 'Single facility - Nakhon Ratchasima Sugar Mill',
-   2024, 'operational_control', 'scope1+scope2+scope3',
-   -- Scope 1: bagasse (5,850) + fuel oil (6,228) + diesel (8,040) + refrigerant (1,044) = 21,162
-   21162.00,
-   -- Scope 2 (location): factory (59,988) + office (7,498.50) = 67,486.50
-   67486.50,
-   -- Scope 3 upstream: cane (78,000) + packaging (19,250) + chemicals (5,830) + cane transport (3,510) + wastewater (2,500) + travel (2,022.40) + commuting (12,187.50) = 123,299.90
-   123299.90,
-   -- Scope 3 downstream: truck port (1,498) + sea freight (2,560) + EOL packaging (3,300) = 7,358
-   7358.00,
-   -- Category breakdown
+   'Thai Sweet Sugar Co., Ltd.', 'Single facility - Nakhon Ratchasima Sugar Mill', 'operational',
+   219306.40, 21162.00, 67486.50, 67486.50,
+   130657.90, 123299.90, 7358.00,
    '{
      "cat1_purchased_goods": 103080.00,
      "cat4_upstream_transport": 3510.00,
@@ -527,36 +513,8 @@ VALUES
      "cat9_downstream_transport": 4058.00,
      "cat12_end_of_life": 3300.00
    }'::jsonb,
-   -- CFO Total: 21,162 + 67,486.50 + 123,299.90 + 7,358 = 219,306.40
-   219306.40,
-   'thai_esg', 'ISO 14064-1:2018 / TGO CFO Guidelines', 'pending',
-   '20000000-0000-0000-0000-000000000001', NOW())
-ON CONFLICT (id) DO NOTHING;
-
--- ============================================
--- CBAM-SPECIFIC DATA
--- White sugar exported to China needs CBAM reporting data
--- ============================================
-
--- EU CBAM: Sugar is not currently in EU CBAM scope (covers iron/steel, cement, aluminium, 
--- fertilizers, hydrogen, electricity). But for China Carbon Market compliance:
-INSERT INTO cfp_results (id, project_id, product_name, functional_unit, functional_unit_quantity,
-  production_volume, allocation_method,
-  raw_materials_emissions, production_emissions, distribution_emissions,
-  end_of_life_emissions, cfp_total, cfp_per_unit,
-  year, report_standard, methodology, verification_status,
-  calculated_by, created_at)
-VALUES
-  ('70000000-0000-0000-0000-000000000002',
-   '30000000-0000-0000-0000-000000000001',
-   'Thai Sweet White Sugar - China Carbon Market', '1 tonne', 50,
-   50000, 'mass',
-   103080.00, 88648.50, 7568.00, 3300.00,
-   202596.50,
-   -- Per tonne: 202,596.50 / 50 = 4,051.93 kgCO2e/tonne
-   4051.93,
-   2024, 'china_carbon_market', 'China Carbon Market MRV Guidelines', 'pending',
-   '20000000-0000-0000-0000-000000000001', NOW())
+   2024, 'ISO 14064-1:2018 / TGO CFO Guidelines',
+   'Operational control approach, scope 1+2+3', '20000000-0000-0000-0000-000000000001')
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================

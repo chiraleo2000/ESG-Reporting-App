@@ -225,7 +225,7 @@ export const ESGGoals: React.FC = () => {
         </p>
         <button
           onClick={() => { setEditingGoal(null); setShowCreateModal(true); }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 transition-colors"
         >
           <Plus className="w-4 h-4" />
           Create First Goal
@@ -825,7 +825,7 @@ const GoalFormModal: React.FC<{
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 disabled:opacity-50 transition-colors"
+              className="px-6 py-2 rounded-lg bg-green-700 text-white hover:bg-green-800 disabled:opacity-50 transition-colors"
             >
               {getSubmitButtonLabel(saving, isEditing)}
             </button>

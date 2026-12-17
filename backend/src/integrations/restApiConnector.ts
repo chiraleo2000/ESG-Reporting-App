@@ -44,6 +44,32 @@ export interface RestApiConfig {
   responseDataPath?: string; // JSONPath-like dot notation to data array in response
 }
 
+/**
+ * Outbound SSRF guard: only http(s) URLs, and never the link-local range used by cloud
+ * metadata services (169.254.0.0/16, fd00:ec2::254, metadata.google.internal).
+ * Private/loopback hosts stay allowed because on-prem data sources are a supported use case.
+ */
+export function assertAllowedBaseUrl(baseUrl: string): void {
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    throw new Error('Invalid base URL');
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error('Base URL must use http or https');
+  }
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const blocked =
+    host.startsWith('169.254.') ||
+    host === 'metadata.google.internal' ||
+    host === 'fd00:ec2::254' || // NOSONAR - deliberate SSRF blocklist entry (AWS IPv6 metadata endpoint), not a configured address
+    host.startsWith('fe80:');
+  if (blocked) {
+    throw new Error('Base URL host is not allowed');
+  }
+}
+
 export class RestApiConnector implements IDataConnector {
   private client: AxiosInstance | null = null;
   private config: RestApiConfig | null = null;
@@ -51,6 +77,7 @@ export class RestApiConnector implements IDataConnector {
   async connect(config: Record<string, any>): Promise<boolean> {
     try {
       this.config = config as RestApiConfig;
+      assertAllowedBaseUrl(this.config.baseUrl);
       
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',

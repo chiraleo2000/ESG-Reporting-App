@@ -4,7 +4,7 @@ import { redisClient as redis } from '../config/redis';
 import { generateId } from '../utils/helpers';
 import { BadRequestError, NotFoundError, ForbiddenError } from '../middleware/errorHandler';
 import { logger } from '../utils/logger';
-import type { Project, ProjectStatus, ReportStandard, AuditAction } from '../types';
+import type { AuditAction } from '../types';
 import { buildPagination } from '../utils/response';
 
 // Audit log helper
@@ -114,9 +114,6 @@ export async function getProjects(req: Request, res: Response): Promise<void> {
   const { page = 1, limit = 20, status, search } = req.query;
   const offset = (Number(page) - 1) * Number(limit);
 
-  // Check cache first
-  const cacheKey = redis.keys.userProjects(userId);
-  
   let whereClause = `WHERE pm.user_id = $1`;
   const params: any[] = [userId];
   let paramIndex = 2;
@@ -720,6 +717,9 @@ export async function getProjectComparison(req: Request, res: Response): Promise
     const reportingTotal = Number.parseFloat(reportingCFO.cfo_total);
     const absoluteChange = reportingTotal - baselineTotal;
     const percentageChange = baselineTotal > 0 ? (absoluteChange / baselineTotal) * 100 : 0;
+    let direction: 'increase' | 'decrease' | 'unchanged' = 'unchanged';
+    if (absoluteChange > 0) direction = 'increase';
+    else if (absoluteChange < 0) direction = 'decrease';
 
     comparison = {
       baselineYear: project.baseline_year,
@@ -739,7 +739,7 @@ export async function getProjectComparison(req: Request, res: Response): Promise
       change: {
         absolute: absoluteChange,
         percentage: percentageChange,
-        direction: absoluteChange > 0 ? 'increase' : absoluteChange < 0 ? 'decrease' : 'unchanged',
+        direction,
       },
     };
   }

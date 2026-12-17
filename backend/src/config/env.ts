@@ -84,6 +84,11 @@ const parseEnv = () => {
 
 const env = parseEnv();
 
+/** Requests per window per IP when RATE_LIMIT_MAX is not set. */
+function defaultRateLimitMax(nodeEnv: string | undefined): number {
+  return nodeEnv === 'production' ? 500 : 2000;
+}
+
 // Configuration object
 export const config = {
   // Server
@@ -137,7 +142,7 @@ export const config = {
     windowMs: Number.parseInt(env.RATE_LIMIT_WINDOW_MS, 10),
     maxRequests: env.RATE_LIMIT_MAX
       ? Number.parseInt(env.RATE_LIMIT_MAX, 10)
-      : (env.NODE_ENV === 'production' ? 500 : 2000),
+      : defaultRateLimitMax(env.NODE_ENV),
     authMax: Number.parseInt(env.AUTH_RATE_LIMIT_MAX, 10),
     mfaMax: Number.parseInt(env.MFA_RATE_LIMIT_MAX, 10),
   },

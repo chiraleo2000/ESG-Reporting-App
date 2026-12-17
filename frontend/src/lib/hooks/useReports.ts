@@ -114,7 +114,7 @@ export function useReports(projectId?: string): UseReportsResult {
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
+        a.remove();
       } else {
         setError('Failed to download report');
       }

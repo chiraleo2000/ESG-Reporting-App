@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { EmbeddingService } from '../services/embeddingService';
 import { pool } from '../config/database';
+import { resolveEmbeddingConfig } from '../services/llmConfig';
 import { UnauthorizedError } from '../middleware/errorHandler';
 import { sendCreated, sendSuccess } from '../utils/response';
 
@@ -8,30 +9,15 @@ import { sendCreated, sendSuccess } from '../utils/response';
 // (wired up in routes/embeddingRoutes.ts); controllers throw on failure and
 // rely on asyncHandler + the central error handler for the error envelope.
 
-// Initialize embedding service
-const embeddingService = new EmbeddingService(pool, {
-  openaiApiKey: process.env.OPENAI_API_KEY,
-  azureEndpoint: process.env.AZURE_OPENAI_ENDPOINT,
-  azureApiKey: process.env.AZURE_OPENAI_API_KEY,
-  defaultModel: process.env.EMBEDDING_MODEL || 'openai-ada-002',
-});
-
-// Initialize on first request
-let initialized = false;
-
-const ensureInitialized = async () => {
-  if (!initialized) {
-    await embeddingService.initialize();
-    initialized = true;
-  }
-};
+// The effective configuration is resolved on every call: administrator settings stored
+// in the database (Settings > Administration > AI model) override the environment
+// defaults, and the model is reloaded as soon as those settings change.
+const embeddingService = new EmbeddingService(pool, resolveEmbeddingConfig);
 
 /**
  * Search documents using semantic similarity
  */
 export const searchDocuments = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { query, threshold, limit, projectId, sourceType } = req.body;
 
   const results = await embeddingService.searchDocuments(query, {
@@ -48,8 +34,6 @@ export const searchDocuments = async (req: Request, res: Response): Promise<void
  * Store a document with embedding
  */
 export const storeDocument = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { projectId, sourceType, sourceId, sourceUrl, title, content, metadata, tags, language } = req.body;
 
   const documentId = await embeddingService.storeDocument({
@@ -71,8 +55,6 @@ export const storeDocument = async (req: Request, res: Response): Promise<void> 
  * Find similar activities
  */
 export const findSimilarActivities = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { query, limit } = req.body;
 
   const results = await embeddingService.findSimilarActivities(query, limit || 5);
@@ -84,8 +66,6 @@ export const findSimilarActivities = async (req: Request, res: Response): Promis
  * Suggest emission factors based on description
  */
 export const suggestEmissionFactors = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { description, limit } = req.body;
 
   const suggestions = await embeddingService.suggestEmissionFactors(description, limit || 5);
@@ -97,8 +77,6 @@ export const suggestEmissionFactors = async (req: Request, res: Response): Promi
  * Store activity embedding
  */
 export const embedActivity = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { activityId, searchableContent } = req.body;
 
   await embeddingService.storeActivityEmbedding(activityId, searchableContent);
@@ -110,8 +88,6 @@ export const embedActivity = async (req: Request, res: Response): Promise<void> 
  * Store emission factor embedding
  */
 export const embedEmissionFactor = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { emissionFactorId, searchableContent } = req.body;
 
   await embeddingService.storeEmissionFactorEmbedding(emissionFactorId, searchableContent);
@@ -123,8 +99,6 @@ export const embedEmissionFactor = async (req: Request, res: Response): Promise<
  * Store conversation message
  */
 export const storeConversation = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { sessionId, role, content, projectId, modelName, modelProvider, promptTokens, completionTokens, responseTimeMs } = req.body;
   const userId = req.user?.id;
 
@@ -147,8 +121,6 @@ export const storeConversation = async (req: Request, res: Response): Promise<vo
  * Get conversation history
  */
 export const getConversationHistory = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const { sessionId } = req.params as Record<string, string>;
   const limit = Number.parseInt(req.query.limit as string, 10) || 50;
 
@@ -161,8 +133,6 @@ export const getConversationHistory = async (req: Request, res: Response): Promi
  * Get embedding statistics
  */
 export const getEmbeddingStats = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const stats = await embeddingService.getStats();
 
   sendSuccess(res, stats);
@@ -172,8 +142,6 @@ export const getEmbeddingStats = async (req: Request, res: Response): Promise<vo
  * Cleanup expired cache
  */
 export const cleanupCache = async (req: Request, res: Response): Promise<void> => {
-  await ensureInitialized();
-
   const deletedCount = await embeddingService.cleanupCache();
 
   sendSuccess(res, { deletedCount }, { message: `Cleaned up ${deletedCount} expired cache entries` });

@@ -1,28 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   FolderOpen,
   Plus,
   Search,
-  Filter,
-  MoreVertical,
   Building2,
   Calendar,
-  Users,
   Leaf,
   Edit,
   Trash2,
   Archive,
-  ExternalLink,
   CheckCircle,
   AlertCircle,
   Loader2,
   RefreshCw,
-  Globe,
   Factory,
 } from 'lucide-react';
-import { Card, CardHeader } from '@/components/ui/Card';
+import { Card } from '@/components/ui/Card';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Input, Select } from '@/components/ui/Input';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
@@ -30,7 +25,6 @@ import { Modal, ModalFooter } from '@/components/ui/Modal';
 import { EmptyProjects } from '@/components/ui/EmptyState';
 import { Progress } from '@/components/ui/Progress';
 import { projectsApi, calculationsApi } from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
 
 // Animation variants
 const container = {
@@ -105,7 +99,7 @@ const standardsOptions = [
 
 export const Projects: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuthStore();
+  const routeParams = useParams();
 
   // State
   const [projects, setProjects] = useState<Project[]>([]);
@@ -273,6 +267,7 @@ export const Projects: React.FC = () => {
       }
     } catch (err) {
       setError('Failed to update project status');
+      console.error(err);
     }
   };
 
@@ -314,13 +309,25 @@ export const Projects: React.FC = () => {
   const openProjectDetails = (project: Project) => {
     void navigate(`/projects/${project.id}`);
   };
+  const closeProjectDetails = () => {
+    void navigate('/projects');
+  };
+
+  // /projects/:id opens the details dialog for that project.
+  const detailId = (routeParams['*'] ?? '').split('/')[0];
+  const detailProject = detailId ? projects.find((p) => p.id === detailId) : undefined;
+  useEffect(() => {
+    if (detailId && !loading && !projects.some((p) => p.id === detailId)) {
+      void navigate('/projects', { replace: true });
+    }
+  }, [detailId, loading, projects, navigate]);
 
   // Filter projects
   const filteredProjects = projects.filter((project) => {
     const matchesSearch =
       project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (project.organization && project.organization.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (project.description && project.description.toLowerCase().includes(searchQuery.toLowerCase()));
+      project.organization?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      project.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus =
       filterStatus === 'all' || project.status === filterStatus;
     return matchesSearch && matchesStatus;
@@ -357,6 +364,7 @@ export const Projects: React.FC = () => {
           <IconButton
             icon={<RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />}
             variant="outline"
+            tooltip="Refresh projects"
             onClick={loadProjects}
             disabled={loading}
           />
@@ -450,7 +458,7 @@ export const Projects: React.FC = () => {
                   onClick={() => setFilterStatus(status)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                     filterStatus === status
-                      ? 'bg-grass-500 text-white'
+                      ? 'bg-grass-700 text-white'
                       : 'bg-grass-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 hover:bg-grass-200 dark:hover:bg-earth-600'
                   }`}
                 >
@@ -463,16 +471,18 @@ export const Projects: React.FC = () => {
       </motion.div>
 
       {/* Loading State */}
-      {loading ? (
+      {loading && (
         <motion.div variants={item} className="flex items-center justify-center py-12">
           <Loader2 className="w-8 h-8 animate-spin text-grass-600" />
           <span className="ml-2 text-earth-500">Loading projects...</span>
         </motion.div>
-      ) : filteredProjects.length === 0 ? (
+      )}
+      {!loading && filteredProjects.length === 0 && (
         <motion.div variants={item}>
           <EmptyProjects onAdd={() => setShowCreateModal(true)} />
         </motion.div>
-      ) : (
+      )}
+      {!loading && filteredProjects.length > 0 && (
         /* Projects Grid */
         <motion.div
           variants={container}
@@ -490,6 +500,7 @@ export const Projects: React.FC = () => {
                   variant="default"
                   hover
                   className="cursor-pointer h-full"
+                  ariaLabel={`Open ${project.name}`}
                   onClick={() => openProjectDetails(project)}
                 >
                   <div className="flex items-start justify-between mb-4">
@@ -563,6 +574,7 @@ export const Projects: React.FC = () => {
                         icon={<Edit className="w-4 h-4" />}
                         variant="ghost"
                         size="sm"
+                        tooltip={`Edit ${project.name}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           openEditModal(project);
@@ -572,6 +584,7 @@ export const Projects: React.FC = () => {
                         icon={<Archive className="w-4 h-4" />}
                         variant="ghost"
                         size="sm"
+                        tooltip={`Archive ${project.name}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           void handleArchiveProject(project);
@@ -581,6 +594,7 @@ export const Projects: React.FC = () => {
                         icon={<Trash2 className="w-4 h-4" />}
                         variant="ghost"
                         size="sm"
+                        tooltip={`Delete ${project.name}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           openDeleteModal(project);
@@ -795,8 +809,86 @@ export const Projects: React.FC = () => {
         </ModalFooter>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
+      {/* Project Details Modal (deep link: /projects/:id) */}
       <Modal
+        isOpen={Boolean(detailProject)}
+        onClose={closeProjectDetails}
+        title={detailProject?.name ?? 'Project details'}
+        size="lg"
+      >
+        {detailProject && (
+          <div className="space-y-5" data-testid="project-details">
+            <div className="flex items-center gap-2">
+              <StatusBadge status={detailProject.status} />
+              {detailProject.organization && (
+                <span className="text-sm text-earth-600 dark:text-earth-300">{detailProject.organization}</span>
+              )}
+            </div>
+            {detailProject.description && (
+              <p className="text-sm text-earth-700 dark:text-earth-300">{detailProject.description}</p>
+            )}
+            <dl className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Baseline - reporting year</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">
+                  {detailProject.baselineYear} - {detailProject.reportingYear}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Industry</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">{detailProject.industry || 'Not set'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Location</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">
+                  {[detailProject.region, detailProject.country].filter(Boolean).join(', ') || 'Not set'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Activities</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">{detailProject.activityCount || 0}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Total emissions</dt>
+                <dd className="font-medium text-earth-800 dark:text-earth-100">
+                  {((detailProject.totalEmissions || 0) / 1000).toFixed(2)} tCO₂e
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-earth-500 dark:text-earth-400">Reporting standards</dt>
+                <dd className="flex flex-wrap gap-1.5 pt-0.5">
+                  {(detailProject.standards ?? []).length === 0 && (
+                    <span className="font-medium text-earth-800 dark:text-earth-100">None selected</span>
+                  )}
+                  {(detailProject.standards ?? []).map((s) => (
+                    <Badge key={s} variant="default" size="sm">
+                      {standardsOptions.find((o) => o.value === s)?.label ?? s}
+                    </Badge>
+                  ))}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        )}
+        <ModalFooter>
+          <Button variant="outline" onClick={closeProjectDetails}>
+            Close
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              const project = detailProject;
+              closeProjectDetails();
+              if (project) openEditModal(project);
+            }}
+          >
+            <Edit className="w-4 h-4" />
+            Edit project
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}      <Modal
         isOpen={showDeleteModal}
         onClose={() => { setShowDeleteModal(false); setSelectedProject(null); }}
         title="Delete Project"

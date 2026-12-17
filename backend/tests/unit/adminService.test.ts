@@ -24,9 +24,11 @@ jest.mock('../../src/services/settingsService', () => ({
 import { db, pool } from '../../src/config/database';
 import { hashPassword } from '../../src/middleware/auth';
 import { redis } from '../../src/config/redis';
+import { getCachedUserStatus, setCachedUserStatus } from '../../src/config/userStatusCache';
 import * as settings from '../../src/services/settingsService';
 import { checkPasswordPolicy, setPasswordPolicy, DEFAULT_PASSWORD_POLICY } from '../../src/config/runtimeSettings';
 import {
+  buildLlmRequest,
   clearCache,
   generateTemporaryPassword,
   getAppInfo,
@@ -51,6 +53,26 @@ beforeEach(() => {
   (hashPassword as jest.Mock).mockImplementation(async (p: string) => `hash:${p}`);
   setPasswordPolicy({ ...DEFAULT_PASSWORD_POLICY });
   query.mockResolvedValue({ rows: [], rowCount: 0 });
+});
+
+describe('buildLlmRequest', () => {
+  it('builds provider-specific URLs and auth headers', () => {
+    expect(buildLlmRequest('openai', '', 'k')).toEqual({
+      url: 'https://api.openai.com/v1/models',
+      headers: { Accept: 'application/json', Authorization: 'Bearer k' },
+    });
+    expect(buildLlmRequest('azure', 'https://x.openai.azure.com', 'k')).toEqual({
+      url: 'https://x.openai.azure.com/openai/models?api-version=2024-10-21',
+      headers: { Accept: 'application/json', 'api-key': 'k' },
+    });
+    expect(buildLlmRequest('ollama', '', null).url).toBe('http://localhost:11434/api/tags');
+    expect(buildLlmRequest('custom', 'https://llm.local', 'k').url).toBe('https://llm.local/models');
+  });
+
+  it('requires a base URL for azure and custom providers', () => {
+    expect(() => buildLlmRequest('azure', '', 'k')).toThrow('Azure OpenAI requires a base URL');
+    expect(() => buildLlmRequest('custom', '', 'k')).toThrow('A base URL is required');
+  });
 });
 
 describe('safeError', () => {
@@ -133,6 +155,13 @@ describe('updateUserAccess', () => {
     const result = await updateUserAccess('a', 't', { isActive: false });
     expect(result.changes).toEqual({ isActive: { from: true, to: false } });
     expect(query.mock.calls.some(([sql]) => /UPDATE refresh_tokens SET revoked_at/.test(sql))).toBe(true);
+  });
+
+  it('invalidates the cached account status so a deactivation applies to live tokens', async () => {
+    setCachedUserStatus('t', { isActive: true, role: 'viewer' });
+    queryOne.mockResolvedValueOnce(target()).mockResolvedValueOnce({ id: 't' });
+    await updateUserAccess('a', 't', { isActive: false });
+    expect(getCachedUserStatus('t')).toBeNull();
   });
 
   it('is a no-op when nothing changes', async () => {
@@ -278,6 +307,22 @@ describe('testLlmConnection', () => {
     global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ models: [{}] }) }) as unknown as typeof fetch;
     await testLlmConnection({ provider: 'ollama', baseUrl: 'http://localhost:11434/' });
     expect((global.fetch as jest.Mock).mock.calls[0][0]).toBe('http://localhost:11434/api/tags');
+  });
+
+  it('never sends the saved API key to a different base URL (SSRF / key exfiltration)', async () => {
+    (settings.getSection as jest.Mock).mockResolvedValue({ provider: 'custom', baseUrl: 'https://llm.example/v1', timeoutMs: 5000 });
+    (settings.getLlmApiKey as jest.Mock).mockResolvedValue('sk-saved');
+    global.fetch = jest.fn() as unknown as typeof fetch;
+    const result = await testLlmConnection({ baseUrl: 'https://attacker.example/v1' });
+    expect(result.ok).toBe(false);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it('does not follow redirects when probing a provider', async () => {
+    (settings.getSection as jest.Mock).mockResolvedValue({ provider: 'ollama', baseUrl: '', timeoutMs: 5000 });
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) }) as unknown as typeof fetch;
+    await testLlmConnection();
+    expect((global.fetch as jest.Mock).mock.calls[0][1].redirect).toBe('error');
   });
 
   it('explains rejected credentials', async () => {

@@ -443,10 +443,29 @@ const DEFAULT_EMISSION_FACTORS: Record<string, Record<string, number>> = {
   },
 };
 
+const UNIT_ALIASES: Record<string, string> = {
+  liter: 'l',
+  liters: 'l',
+  litre: 'l',
+  litres: 'l',
+  'm³': 'm3',
+  kilowatt_hours: 'kwh',
+  megawatt_hours: 'mwh',
+  kilograms: 'kg',
+  kilogram: 'kg',
+  tonne_kilometre: 'tonne_km',
+  tonne_kilometer: 'tonne_km',
+};
+
+/** Normalise a free-text unit ("Tonne-km", "Liters", "m³") to the keys used by DEFAULT_EMISSION_FACTORS. */
+export function normalizeUnitKey(unit: string): string {
+  const key = unit.trim().toLowerCase().replaceAll(/[\s-]+/g, '_');
+  return UNIT_ALIASES[key] ?? key;
+}
+
 /**
  * Look up emission factor for activity
- */
-export async function lookupEmissionFactor(
+ */export async function lookupEmissionFactor(
   activityType: string,
   unit: string,
   scope: string
@@ -459,28 +478,33 @@ export async function lookupEmissionFactor(
     return JSON.parse(cached);
   }
 
-  // Try database custom factors
-  const dbResult = await db.query(
-    `SELECT factor_value, source FROM emission_factors 
-     WHERE activity_type = $1 AND unit = $2
-     ORDER BY year DESC LIMIT 1`,
-    [activityType, unit]
-  );
+  // Try database custom factors: rows that explicitly map to this activity type via
+  // metadata.activityType and to the activity unit (the library itself is keyed by name/category).
+  try {
+    const dbResult = await db.query(
+      `SELECT factor_value, source FROM emission_factors
+       WHERE is_active = true AND metadata->>'activityType' = $1 AND activity_unit = $2
+       ORDER BY year DESC NULLS LAST LIMIT 1`,
+      [activityType, unit]
+    );
 
-  if (dbResult.rows.length > 0) {
-    const result = {
-      factor: Number.parseFloat(dbResult.rows[0].factor_value),
-      source: dbResult.rows[0].source,
-    };
-    await redis.setex(cacheKey, 3600, JSON.stringify(result));
-    return result;
+    if (dbResult.rows.length > 0) {
+      const result = {
+        factor: Number.parseFloat(dbResult.rows[0].factor_value),
+        source: dbResult.rows[0].source,
+      };
+      await redis.setex(cacheKey, 3600, JSON.stringify(result));
+      return result;
+    }
+  } catch (error) {
+    // A lookup failure must not block the calculation; fall back to the built-in defaults.
+    logger.warn(`Custom emission factor lookup failed for ${activityType}/${unit}`, { error: String(error) });
   }
 
   // Fall back to default factors
   const activityFactors = DEFAULT_EMISSION_FACTORS[activityType];
   if (activityFactors) {
-    const unitKey = unit.toLowerCase().replaceAll(/\s+/g, '_');
-    const factor = activityFactors[unitKey];
+    const factor = activityFactors[normalizeUnitKey(unit)];
     
     if (factor !== undefined) {
       const result = { factor, source: 'default' };

@@ -150,7 +150,7 @@ function ActivitySummary({
   return (
     <motion.div variants={item} className="grid grid-cols-1 md:grid-cols-4 gap-4">
       <Card variant="default" padding="sm">
-        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Ledger Total (CO₂e)</p>
+        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Ledger Total (CO₂e)</p>
         <p className="mt-1 text-xl font-bold font-mono tabular-nums text-earth-900 dark:text-earth-100">
           {formatTonnes(totalTonnes, 4)} <span className="text-xs font-normal text-earth-500">tCO₂e</span>
         </p>
@@ -160,7 +160,7 @@ function ActivitySummary({
       </Card>
 
       <Card variant="default" padding="sm">
-        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Scope Reconciliation</p>
+        <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Scope Reconciliation</p>
         <div className="mt-1.5 space-y-1 text-xs font-mono tabular-nums">
           <div className="flex items-center justify-between">
             <span className="text-teal-700 dark:text-teal-300">S1 Direct</span>
@@ -179,7 +179,7 @@ function ActivitySummary({
 
       <Card variant="default" padding="sm">
         <div className="flex items-center justify-between mb-1">
-          <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500">Audit Coverage</p>
+          <p className="text-[11px] font-mono uppercase tracking-wider text-earth-500 dark:text-earth-400">Audit Coverage</p>
           <span className="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">
             {summary.calculatedCount}/{summary.totalCount}
           </span>
@@ -255,6 +255,7 @@ function ActivityTableBody({
         <TableRow>
           <TableHead className="w-10">
             <Checkbox
+              aria-label="Select all activities"
               checked={selectedActivities.length === filteredActivities.length && filteredActivities.length > 0}
               onChange={onToggleAll}
             />
@@ -328,7 +329,7 @@ function ActivityRow({
   return (
     <TableRow>
       <TableCell>
-        <Checkbox checked={selected} onChange={() => onToggle(activity.id)} />
+        <Checkbox aria-label={`Select ${activity.name}`} checked={selected} onChange={() => onToggle(activity.id)} />
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-3">
@@ -338,7 +339,7 @@ function ActivityRow({
           <div className="min-w-0">
             <p className="font-medium text-earth-900 dark:text-earth-100 truncate">{activity.name}</p>
             <p className="text-[11px] font-mono text-earth-500 capitalize truncate">
-              {activity.activityType.replace(/_/g, ' ')}
+              {activity.activityType.replaceAll('_', ' ')}
               {activity.dataSource ? ` · ${activity.dataSource}` : ''}
             </p>
           </div>
@@ -368,8 +369,8 @@ function ActivityRow({
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-1">
-          <IconButton icon={<Edit className="w-4 h-4" />} variant="ghost" size="sm" onClick={() => onEdit(activity)} />
-          <IconButton icon={<Trash2 className="w-4 h-4" />} variant="ghost" size="sm" onClick={() => onDelete(activity.id)} />
+          <IconButton icon={<Edit className="w-4 h-4" />} variant="ghost" size="sm" tooltip={`Edit ${activity.name}`} onClick={() => onEdit(activity)} />
+          <IconButton icon={<Trash2 className="w-4 h-4" />} variant="ghost" size="sm" tooltip={`Delete ${activity.name}`} onClick={() => onDelete(activity.id)} />
         </div>
       </TableCell>
     </TableRow>
@@ -781,6 +782,7 @@ export const Activities: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select
+            aria-label="Project"
             value={selectedProjectId}
             onChange={(e) => setSelectedProjectId(e.target.value)}
             options={[
@@ -884,6 +886,7 @@ export const Activities: React.FC = () => {
                   className="w-60"
                 />
                 <Select
+                  aria-label="Filter by scope"
                   value={selectedScope}
                   onChange={(e) => setSelectedScope(e.target.value)}
                   options={[
@@ -898,6 +901,7 @@ export const Activities: React.FC = () => {
                   icon={<RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />}
                   variant="outline"
                   size="sm"
+                  tooltip="Refresh activities"
                   onClick={() => void loadActivities()}
                   disabled={loading}
                 />
@@ -1240,7 +1244,7 @@ export const Activities: React.FC = () => {
           />
 
           <div className="flex items-center gap-3 p-3 rounded-lg bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
-            <Checkbox />
+            <Checkbox aria-label="Auto-calculate emissions after import" />
             <div>
               <p className="text-sm font-medium text-earth-800 dark:text-earth-200">
                 Auto-calculate emissions after import

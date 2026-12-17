@@ -1,13 +1,14 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { config } from '../config';
 import { getSessionRuntime } from '../config/runtimeSettings';
 import { UnauthorizedError, ForbiddenError } from './errorHandler';
 import { AuthPayload, UserRole } from '../types';
 import { logger } from '../utils/logger';
 import { redis, cacheKeys } from '../config/redis';
+import { getCachedUserStatus, setCachedUserStatus, UserStatus } from '../config/userStatusCache';
 
 // Simplified User type for token generation
 interface TokenUser {
@@ -49,7 +50,28 @@ declare global {
 }
 
 /**
- * Authentication middleware - verifies JWT token and Redis blacklist
+ * Current account status (active flag + role) for a token subject. Cached for a few
+ * seconds; `invalidateUserStatus` is called whenever an administrator changes it.
+ */
+async function resolveUserStatus(userId: string | undefined): Promise<UserStatus | null> {
+  if (!userId) return null;
+  const cached = getCachedUserStatus(userId);
+  if (cached) return cached;
+
+  const { db } = await import('../config/database');
+  const row = await db.queryOne<{ is_active: boolean; role: string }>(
+    'SELECT is_active, role FROM users WHERE id = $1',
+    [userId]
+  );
+  if (!row) return null;
+
+  const status: UserStatus = { isActive: row.is_active === true, role: row.role };
+  setCachedUserStatus(userId, status);
+  return status;
+}
+
+/**
+ * Authentication middleware - verifies JWT token, Redis blacklist and account status
  */
 export const authenticate = async (
   req: Request,
@@ -59,7 +81,7 @@ export const authenticate = async (
   try {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader?.startsWith('Bearer ')) {
       throw new UnauthorizedError('No authentication token provided');
     }
 
@@ -77,7 +99,23 @@ export const authenticate = async (
     }
 
     const decoded = jwt.verify(token, config.jwt.secret) as AuthPayload;
-    const role = decoded.role === ('admin' as UserRole) ? 'owner' : decoded.role;
+
+    // Purpose-bound tokens signed with the same secret (e.g. the 5-minute `mfa_challenge`
+    // issued after a correct password) must never work as API access tokens, otherwise
+    // MFA could be skipped by presenting the challenge token as a Bearer token.
+    const tokenType = (decoded as { type?: string }).type;
+    if (tokenType !== undefined && tokenType !== 'access') {
+      throw new UnauthorizedError('Invalid authentication token');
+    }
+
+    // A valid signature is not enough: the account must still exist and be active,
+    // and the role is taken from the database so demotions apply immediately.
+    const status = await resolveUserStatus(decoded.userId || decoded.id);
+    if (!status?.isActive) {
+      throw new UnauthorizedError('Account is disabled or no longer exists');
+    }
+    const currentRole = (status.role || decoded.role) as UserRole;
+    const role = currentRole === ('admin' as UserRole) ? 'owner' : currentRole;
 
     req.user = {
       ...decoded,
@@ -88,10 +126,11 @@ export const authenticate = async (
 
     next();
   } catch (error) {
-    if (error instanceof jwt.JsonWebTokenError) {
-      next(new UnauthorizedError('Invalid authentication token'));
-    } else if (error instanceof jwt.TokenExpiredError) {
+    // TokenExpiredError extends JsonWebTokenError, so it must be checked first.
+    if (error instanceof jwt.TokenExpiredError) {
       next(new UnauthorizedError('Authentication token expired'));
+    } else if (error instanceof jwt.JsonWebTokenError) {
+      next(new UnauthorizedError('Invalid authentication token'));
     } else {
       next(error);
     }
@@ -109,7 +148,7 @@ export const optionalAuth = async (
   try {
     const authHeader = req.headers.authorization;
 
-    if (authHeader && authHeader.startsWith('Bearer ')) {
+    if (authHeader?.startsWith('Bearer ')) {
       const token = authHeader.split(' ')[1];
       try {
         const blacklisted = await redis.exists(cacheKeys.tokenBlacklist(token));
@@ -120,6 +159,10 @@ export const optionalAuth = async (
         // ignore redis errors for optional auth
       }
       const decoded = jwt.verify(token, config.jwt.secret) as AuthPayload;
+      const tokenType = (decoded as { type?: string }).type;
+      if (tokenType !== undefined && tokenType !== 'access') {
+        return next();
+      }
       req.user = decoded;
     }
 
@@ -460,12 +503,13 @@ function parseDurationMs(value: string): number {
   if (!match) return 7 * 24 * 60 * 60 * 1000;
   const n = Number(match[1]);
   const unit = match[2];
-  const mult =
-    unit === 's' ? 1000 :
-    unit === 'm' ? 60_000 :
-    unit === 'h' ? 3_600_000 :
-    86_400_000;
-  return n * mult;
+  const multipliers: Record<string, number> = {
+    s: 1000,
+    m: 60_000,
+    h: 3_600_000,
+    d: 86_400_000,
+  };
+  return n * (multipliers[unit] ?? 86_400_000);
 }
 
 /**

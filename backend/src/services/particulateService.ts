@@ -460,6 +460,27 @@ function clampEfficiency(pct: number): number {
   return pct;
 }
 
+/** Score every factor by activity type, name/description keywords and unit; first best wins. */
+function findBestFactor(
+  normalizedType: string,
+  haystack: string,
+  normalizedUnit: string
+): { factor: ParticulateEmissionFactor | null; score: number } {
+  let factor: ParticulateEmissionFactor | null = null;
+  let best = 0;
+  for (const candidate of PARTICULATE_EMISSION_FACTORS) {
+    const score =
+      (candidate.activityType === normalizedType ? 10 : 0) +
+      (candidate.keywords.some((kw) => haystack.includes(kw)) ? 20 : 0) +
+      (normalizeUnitName(candidate.unit) === normalizedUnit ? 5 : 0);
+    if (score > best) {
+      best = score;
+      factor = candidate;
+    }
+  }
+  return { factor, score: best };
+}
+
 /**
  * Look up baseline uncontrolled PM2.5 & PM10 emission factors for an activity or process.
  */
@@ -517,25 +538,7 @@ export function lookupParticulateFactors(
   }
 
   // Score factors by activity type, keyword matches in name/description, and unit match
-  let bestFactor: ParticulateEmissionFactor | null = null;
-  let bestScore = 0;
-
-  for (const candidate of PARTICULATE_EMISSION_FACTORS) {
-    let score = 0;
-    if (candidate.activityType === normalizedType) {
-      score += 10;
-    }
-    if (candidate.keywords.some((kw) => haystack.includes(kw))) {
-      score += 20;
-    }
-    if (normalizeUnitName(candidate.unit) === normalizedUnit) {
-      score += 5;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      bestFactor = candidate;
-    }
-  }
+  const { factor: bestFactor, score: bestScore } = findBestFactor(normalizedType, haystack, normalizedUnit);
 
   if (bestFactor && bestScore >= 10) {
     const scale = getMassScaleMultiplier(normalizeUnitName(bestFactor.unit), normalizedUnit);

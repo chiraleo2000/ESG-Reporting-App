@@ -55,3 +55,6 @@ playwright-report/
 !test-reports/coverage/
 !test-reports/results/*.log
 !test-reports/playwright-report/
+
+# Real k8s secrets (use k8s/secrets.example.yaml as template)
+k8s/secrets.yaml

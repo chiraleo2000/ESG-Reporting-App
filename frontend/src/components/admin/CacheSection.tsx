@@ -40,7 +40,6 @@ export function validateTtl(text: string): string | undefined {
 }
 
 const Stats: React.FC<{ stats: CacheStats }> = ({ stats }) => (
-  <>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatTile
         label="Redis"
@@ -55,7 +54,6 @@ const Stats: React.FC<{ stats: CacheStats }> = ({ stats }) => (
       />
       <StatTile label="Uptime" value={stats.uptimeSeconds === undefined ? 'n/a' : formatDuration(stats.uptimeSeconds)} hint={`${stats.connectedClients ?? 0} clients`} />
     </div>
-  </>
 );
 
 export const CacheSection: React.FC = () => {

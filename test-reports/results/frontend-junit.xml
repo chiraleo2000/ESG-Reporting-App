@@ -1,89 +1,89 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="178" failures="0" errors="0" time="4.821906">
-    <testsuite name="src/__tests__/adminLogic.test.ts" timestamp="2026-12-16T05:27:24.917Z" hostname="WIN-HVD9TLHMU8B" tests="16" failures="0" errors="0" skipped="0" time="0.0219645">
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates database options" time="0.002699">
+<testsuites name="vitest tests" tests="189" failures="0" errors="0" time="37.0759299">
+    <testsuite name="src/__tests__/adminLogic.test.ts" timestamp="2026-12-17T06:08:46.240Z" hostname="WIN-HVD9TLHMU8B" tests="16" failures="0" errors="0" skipped="0" time="0.2807054">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates database options" time="0.041591">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates LLM settings" time="0.0005853">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates LLM settings" time="0.0081315">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates cache TTL and password length" time="0.0005083">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates cache TTL and password length" time="0.0075368">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates invitations and exposes assignable roles" time="0.000723">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin form validators &gt; validates invitations and exposes assignable roles" time="0.0080389">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; diffPatch returns only changed top-level keys" time="0.0002755">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; diffPatch returns only changed top-level keys" time="0.0037755">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; summarizeDetails never prints raw secrets" time="0.0004161">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; summarizeDetails never prints raw secrets" time="0.0046488">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; maps validation details onto fields" time="0.0001932">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; maps validation details onto fields" time="0.0076044">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; formats durations and contrast ratios" time="0.0003429">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; formats durations and contrast ratios" time="0.0037783">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; declares unique admin sections" time="0.0002032">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin helpers &gt; declares unique admin sections" time="0.0010581">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; reflects accent, density and motion on &lt;html&gt;" time="0.0009822">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; reflects accent, density and motion on &lt;html&gt;" time="0.012771">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; uses a custom brand colour, and clears it when an accent is chosen" time="0.0068856">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; uses a custom brand colour, and clears it when an accent is chosen" time="0.073998">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; applies server preferences and ignores invalid values" time="0.0015103">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; applies server preferences and ignores invalid values" time="0.0258961">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; keeps compactMode and density in sync" time="0.000431">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; keeps compactMode and density in sync" time="0.0062011">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; applyAppearance falls back to defaults for unknown values" time="0.0002663">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="theme store appearance &gt; applyAppearance falls back to defaults for unknown values" time="0.0054204">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin and settings API wrappers &gt; calls the documented admin endpoints" time="0.0026201">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin and settings API wrappers &gt; calls the documented admin endpoints" time="0.0366835">
         </testcase>
-        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin and settings API wrappers &gt; calls the user theme endpoints" time="0.0006893">
-        </testcase>
-    </testsuite>
-    <testsuite name="src/__tests__/adminUi.test.tsx" timestamp="2026-12-16T05:27:24.923Z" hostname="WIN-HVD9TLHMU8B" tests="21" failures="0" errors="0" skipped="0" time="0.6455076">
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; emits patches for mode, accent, density and animations" time="0.0787957">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; validates the brand colour and warns about low contrast" time="0.0256167">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; shows a contrast warning for light brand colours and a clear action" time="0.0109153">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; disables every control when disabled" time="0.0082342">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="UserAppearance &gt; applies changes to the store and resets to the organization default" time="0.0398266">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="UserAppearance &gt; reports a failed reset" time="0.0302044">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="ConfirmProvider &gt; resolves true on confirm and false on cancel / Escape" time="0.0766589">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="ConfirmProvider &gt; falls back to window.confirm without a provider" time="0.0150628">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="Modal accessibility &gt; labels the dialog, focuses inside and restores focus on close" time="0.03734">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; renders accessible skeletons" time="0.0202452">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; ErrorState shows the reference and retries" time="0.003444">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; ErrorBoundary contains a render error and resets on key change" time="0.009532">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; useApiResource exposes data, then an error with request id, then reloads" time="0.0207827">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="CacheSection &gt; asks for confirmation before clearing and only then calls the API" time="0.0473422">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="CacheSection &gt; validates the TTL inline and only saves the changed field" time="0.0470085">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="CacheSection &gt; shows a retryable error when stats cannot be loaded" time="0.0147924">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="UsersSection &gt; lists users, confirms a deactivation and refreshes" time="0.0306311">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="UsersSection &gt; shows an empty state and an error state" time="0.022943">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="UsersSection &gt; validates the invitation form before calling the API" time="0.0575495">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="Admin page &gt; renders a labelled section nav with the active section marked" time="0.0304538">
-        </testcase>
-        <testcase classname="src/__tests__/adminUi.test.tsx" name="Admin page &gt; redirects unknown sections to the overview" time="0.0157834">
+        <testcase classname="src/__tests__/adminLogic.test.ts" name="admin and settings API wrappers &gt; calls the user theme endpoints" time="0.0130788">
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/airQualityPM.test.tsx" timestamp="2026-12-16T05:27:24.926Z" hostname="WIN-HVD9TLHMU8B" tests="3" failures="0" errors="0" skipped="0" time="0.1830548">
-        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; formats particulate mass and ambient dust concentration cleanly" time="0.02014">
+    <testsuite name="src/__tests__/adminUi.test.tsx" timestamp="2026-12-17T06:08:46.273Z" hostname="WIN-HVD9TLHMU8B" tests="21" failures="0" errors="0" skipped="0" time="4.6096917">
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; emits patches for mode, accent, density and animations" time="0.8540739">
         </testcase>
-        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; parses ambient average and stack CEMS CSV datasets cleanly" time="0.0020448">
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; validates the brand colour and warns about low contrast" time="0.3288681">
         </testcase>
-        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; renders AirQualityPM, estimates process PM, switches tabs, records monitoring entry, and imports CSV" time="0.1591564">
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; shows a contrast warning for light brand colours and a clear action" time="0.1789382">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="ThemeFields &gt; disables every control when disabled" time="0.1454988">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="UserAppearance &gt; applies changes to the store and resets to the organization default" time="0.403661">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="UserAppearance &gt; reports a failed reset" time="0.1935858">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="ConfirmProvider &gt; resolves true on confirm and false on cancel / Escape" time="0.3523997">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="ConfirmProvider &gt; falls back to window.confirm without a provider" time="0.0123891">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="Modal accessibility &gt; labels the dialog, focuses inside and restores focus on close" time="0.1584582">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; renders accessible skeletons" time="0.1706525">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; ErrorState shows the reference and retries" time="0.027925">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; ErrorBoundary contains a render error and resets on key change" time="0.0758437">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="loading and error states &gt; useApiResource exposes data, then an error with request id, then reloads" time="0.04098">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="CacheSection &gt; asks for confirmation before clearing and only then calls the API" time="0.279418">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="CacheSection &gt; validates the TTL inline and only saves the changed field" time="0.2772342">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="CacheSection &gt; shows a retryable error when stats cannot be loaded" time="0.0535944">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="UsersSection &gt; lists users, confirms a deactivation and refreshes" time="0.230782">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="UsersSection &gt; shows an empty state and an error state" time="0.1374547">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="UsersSection &gt; validates the invitation form before calling the API" time="0.3084184">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="Admin page &gt; renders a labelled section nav with the active section marked" time="0.208043">
+        </testcase>
+        <testcase classname="src/__tests__/adminUi.test.tsx" name="Admin page &gt; redirects unknown sections to the overview" time="0.1535862">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/airQualityPM.test.tsx" timestamp="2026-12-17T06:08:46.315Z" hostname="WIN-HVD9TLHMU8B" tests="3" failures="0" errors="0" skipped="0" time="2.0933903">
+        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; formats particulate mass and ambient dust concentration cleanly" time="0.2972721">
+        </testcase>
+        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; parses ambient average and stack CEMS CSV datasets cleanly" time="0.0341978">
+        </testcase>
+        <testcase classname="src/__tests__/airQualityPM.test.tsx" name="AirQualityPM &amp; Clean Air Act PM2.5 / PM10 accounting &gt; renders AirQualityPM, estimates process PM, switches tabs, records monitoring entry, and imports CSV" time="1.7330372">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -136,84 +136,239 @@ The current testing environment is not configured to support act(...)
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/apiFetch.test.ts" timestamp="2026-12-16T05:27:24.927Z" hostname="WIN-HVD9TLHMU8B" tests="10" failures="0" errors="0" skipped="0" time="0.0646083">
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; retries one GET after a server error and does not retry a second 401" time="0.042464">
+    <testsuite name="src/__tests__/apiFetch.test.ts" timestamp="2026-12-17T06:08:46.364Z" hostname="WIN-HVD9TLHMU8B" tests="10" failures="0" errors="0" skipped="0" time="0.9549213">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; retries one GET after a server error and does not retry a second 401" time="0.6663064">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; refreshes once on 401 and stops if the retry is still unauthorized" time="0.0036376">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; refreshes once on 401 and stops if the retry is still unauthorized" time="0.0301117">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; flattens the common error envelope into a displayable string plus metadata" time="0.0031374">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; flattens the common error envelope into a displayable string plus metadata" time="0.0257224">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; includes validation details in the error text" time="0.0018579">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; includes validation details in the error text" time="0.0117677">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; still understands legacy string errors" time="0.0016216">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; still understands legacy string errors" time="0.0174094">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; marks an unrecoverable 401 as an expired session" time="0.001615">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; marks an unrecoverable 401 as an expired session" time="0.0287032">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; passes pagination through and wraps bodies that are not envelopes" time="0.0013877">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; passes pagination through and wraps bodies that are not envelopes" time="0.0198466">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; uploads FormData through apiFetch without forcing a JSON content type" time="0.0022389">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; uploads FormData through apiFetch without forcing a JSON content type" time="0.0467519">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; reports a timeout" time="0.0028319">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; reports a timeout" time="0.0410384">
         </testcase>
-        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; reads non-json bodies, parent aborts, and a failed refresh" time="0.0019766">
-        </testcase>
-    </testsuite>
-    <testsuite name="src/__tests__/carbonFormat.test.ts" timestamp="2026-12-16T05:27:24.928Z" hostname="WIN-HVD9TLHMU8B" tests="6" failures="0" errors="0" skipped="0" time="0.0319337">
-        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; defines distinct colors and labels for Scope 1, 2, and 3" time="0.0035551">
-        </testcase>
-        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; normalizes scope strings via getScopeMeta" time="0.000581">
-        </testcase>
-        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; formats tonnes with sub-tonne 4-decimal precision and explicit precision" time="0.0228786">
-        </testcase>
-        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; converts kgCO2e to paired tonnes and kg labels" time="0.000775">
-        </testcase>
-        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; computes safe percentages and fixed factor precision" time="0.0005754">
-        </testcase>
-        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; reconciles ledger totals and audit coverage across activities" time="0.0006825">
+        <testcase classname="src/__tests__/apiFetch.test.ts" name="apiFetch &gt; reads non-json bodies, parent aborts, and a failed refresh" time="0.0334053">
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/components.test.tsx" timestamp="2026-12-16T05:27:24.929Z" hostname="WIN-HVD9TLHMU8B" tests="19" failures="0" errors="0" skipped="0" time="0.0327326">
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should format numbers correctly" time="0.0216729">
+    <testsuite name="src/__tests__/carbonFormat.test.ts" timestamp="2026-12-17T06:08:46.401Z" hostname="WIN-HVD9TLHMU8B" tests="6" failures="0" errors="0" skipped="0" time="0.2302456">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; defines distinct colors and labels for Scope 1, 2, and 3" time="0.0260812">
         </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should convert kg to tonnes" time="0.0002328">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; normalizes scope strings via getScopeMeta" time="0.0039763">
         </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should calculate emissions correctly" time="0.0002578">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; formats tonnes with sub-tonne 4-decimal precision and explicit precision" time="0.1746683">
         </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 1 activities correctly" time="0.0002811">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; converts kgCO2e to paired tonnes and kg labels" time="0.009684">
         </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 2 activities correctly" time="0.0001957">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; computes safe percentages and fixed factor precision" time="0.0014855">
         </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 3 activities correctly" time="0.000177">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope 3 Categories &gt; should have all 14 Scope 3 categories" time="0.0001123">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope 3 Categories &gt; should have correct category IDs" time="0.0012057">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct electricity emission factor" time="0.0002316">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct natural gas emission factor" time="0.0001661">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct business travel emission factor" time="0.0001201">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should have 6 reporting standards" time="0.0001048">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should include EU CBAM" time="0.0001588">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should include Thai ESG" time="0.0000982">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Data Validation &gt; should validate positive quantities" time="0.0001111">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Data Validation &gt; should validate email format" time="0.0001881">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Date Formatting &gt; should format dates correctly" time="0.0042852">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Calculation Tiers &gt; should return correct tier multipliers" time="0.0003563">
-        </testcase>
-        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Calculation Tiers &gt; should default to 1.0 for unknown tier" time="0.0000947">
+        <testcase classname="src/__tests__/carbonFormat.test.ts" name="carbonFormat scientific accounting utilities &gt; reconciles ledger totals and audit coverage across activities" time="0.0031109">
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/hooks.test.tsx" timestamp="2026-12-16T05:27:24.931Z" hostname="WIN-HVD9TLHMU8B" tests="4" failures="0" errors="0" skipped="0" time="0.0752635">
-        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useProjects CRUD and error branches" time="0.0302326">
+    <testsuite name="src/__tests__/components.test.tsx" timestamp="2026-12-17T06:08:46.452Z" hostname="WIN-HVD9TLHMU8B" tests="19" failures="0" errors="0" skipped="0" time="0.38885">
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should format numbers correctly" time="0.212913">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should convert kg to tonnes" time="0.002294">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Utility Functions &gt; should calculate emissions correctly" time="0.0054802">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 1 activities correctly" time="0.0055142">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 2 activities correctly" time="0.001144">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope Classification &gt; should classify Scope 3 activities correctly" time="0.0066298">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope 3 Categories &gt; should have all 14 Scope 3 categories" time="0.0188995">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Scope 3 Categories &gt; should have correct category IDs" time="0.0057994">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct electricity emission factor" time="0.0065524">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct natural gas emission factor" time="0.0070604">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Emission Factors &gt; should have correct business travel emission factor" time="0.0005546">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should have 6 reporting standards" time="0.0005448">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should include EU CBAM" time="0.0005336">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Report Standards &gt; should include Thai ESG" time="0.0004334">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Data Validation &gt; should validate positive quantities" time="0.0006978">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Data Validation &gt; should validate email format" time="0.0007054">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Date Formatting &gt; should format dates correctly" time="0.0612814">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Calculation Tiers &gt; should return correct tier multipliers" time="0.0103548">
+        </testcase>
+        <testcase classname="src/__tests__/components.test.tsx" name="ESG Reporting App - Unit Tests &gt; Calculation Tiers &gt; should default to 1.0 for unknown tier" time="0.0007187">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/exportsAndSettings.test.tsx" timestamp="2026-12-17T06:08:46.503Z" hostname="WIN-HVD9TLHMU8B" tests="11" failures="0" errors="0" skipped="0" time="3.3442538">
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="download helpers &gt; quotes fields and neutralises spreadsheet formulas" time="0.0333582">
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="download helpers &gt; creates a downloadable file for csv and json" time="0.0431954">
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="DataExport &gt; exports emission factors, records history and persists it" time="1.290191">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="DataExport &gt; requires a project for project-scoped exports" time="0.2760356">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="DataExport &gt; exports activities as json and shows API errors without recording history" time="0.5010736">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="Settings profile and data tabs &gt; saves the profile through the API and updates the store" time="0.2919712">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="Settings profile and data tabs &gt; shows the server error when the profile cannot be saved" time="0.124737">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="Settings profile and data tabs &gt; persists notification and regional preferences on this device" time="0.180917">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="Settings profile and data tabs &gt; exports projects from the data tab" time="0.1324315">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="Settings profile and data tabs &gt; clears locally stored data after confirmation" time="0.1290866">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/exportsAndSettings.test.tsx" name="Calculations batch run &gt; runs the real batch endpoint for the selected project" time="0.3247395">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/__tests__/hooks.test.tsx" timestamp="2026-12-17T06:08:46.562Z" hostname="WIN-HVD9TLHMU8B" tests="4" failures="0" errors="0" skipped="0" time="0.6615491">
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useProjects CRUD and error branches" time="0.2968272">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -233,7 +388,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useActivities null projectId, fetch, CRUD, and error branches" time="0.0186222">
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useActivities null projectId, fetch, CRUD, and error branches" time="0.0850527">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -257,7 +412,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useCalculations totals, batch/single calc, CFP/CFO, and failure paths" time="0.0045188">
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useCalculations totals, batch/single calc, CFP/CFO, and failure paths" time="0.0541812">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -270,7 +425,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useReports fetch, generate, download, delete, and failure paths" time="0.0192362">
+        <testcase classname="src/__tests__/hooks.test.tsx" name="Frontend data hooks (useProjects, useActivities, useCalculations, useReports) &gt; exercises useReports fetch, generate, download, delete, and failure paths" time="0.1926402">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -288,58 +443,58 @@ The current testing environment is not configured to support act(...)
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/pages.test.tsx" timestamp="2026-12-16T05:27:24.932Z" hostname="WIN-HVD9TLHMU8B" tests="23" failures="0" errors="0" skipped="0" time="0.3605667">
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Dashboard" time="0.2082075">
+    <testsuite name="src/__tests__/pages.test.tsx" timestamp="2026-12-17T06:08:46.573Z" hostname="WIN-HVD9TLHMU8B" tests="23" failures="0" errors="0" skipped="0" time="3.2368138">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Dashboard" time="1.9997254">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Analytics" time="0.0092674">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Analytics" time="0.0630355">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Activities" time="0.0223117">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Activities" time="0.1897398">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export ESGGoals" time="0.0082559">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export ESGGoals" time="0.051051">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Reports" time="0.0061044">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Reports" time="0.040542">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Login" time="0.0097337">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Login" time="0.0589466">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Projects" time="0.0038498">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Projects" time="0.0324329">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Signatures" time="0.0046057">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Signatures" time="0.030862">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export AuditLog" time="0.0048982">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export AuditLog" time="0.018514">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Calculations" time="0.0077216">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Calculations" time="0.0995128">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Settings" time="0.0302403">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export Settings" time="0.2376109">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export DataImport" time="0.0027638">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export DataImport" time="0.0092732">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export DataExport" time="0.0032426">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export DataExport" time="0.0184404">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export EmissionFactors" time="0.0029981">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export EmissionFactors" time="0.0174267">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export AIAssistant" time="0.0025492">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Page Module Exports &gt; should export AIAssistant" time="0.0177454">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Barrel file re-exports &gt; should re-export all 15 pages from index" time="0.0132178">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Barrel file re-exports &gt; should re-export all 15 pages from index" time="0.1082228">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should define all 6 reporting standards" time="0.0008918">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should define all 6 reporting standards" time="0.0118223">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should define emission scopes correctly" time="0.0004637">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should define emission scopes correctly" time="0.0087079">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should validate GHG Protocol scope definitions" time="0.0001635">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should validate GHG Protocol scope definitions" time="0.0043135">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should have all 5 user roles" time="0.0001379">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; ESG Domain Logic &gt; should have all 5 user roles" time="0.0076589">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format currency values" time="0.015595">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format currency values" time="0.1711144">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format percentage values" time="0.0001789">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format percentage values" time="0.0016342">
         </testcase>
-        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format CO2e values" time="0.0001246">
+        <testcase classname="src/__tests__/pages.test.tsx" name="Frontend Page Components &gt; Formatting utilities &gt; should format CO2e values" time="0.0096169">
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/refactorPaths.test.tsx" timestamp="2026-12-16T05:27:24.935Z" hostname="WIN-HVD9TLHMU8B" tests="2" failures="0" errors="0" skipped="0" time="2.1286069">
-        <testcase classname="src/__tests__/refactorPaths.test.tsx" name="refactored paths &gt; keeps route purposes specific before general prefixes" time="0.0027004">
+    <testsuite name="src/__tests__/refactorPaths.test.tsx" timestamp="2026-12-17T06:08:46.601Z" hostname="WIN-HVD9TLHMU8B" tests="2" failures="0" errors="0" skipped="0" time="8.9291753">
+        <testcase classname="src/__tests__/refactorPaths.test.tsx" name="refactored paths &gt; keeps route purposes specific before general prefixes" time="0.034431">
         </testcase>
-        <testcase classname="src/__tests__/refactorPaths.test.tsx" name="refactored paths &gt; renders the refactored screens and runs their data paths" time="2.123605">
+        <testcase classname="src/__tests__/refactorPaths.test.tsx" name="refactored paths &gt; renders the refactored screens and runs their data paths" time="8.8716426">
             <system-err>
 The current testing environment is not configured to support act(...)
 
@@ -491,14 +646,16 @@ The current testing environment is not configured to support act(...)
 
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
-
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
 
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
@@ -536,17 +693,17 @@ The current testing environment is not configured to support act(...)
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/shell.test.tsx" timestamp="2026-12-16T05:27:24.937Z" hostname="WIN-HVD9TLHMU8B" tests="3" failures="0" errors="0" skipped="0" time="0.1247409">
-        <testcase classname="src/__tests__/shell.test.tsx" name="light shell &gt; does not depend on framer-motion" time="0.0035327">
+    <testsuite name="src/__tests__/shell.test.tsx" timestamp="2026-12-17T06:08:46.618Z" hostname="WIN-HVD9TLHMU8B" tests="3" failures="0" errors="0" skipped="0" time="1.5703359">
+        <testcase classname="src/__tests__/shell.test.tsx" name="light shell &gt; does not depend on framer-motion" time="0.0338272">
         </testcase>
-        <testcase classname="src/__tests__/shell.test.tsx" name="light shell &gt; exposes seven primary tabs and moves with the arrow keys" time="0.0884396">
+        <testcase classname="src/__tests__/shell.test.tsx" name="light shell &gt; exposes seven primary tabs and moves with the arrow keys" time="1.0126125">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/shell.test.tsx" name="connection wizard &gt; keeps save disabled until a connection test succeeds" time="0.0305789">
+        <testcase classname="src/__tests__/shell.test.tsx" name="connection wizard &gt; keeps save disabled until a connection test succeeds" time="0.4946553">
             <system-err>
 The current testing environment is not configured to support act(...)
 
@@ -570,29 +727,29 @@ The current testing environment is not configured to support act(...)
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/uiComponentsAndFeatures.test.tsx" timestamp="2026-12-16T05:27:24.938Z" hostname="WIN-HVD9TLHMU8B" tests="13" failures="0" errors="0" skipped="0" time="0.4098762">
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Badge, StatusBadge, ScopeBadge, and TierBadge variants" time="0.0324388">
+    <testsuite name="src/__tests__/uiComponentsAndFeatures.test.tsx" timestamp="2026-12-17T06:08:46.625Z" hostname="WIN-HVD9TLHMU8B" tests="13" failures="0" errors="0" skipped="0" time="3.5640586">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Badge, StatusBadge, ScopeBadge, and TierBadge variants" time="0.239401">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders static &amp; clickable Card, CardHeader, and StatCard" time="0.0036961">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders static &amp; clickable Card, CardHeader, and StatCard" time="0.0380703">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Table, sortable TableHead, numeric TableCell, TableFooter, and TableEmpty" time="0.005471">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Table, sortable TableHead, numeric TableCell, TableFooter, and TableEmpty" time="0.0501508">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Input, Select, Textarea, Checkbox, Toggle, Button, Tabs, and Progress" time="0.0232542">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; renders Input, Select, Textarea, Checkbox, Toggle, Button, Tabs, and Progress" time="0.2030214">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -600,43 +757,9 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; calculates emissions interactively in EmissionCalculator, compact mode, QuickCalculatorWidget, and ScopeSummary" time="0.0528014">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="UI primitives &amp; interactive features &gt; calculates emissions interactively in EmissionCalculator, compact mode, QuickCalculatorWidget, and ScopeSummary" time="0.5085439">
             <system-err>
 The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-
-The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Header interactions and Layout project prompt" time="0.0431944">
-            <system-err>
-The current testing environment is not configured to support act(...)
-
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-
-            </system-err>
-        </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders AuditLog rows and error states" time="0.0106248">
-            <system-err>
-The current testing environment is not configured to support act(...)
-The current testing environment is not configured to support act(...)
-
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -645,7 +768,41 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders EmissionFactors tabs and API sync" time="0.0322213">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Header interactions and Layout project prompt" time="0.3879003">
+            <system-err>
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders AuditLog rows and error states" time="0.0723933">
+            <system-err>
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
+
+The current testing environment is not configured to support act(...)
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders EmissionFactors tabs and API sync" time="0.2734236">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -662,7 +819,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; computes formulas in Calculations workbench across tabs" time="0.0325604">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; computes formulas in Calculations workbench across tabs" time="0.4000601">
             <system-err>
 The current testing environment is not configured to support act(...)
 
@@ -677,7 +834,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Dashboard accounting telemetry from project totals" time="0.0571785">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Dashboard accounting telemetry from project totals" time="0.4119715">
             <system-err>
 The current testing environment is not configured to support act(...)
 
@@ -700,7 +857,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Analytics overview, trends, benchmarks, and AI insights tabs" time="0.0517151">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Analytics overview, trends, benchmarks, and AI insights tabs" time="0.4572597">
             <system-err>
 The current testing environment is not configured to support act(...)
 
@@ -724,7 +881,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Activities carbon ledger with scope reconciliation and totals footer" time="0.0400424">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Activities carbon ledger with scope reconciliation and totals footer" time="0.2778231">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -742,7 +899,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Reports and ESGGoals summaries from API" time="0.0228503">
+        <testcase classname="src/__tests__/uiComponentsAndFeatures.test.tsx" name="Layout &amp; feature page data flows &gt; renders Reports and ESGGoals summaries from API" time="0.2296707">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -764,8 +921,8 @@ The current testing environment is not configured to support act(...)
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/uiExtrasAndPages.test.tsx" timestamp="2026-12-16T05:27:24.941Z" hostname="WIN-HVD9TLHMU8B" tests="4" failures="0" errors="0" skipped="0" time="0.3233661">
-        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises ToastProvider, addToast, dismiss button, and outside-provider error" time="0.0556636">
+    <testsuite name="src/__tests__/uiExtrasAndPages.test.tsx" timestamp="2026-12-17T06:08:46.669Z" hostname="WIN-HVD9TLHMU8B" tests="4" failures="0" errors="0" skipped="0" time="3.2536394">
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises ToastProvider, addToast, dismiss button, and outside-provider error" time="0.5874517">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -778,14 +935,14 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises Modal, ModalFooter, ConfirmModal, and EmptyState variants" time="0.0365984">
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises Modal, ModalFooter, ConfirmModal, and EmptyState variants" time="0.5704275">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises FileUpload selection and HelpGuide rendering" time="0.0426896">
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises FileUpload selection and HelpGuide rendering" time="0.4638533">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -793,7 +950,7 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises AIAssistant, SecurityAlerts, Signatures, DataImport, Projects, Settings, Login, and App" time="0.1866631">
+        <testcase classname="src/__tests__/uiExtrasAndPages.test.tsx" name="Extra UI components &amp; previously uncovered pages &gt; exercises AIAssistant, SecurityAlerts, Signatures, DataImport, Projects, Settings, Login, and App" time="1.6011424">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -810,60 +967,14 @@ The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
-In HTML, &lt;button&gt; cannot be a descendant of &lt;button&gt;.
-This will cause a hydration error.
-
-  &lt;ToastProvider&gt;
-    &lt;MemoryRouter&gt;
-      &lt;Router basename={undefined} location={{pathname:&quot;/&quot;, ...}} navigationType=&quot;POP&quot; navigator={{index:0, ...}} ...&gt;
-        &lt;AIAssistant&gt;
-        &lt;SecurityAlerts&gt;
-        &lt;Signatures&gt;
-        &lt;DataImport&gt;
-        &lt;Projects&gt;
-          &lt;motion.div variants={{hidden:{...}, ...}} initial=&quot;hidden&quot; animate=&quot;show&quot; className=&quot;space-y-6&quot;&gt;
-            &lt;div className=&quot;space-y-6 ...&quot; ref={null}&gt;
-              &lt;motion.div&gt;
-              &lt;motion.div&gt;
-              &lt;motion.div&gt;
-              &lt;motion.div variants={{hidden:{...}, ...}} className=&quot;grid grid-...&quot;&gt;
-                &lt;div className=&quot;grid grid-...&quot; ref={null}&gt;
-                  &lt;AnimatePresence&gt;
-                    &lt;motion.div variants={{hidden:{...}, ...}} layout={true} exit={{opacity:0, ...}}&gt;
-                      &lt;div className=&quot;motion-fade&quot; ref={null}&gt;
-                        &lt;Card variant=&quot;default&quot; hover={true} className=&quot;cursor-poi...&quot; onClick={function onClick}&gt;
-&gt;                         &lt;button
-&gt;                           type=&quot;button&quot;
-&gt;                           onClick={function onClick}
-&gt;                           className=&quot;block w-full text-left focus:outline-none focus:ring-2 focus:ring-teal-500 roun...&quot;
-&gt;                         &gt;
-                            &lt;div&gt;
-                            &lt;p&gt;
-                            &lt;div&gt;
-                            &lt;div&gt;
-                            &lt;div className=&quot;flex items...&quot;&gt;
-                              &lt;div&gt;
-                              &lt;div className=&quot;flex items...&quot;&gt;
-                                &lt;IconButton icon={&lt;SquarePen&gt;} variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={function onClick}&gt;
-&gt;                                 &lt;button
-&gt;                                   className=&quot;rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring...&quot;
-&gt;                                   title={undefined}
-&gt;                                   onClick={function onClick}
-&gt;                                 &gt;
-                                ...
-              ...
-        ...
-    ...
-
-&lt;button&gt; cannot contain a nested &lt;button&gt;.
-See this log for the ancestor stack trace.
-
 The current testing environment is not configured to support act(...)
 
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 
+The current testing environment is not configured to support act(...)
+The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -890,16 +1001,16 @@ The current testing environment is not configured to support act(...)
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/utilsAndStores.test.ts" timestamp="2026-12-16T05:27:24.943Z" hostname="WIN-HVD9TLHMU8B" tests="6" failures="0" errors="0" skipped="0" time="0.0628892">
-        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; merges classes and formats currencies, numbers, and emissions tiers" time="0.0278438">
+    <testsuite name="src/__tests__/utilsAndStores.test.ts" timestamp="2026-12-17T06:08:46.696Z" hostname="WIN-HVD9TLHMU8B" tests="6" failures="0" errors="0" skipped="0" time="0.7727658">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; merges classes and formats currencies, numbers, and emissions tiers" time="0.318616">
         </testcase>
-        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; formats short, long, and relative dates across ranges" time="0.0076445">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; formats short, long, and relative dates across ranges" time="0.086665">
         </testcase>
-        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; handles text helpers, debounce, IDs, percentage change, and scope helpers" time="0.0040189">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="utils.ts complete coverage &gt; handles text helpers, debounce, IDs, percentage change, and scope helpers" time="0.0586001">
         </testcase>
-        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; manages auth, projects, activities, calculations, reports, and UI flags in appStore" time="0.0028287">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; manages auth, projects, activities, calculations, reports, and UI flags in appStore" time="0.0481392">
         </testcase>
-        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; exposes authStore hook and selector hooks" time="0.0166863">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; exposes authStore hook and selector hooks" time="0.2047643">
             <system-err>
 The current testing environment is not configured to support act(...)
 The current testing environment is not configured to support act(...)
@@ -917,105 +1028,105 @@ The current testing environment is not configured to support act(...)
 
             </system-err>
         </testcase>
-        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; updates theme, accent color, layout flags, and system theme listener in themeStore" time="0.0014846">
+        <testcase classname="src/__tests__/utilsAndStores.test.ts" name="appStore, authStore, and themeStore actions &gt; updates theme, accent color, layout flags, and system theme listener in themeStore" time="0.0305099">
         </testcase>
     </testsuite>
-    <testsuite name="src/__tests__/workflow.test.tsx" timestamp="2026-12-16T05:27:24.944Z" hostname="WIN-HVD9TLHMU8B" tests="48" failures="0" errors="0" skipped="0" time="0.356795">
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should convert kgCO2e to tCO2e correctly" time="0.0031466">
+    <testsuite name="src/__tests__/workflow.test.tsx" timestamp="2026-12-17T06:08:46.709Z" hostname="WIN-HVD9TLHMU8B" tests="48" failures="0" errors="0" skipped="0" time="3.1855339">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should convert kgCO2e to tCO2e correctly" time="0.0427436">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should aggregate scope totals correctly" time="0.0003854">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should aggregate scope totals correctly" time="0.0011329">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should calculate scope distribution percentages" time="0.0002633">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should calculate scope distribution percentages" time="0.0087425">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should calculate CFP per unit correctly" time="0.0002442">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should calculate CFP per unit correctly" time="0.0018626">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should generate monthly trend from annual data" time="0.0013846">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Emissions Data Flow &gt; should generate monthly trend from annual data" time="0.0310842">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should have correct production parameters" time="0.0002262">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should have correct production parameters" time="0.0006798">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should calculate sugar cane processing emissions" time="0.0001541">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should calculate sugar cane processing emissions" time="0.0004814">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should validate export container quantities" time="0.0001395">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should validate export container quantities" time="0.0033048">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should validate emission factors for Thai grid" time="0.0002806">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Sugar Factory Data Integrity &gt; should validate emission factors for Thai grid" time="0.0071997">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should support all 6 reporting standards" time="0.0002298">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should support all 6 reporting standards" time="0.0007697">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; EU CBAM should have required fields defined" time="0.0001699">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; EU CBAM should have required fields defined" time="0.000253">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; UK CBAM should have required fields defined" time="0.000126">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; UK CBAM should have required fields defined" time="0.0001568">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; China Carbon Market should have required fields defined" time="0.000089">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; China Carbon Market should have required fields defined" time="0.0041339">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; K-ESG should have required fields defined" time="0.0000946">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; K-ESG should have required fields defined" time="0.0004007">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; MAFF ESG should have required fields defined" time="0.0000814">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; MAFF ESG should have required fields defined" time="0.001403">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; Thai ESG should have required fields defined" time="0.0000744">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; Thai ESG should have required fields defined" time="0.0049905">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should export report in multiple formats" time="0.0007562">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should export report in multiple formats" time="0.0137513">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should validate China Carbon Market for export to China" time="0.0002694">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should validate China Carbon Market for export to China" time="0.0014769">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should validate EU CBAM for EU export requirements" time="0.0002375">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Standards Compliance &gt; should validate EU CBAM for EU export requirements" time="0.0108181">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 1 stationary combustion" time="0.0001663">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 1 stationary combustion" time="0.000503">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 2 location-based" time="0.0001302">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 2 location-based" time="0.0126619">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 3 transport" time="0.0001158">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 3 transport" time="0.0014619">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 3 purchased goods" time="0.000096">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate scope 3 purchased goods" time="0.0086439">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should support all GHG Protocol methods" time="0.0001711">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should support all GHG Protocol methods" time="0.0007092">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate mobile combustion correctly" time="0.0001132">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; GHG Calculation Methods &gt; should calculate mobile combustion correctly" time="0.0004173">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should calculate goal progress percentage" time="0.0001125">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should calculate goal progress percentage" time="0.0004104">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should classify goal status based on progress" time="0.0002036">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should classify goal status based on progress" time="0.0004537">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should validate SBTi alignment criteria" time="0.0001036">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should validate SBTi alignment criteria" time="0.0001658">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should validate Paris Agreement alignment" time="0.0000969">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should validate Paris Agreement alignment" time="0.0001359">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should track financial metrics for goals" time="0.0000958">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; ESG Goals Tracking &gt; should track financial metrics for goals" time="0.000142">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should generate AI insights based on scope ratios" time="0.0001288">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should generate AI insights based on scope ratios" time="0.0001709">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should calculate industry benchmarks relative to emissions" time="0.0001382">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should calculate industry benchmarks relative to emissions" time="0.0001836">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should generate year-over-year comparison" time="0.0002214">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Analytics Data Generation &gt; should generate year-over-year comparison" time="0.0067733">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Page Component Availability &gt; should load all 15 page components" time="0.3406723">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Page Component Availability &gt; should load all 15 page components" time="2.9262036">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate emission quantity ranges" time="0.0002486">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate emission quantity ranges" time="0.0010532">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate year ranges for reporting" time="0.0001327">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate year ranges for reporting" time="0.0034499">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate scope classification" time="0.0000906">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate scope classification" time="0.0012317">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate user roles" time="0.0001329">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should validate user roles" time="0.0066201">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should handle NaN protection in calculations" time="0.0000955">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Data Validation &gt; should handle NaN protection in calculations" time="0.000622">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should support 5 report types" time="0.0002004">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should support 5 report types" time="0.0092967">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should calculate report completeness" time="0.0001223">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should calculate report completeness" time="0.0008842">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should map report status correctly" time="0.0002216">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Report Generation Workflow &gt; should map report status correctly" time="0.0052211">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; owner should have correct permissions" time="0.0002931">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; owner should have correct permissions" time="0.0011336">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; director should have correct permissions" time="0.0001365">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; director should have correct permissions" time="0.0056709">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; auditor should have correct permissions" time="0.0001257">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; auditor should have correct permissions" time="0.0007959">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; editor should have correct permissions" time="0.000146">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; editor should have correct permissions" time="0.0008663">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; viewer should have correct permissions" time="0.0001183">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; viewer should have correct permissions" time="0.0005062">
         </testcase>
-        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; owner should have the most permissions" time="0.0001637">
+        <testcase classname="src/__tests__/workflow.test.tsx" name="Workflow &amp; Data Flow Tests &gt; Multi-Role Access &gt; owner should have the most permissions" time="0.0044265">
         </testcase>
     </testsuite>
 </testsuites>

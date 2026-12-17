@@ -129,71 +129,41 @@ esg-reporting-app/
 
 ## 🧪 Testing
 
-**1,221 automated tests, all passing** - 901 backend unit tests (41 suites), 141 frontend tests (12 suites), 86 live API tests against the running stack and 93 Playwright UI tests (desktop + mobile). Latest results, coverage and UX/UI screenshots: [	est-reports/SUMMARY.md](test-reports/SUMMARY.md).
+**1,540 automated tests, all passing** - 1,073 backend unit tests (48 suites), 189 frontend tests (15 files), 161 live API tests against the running stack (6 suites) and 117 Playwright UI tests (112 desktop + 5 mobile, including a whole-app accessibility/health audit in light and dark mode). Latest results, coverage and UX/UI screenshots: [test-reports/SUMMARY.md](test-reports/SUMMARY.md).
 
 ### Quick Test Commands
 
 ```bash
-# Backend tests (901 tests, 41 suites)
-cd backend && npx jest --forceExit
-
-# Backend with coverage report
+# Backend tests (1,073 tests, 48 suites) with coverage
 cd backend && npx jest --forceExit --coverage
 
-# Frontend tests (141 tests, 12 suites)
+# Frontend tests (189 tests, 15 files) with coverage
 cd frontend && npx vitest run --coverage
 
-# Live API tests + Playwright UI tests (need the stack: docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build)
-cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature
-cd ../.. && npx playwright test        # also refreshes test-reports/screenshots
+# Live API tests + Playwright UI tests. They need the stack with relaxed rate limits (TEST ONLY - never leave this override running):
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build
+# and afterwards restore the default, rate-limited stack:  docker compose up -d --build
+cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest
+cd ../.. && npx playwright test        # desktop + mobile, also refreshes test-reports/screenshots
 node scripts/generate-test-summary.js   # rebuilds test-reports/SUMMARY.md
 ```
 
-### Backend Coverage Summary
+### Coverage Summary
 
-| Metric | Coverage |
-|--------|----------|
-| **Statements** | 81.32% |
-| **Branches** | 67.39% |
-| **Functions** | 78.19% |
-| **Lines** | 81.88% |
+| Package | Statements | Branches | Functions | Lines |
+|---------|-----------:|---------:|----------:|------:|
+| **Backend** (Jest) | 82.67% | 69.28% | 80.98% | 83.14% |
+| **Frontend** (Vitest) | 61.62% | 53.58% | 50.00% | 64.54% |
 
-### Backend Test Suites (32 suites, 822 tests)
+### Security hardening (current release)
 
-| Category | Suite | Tests | Coverage |
-|----------|-------|-------|----------|
-| **Controllers** | authController | ~45 | 97.32% |
-| | activityController | ~40 | 94.73% |
-| | projectController | ~50 | 98.35% |
-| | calculationController | ~55 | 96.42% |
-| | reportController | ~65 | 98.70% |
-| | goalsController | ~30 | 89.00% |
-| | signatureController | ~35 | 98.70% |
-| | auditController | ~20 | 100% |
-| | emissionFactorController | ~42 | 97.54% |
-| | fileController | ~26 | 91.62% |
-| | standardController | ~16 | 100% |
-| | embeddingController | ~25 | 91.74% |
-| **Services** | ghgService | ~80 | 99.00% |
-| | reportService | ~25 | 95.56% |
-| | embeddingService | ~35 | 100% |
-| | serpAPIService | ~25 | 93.93% |
-| | signatureService | ~30 | 97.61% |
-| **Middleware** | auth | ~31 | 97.67% |
-| | validation | ~50 | 97.77% |
-| | errorHandler | ~10 | 100% |
-| **Config** | database | ~15 | 86.50% |
-| | redis | ~30 | 86.50% |
-| **Utils** | helpers | ~67 | 100% |
-| | logger | ~10 | 88.23% |
-
-### Frontend Test Suites (3 suites, 90 tests)
-
-| Suite | Tests | Description |
-|-------|-------|-------------|
-| components.test.tsx | 19 | Utility functions, scope classification, emission factors, validation |
-| pages.test.tsx | 23 | All 15 pages + barrel exports + domain logic + formatting |
-| workflow.test.tsx | 48 | Data flow, sugar factory, standards compliance, GHG calculations, goals, analytics, roles |
+- Report signing requires an auditor-or-higher role *and* membership of the report's project; batch/report/file/data-source routes check project membership.
+- Changing a password revokes every other refresh-token session; MFA/refresh tokens are rejected as access tokens.
+- Admin LLM / data-source test-connections and the embeddings-cache cleanup (owner only) are validated and authorised server side; REST connectors refuse cloud metadata-service addresses (private/on-prem hosts remain allowed by design).
+- Rate limits are on by default (only `docker-compose.test.yml` relaxes them for test runs).
+- PostgreSQL (5434) and Redis (6379) are published on `127.0.0.1` only; they are no longer reachable from other machines.
+- `k8s/secrets.yaml` was removed from the repository and is git-ignored; use `k8s/secrets.example.yaml` as a template. **The credentials that were in the old file remain in git history and must be treated as compromised - rotate them anywhere they were used.**
+- Dependencies: `npm audit` reports 0 vulnerabilities in the root, backend, frontend and `tests/e2e` packages.
 
 > See [DEVELOPER-SETUP.md](docs/DEVELOPER-SETUP.md) for detailed test running instructions.
 
@@ -217,8 +187,8 @@ node scripts/generate-test-summary.js   # rebuilds test-reports/SUMMARY.md
 |---------|------|-----|
 | Frontend | 2048 | <http://localhost:2048> |
 | Backend API | 2047 | <http://localhost:2047/api/v1> |
-| PostgreSQL | 5434 | localhost:5434 |
-| Redis | 6379 | localhost:6379 |
+| PostgreSQL | 5434 | 127.0.0.1:5434 (loopback only) |
+| Redis | 6379 | 127.0.0.1:6379 (loopback only) |
 
 ---
 

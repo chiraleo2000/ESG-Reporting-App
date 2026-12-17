@@ -1,0 +1,10 @@
+started
+BEGIN backend-unit 2026-12-16T23:56:16
+END backend-unit exit=0 2026-12-16T23:58:53
+BEGIN frontend 2026-12-16T23:58:53
+END frontend exit=1 2026-12-16T23:59:25
+BEGIN live-api 2026-12-16T23:59:25
+END live-api exit=0 2026-12-16T23:59:44
+BEGIN playwright 2026-12-16T23:59:45
+END playwright exit=1 2026-12-17T00:00:02
+ALL DONE 2026-12-17T00:00:02

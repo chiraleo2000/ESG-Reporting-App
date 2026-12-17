@@ -49,8 +49,7 @@ describe('auditService unit tests', () => {
       'activity',
       'a-1',
       { fuel: 'diesel' },
-      '127.0.0.1',
-      'jest-agent'
+      { ipAddress: '127.0.0.1', userAgent: 'jest-agent' }
     );
     expect(typeof id).toBe('string');
     expect(id.length).toBeGreaterThan(0);

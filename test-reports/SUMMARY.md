@@ -1,15 +1,15 @@
 # Test report summary
 
-Generated: 2026-12-16T05:28:05.249Z
+Generated: 2026-12-17T06:14:07.603Z
 
 ## Results
 
 | Suite | Total | Passed | Failed | Skipped | Duration |
 |---|---:|---:|---:|---:|---:|
-| Backend unit (Jest) | 997 | 997 | 0 | 0 | 224.8s |
-| Frontend (Vitest) | 178 | 178 | 0 | 0 | 4.8s |
-| Live API (Jest vs running stack) | 112 | 112 | 0 | 0 | 5.9s |
-| Playwright E2E (UI) | 103 | 103 | 0 | 0 | 565.3s |
+| Backend unit (Jest) | 1073 | 1073 | 0 | 0 | 147.8s |
+| Frontend (Vitest) | 189 | 189 | 0 | 0 | 31.6s |
+| Live API (Jest vs running stack) | 161 | 161 | 0 | 0 | 22.0s |
+| Playwright E2E (UI) | 117 | 117 | 0 | 0 | 939.5s |
 
 **Overall: all suites passed.**
 
@@ -17,15 +17,15 @@ Generated: 2026-12-16T05:28:05.249Z
 
 | Project | Passed | Failed | Skipped | Flaky |
 |---|---:|---:|---:|---:|
-| desktop | 98 | 0 | 0 | 0 |
+| desktop | 112 | 0 | 0 | 0 |
 | mobile | 5 | 0 | 0 | 0 |
 
 ## Code coverage
 
 | Package | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
-| Backend (Jest, src/) | 82.06% | 68.17% | 79.55% | 82.57% |
-| Frontend (Vitest/v8, src/) | 61.13% | 53.31% | 49.08% | 64.16% |
+| Backend (Jest, src/) | 82.67% | 69.28% | 80.98% | 83.14% |
+| Frontend (Vitest/v8, src/) | 61.62% | 53.58% | 50.00% | 64.54% |
 
 Full HTML coverage reports are generated locally (and git-ignored, as before) at `backend/coverage/index.html` and `frontend/coverage/index.html`; the numeric summaries are in `test-reports/coverage/`.
 

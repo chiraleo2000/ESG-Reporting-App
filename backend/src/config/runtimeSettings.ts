@@ -73,6 +73,16 @@ export const setSessionRuntime = (next: SessionRuntime): void => {
   sessionRuntime = { ...next };
 };
 
+/**
+ * Monotonic counter bumped whenever the stored LLM settings are (re)applied, so
+ * consumers that cache a provider/model (embeddings) can invalidate immediately.
+ */
+let llmConfigVersion = 0;
+export const getLlmConfigVersion = (): number => llmConfigVersion;
+export const bumpLlmConfigVersion = (): void => {
+  llmConfigVersion += 1;
+};
+
 export const getStatementTimeoutMs = (): number => statementTimeoutMs;
 export const setStatementTimeoutMs = (next: number): void => {
   statementTimeoutMs = next;

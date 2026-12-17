@@ -67,6 +67,7 @@ jest.mock('../../src/services/mfaService', () => ({
 
 import { db } from '../../src/config/database';
 import { comparePassword } from '../../src/middleware/auth';
+import { getCachedUserStatus, setCachedUserStatus } from '../../src/config/userStatusCache';
 import {
   register, login, logout, getProfile, updateProfile,
   changePassword, getUsers, updateUser, refreshToken, getCurrentUser,
@@ -269,6 +270,30 @@ describe('Auth Controller', () => {
       await expect(updateProfile(mockRequest as Request, mockResponse as Response))
         .rejects.toThrow('User not found');
     });
+
+    it('rejects non-string, empty and over-long values without touching the database', async () => {
+      for (const body of [
+        { name: { $ne: 1 } },
+        { name: '   ' },
+        { name: 'x'.repeat(256) },
+        { company: 42 },
+      ]) {
+        mockRequest.body = body;
+        await expect(updateProfile(mockRequest as Request, mockResponse as Response)).rejects.toThrow();
+      }
+      expect(mockDb.query).not.toHaveBeenCalled();
+    });
+
+    it('trims values before saving', async () => {
+      mockRequest.body = { name: '  Padded  ', company: '  Org ' };
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [{ id: 'user-123', name: 'Padded', company: 'Org' }], rowCount: 1 })
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 });
+
+      await updateProfile(mockRequest as Request, mockResponse as Response);
+
+      expect((mockDb.query as jest.Mock).mock.calls[0][1]).toEqual(['Padded', 'Org', 'user-123']);
+    });
   });
 
   // ===================== CHANGE PASSWORD =====================
@@ -360,6 +385,21 @@ describe('Auth Controller', () => {
         success: true,
         data: expect.objectContaining({ role: 'editor' }),
       });
+    });
+
+    it('revokes refresh tokens and drops cached status when deactivating a user', async () => {
+      mockRequest.params = { id: 'user-2' };
+      mockRequest.body = { isActive: false };
+      setCachedUserStatus('user-2', { isActive: true, role: 'editor' });
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [{ id: 'user-2', role: 'editor', is_active: false }], rowCount: 1 })
+        .mockResolvedValue({ rows: [], rowCount: 1 });
+
+      await updateUser(mockRequest as Request, mockResponse as Response);
+
+      expect(getCachedUserStatus('user-2')).toBeNull();
+      const sqls = (mockDb.query as jest.Mock).mock.calls.map(([sql]) => String(sql));
+      expect(sqls.some((s) => /UPDATE refresh_tokens SET revoked_at/.test(s))).toBe(true);
     });
 
     it('should throw NotFoundError for non-existent user', async () => {

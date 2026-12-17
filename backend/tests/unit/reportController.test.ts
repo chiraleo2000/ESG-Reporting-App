@@ -37,7 +37,7 @@ import { db } from '../../src/config/database';
 import {
   generateReport, getReports, getReport, updateReportStatus,
   deleteReport, previewReport, getReportRequirements,
-  generateBatchReports,
+  generateBatchReports, downloadReport, regenerateReport, getProjectReports,
 } from '../../src/controllers/reportController';
 
 const mockDb = db as jest.Mocked<typeof db>;
@@ -347,5 +347,82 @@ describe('Report Controller', () => {
         data: expect.objectContaining({ requiredFields: expect.any(Array) }),
       });
     });
+  });
+});
+
+// ===================== FLAT ROUTES (/reports/:id) =====================
+// authorizeEntityProjectMember resolves the project from the report row and stores it on
+// req.projectId; the route only carries :id, so controllers must accept that shape.
+describe('Report Controller - flat /reports/:id routes', () => {
+  const flatReq = (extra: Record<string, unknown> = {}) =>
+    ({
+      body: {}, query: {}, params: { id: 'rpt-1' }, projectId: 'proj-9',
+      user: { id: 'user-1', userId: 'user-1', role: 'owner' },
+      ...extra,
+    }) as unknown as Request;
+  const flatRes = () =>
+    ({ status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis(), download: jest.fn() }) as unknown as Response;
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('getReport resolves the report and project from :id / req.projectId', async () => {
+    (mockDb.query as jest.Mock).mockResolvedValueOnce({
+      rows: [{ id: 'rpt-1', standard: 'eu_cbam', format: 'pdf', status: 'pending_review', report_data: {}, created_at: new Date(), updated_at: new Date() }],
+    });
+    const res = flatRes();
+    await getReport(flatReq(), res);
+    expect((mockDb.query as jest.Mock).mock.calls[0][1]).toEqual(['rpt-1', 'proj-9']);
+    expect(res.json).toHaveBeenCalledWith({ success: true, data: expect.objectContaining({ id: 'rpt-1' }) });
+  });
+
+  it('downloadReport streams the stored file', async () => {
+    (mockDb.query as jest.Mock).mockResolvedValueOnce({
+      rows: [{ id: 'rpt-1', project_name: 'My Plant', standard: 'eu_cbam', format: 'pdf', file_path: '/reports/x.pdf', created_at: new Date('2026-01-02') }],
+    });
+    const res = flatRes();
+    await downloadReport(flatReq(), res);
+    expect((mockDb.query as jest.Mock).mock.calls[0][1]).toEqual(['rpt-1', 'proj-9']);
+    expect(res.download).toHaveBeenCalledWith('/reports/x.pdf', 'My_Plant_eu_cbam_2026-01-02.pdf');
+  });
+
+  it('downloadReport refuses when no file exists', async () => {
+    (mockDb.query as jest.Mock).mockResolvedValueOnce({
+      rows: [{ id: 'rpt-1', project_name: 'P', standard: 'eu_cbam', format: 'pdf', file_path: null, created_at: new Date() }],
+    });
+    await expect(downloadReport(flatReq(), flatRes())).rejects.toThrow('Report file not available');
+  });
+
+  it('deleteReport deletes by :id within the resolved project', async () => {
+    (mockDb.query as jest.Mock)
+      .mockResolvedValueOnce({ rows: [{ status: 'pending_review' }] })
+      .mockResolvedValue({ rows: [], rowCount: 1 });
+    const res = flatRes();
+    await deleteReport(flatReq(), res);
+    const deleteCall = (mockDb.query as jest.Mock).mock.calls.find(([sql]) => /DELETE FROM reports/.test(sql));
+    expect(deleteCall?.[1]).toEqual(['rpt-1', 'proj-9']);
+    expect(res.json).toHaveBeenCalledWith({ success: true, message: 'Report deleted successfully' });
+  });
+
+  it('regenerateReport refuses signed reports', async () => {
+    (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [{ id: 'rpt-1', status: 'signed', standard: 'eu_cbam', format: 'pdf' }] });
+    await expect(regenerateReport(flatReq(), flatRes())).rejects.toThrow('Cannot regenerate a signed report');
+  });
+
+  it('lists reports with name and total emissions for the UI', async () => {
+    (mockDb.query as jest.Mock)
+      .mockResolvedValueOnce({ rows: [{ count: '1' }] })
+      .mockResolvedValueOnce({
+        rows: [{
+          id: 'rpt-1', name: 'Plant - eu_cbam report', standard: 'eu_cbam', reporting_year: 2024, format: 'pdf',
+          status: 'pending_review', emissions_total: '14634955', created_at: new Date(), updated_at: new Date(),
+        }],
+      });
+    const res = flatRes();
+    await getProjectReports(flatReq({ params: { projectId: 'proj-9' } }), res);
+    const [sql] = (mockDb.query as jest.Mock).mock.calls[1];
+    expect(sql).not.toContain('r.*');
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      data: [expect.objectContaining({ name: 'Plant - eu_cbam report', reportingYear: 2024, emissionsTotal: 14634955 })],
+    }));
   });
 });

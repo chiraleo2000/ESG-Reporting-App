@@ -3,6 +3,7 @@
  * runtime application of security/cache settings, and theme preferences.
  */
 import { ZodError } from 'zod';
+import { getLlmConfigVersion } from '../../src/config/runtimeSettings';
 
 jest.mock('../../src/config/database', () => ({
   db: { query: jest.fn(), queryOne: jest.fn() },
@@ -211,6 +212,13 @@ describe('updateSection', () => {
       expect(result.settings).toMatchObject({ apiKeyConfigured: false, apiKeyMasked: null });
       expect(result.changed).toContain('apiKey');
       expect(await getLlmApiKey()).toBeNull();
+    });
+
+    it('bumps the LLM config version so cached embedding models are dropped', async () => {
+      fakeStore();
+      const before = getLlmConfigVersion();
+      await updateSection('llm', { provider: 'ollama', model: 'llama3' }, 'u1');
+      expect(getLlmConfigVersion()).toBeGreaterThan(before);
     });
 
     it('rejects non-http base URLs', async () => {

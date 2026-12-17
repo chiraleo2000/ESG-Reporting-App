@@ -120,7 +120,11 @@ export const chunkArray = <T>(array: T[], size: number): T[][] => {
  */
 export const groupBy = <T>(array: T[], key: keyof T): Record<string, T[]> => {
   return array.reduce((result, item) => {
-    const groupKey = String(item[key]);
+    const value: unknown = item[key];
+    let groupKey: string;
+    if (typeof value === 'string') groupKey = value;
+    else if (typeof value === 'object' && value !== null) groupKey = JSON.stringify(value);
+    else groupKey = `${value as number | boolean | bigint | null | undefined}`;
     if (!result[groupKey]) {
       result[groupKey] = [];
     }

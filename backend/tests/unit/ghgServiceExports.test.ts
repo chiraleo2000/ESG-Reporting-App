@@ -91,6 +91,38 @@ describe('GHG Service — Exported Functions', () => {
       expect(mockRedis.setex).toHaveBeenCalled();
     });
 
+    it('queries only columns that exist on emission_factors (metadata.activityType + activity_unit)', async () => {
+      (mockRedis.get as jest.Mock).mockResolvedValue(null);
+      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
+
+      await lookupEmissionFactor('mobile_combustion', 'petrol_l', 'scope1');
+
+      const [sql, params] = (mockDb.query as jest.Mock).mock.calls[0];
+      expect(sql).toContain("metadata->>'activityType' = $1");
+      expect(sql).toContain('activity_unit = $2');
+      expect(sql).not.toMatch(/\bWHERE\s+activity_type\b/);
+      expect(params).toEqual(['mobile_combustion', 'petrol_l']);
+    });
+
+    it('falls back to the default factor instead of failing when the database lookup errors', async () => {
+      (mockRedis.get as jest.Mock).mockResolvedValue(null);
+      (mockDb.query as jest.Mock).mockRejectedValue(new Error('column does not exist'));
+
+      const result = await lookupEmissionFactor('stationary_combustion', 'diesel_l', 'scope1');
+
+      expect(result).toEqual({ factor: 2.68, source: 'default' });
+      expect(logger.warn).toHaveBeenCalled();
+    });
+
+    it('understands common unit spellings (liters, tonne-km, m³) when picking a default factor', async () => {
+      (mockRedis.get as jest.Mock).mockResolvedValue(null);
+      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
+
+      expect(await lookupEmissionFactor('stationary_combustion', 'Liters', 'scope1')).toEqual({ factor: 2.68, source: 'default' });
+      expect(await lookupEmissionFactor('stationary_combustion', 'm³', 'scope1')).toEqual({ factor: 2.02, source: 'default' });
+      expect(await lookupEmissionFactor('downstream_transport', 'tonne-km', 'scope3')).toEqual({ factor: 0.1, source: 'default' });
+    });
+
     it('should fall back to default factors when no cache or DB entry', async () => {
       (mockRedis.get as jest.Mock).mockResolvedValue(null);
       (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
@@ -110,93 +142,28 @@ describe('GHG Service — Exported Functions', () => {
       expect(logger.warn).toHaveBeenCalled();
     });
 
-    it('should handle purchased electricity kwh default factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
+    it.each([
+      ['purchased_electricity', 'kwh', 'scope2', 0.42],
+      ['business_travel', 'km_air', 'scope3', 0.195],
+      ['process_emissions', 'cement_tonne', 'scope1', 525],
+      ['fugitive_emissions', 'refrigerant_r410a_kg', 'scope1', 2088],
+      ['waste', 'kg_landfill', 'scope3', 0.58],
+      ['stationary_combustion', 'natural_gas_m3', 'scope1', 2.02],
+      ['purchased_steam', 'kwh', 'scope2', 0.19],
+      ['purchased_cooling', 'kwh', 'scope2', 0.15],
+      ['employee_commuting', 'km', 'scope3', 0.17],
+      ['upstream_transport', 'tonne_km', 'scope3', 0.1],
+      ['capital_goods', 'usd', 'scope3', 0.5],
+    ])(
+      'uses the default factor for %s / %s (%s)',
+      async (activityType: string, unit: string, scope: string, factor: number) => {
+        (mockRedis.get as jest.Mock).mockResolvedValue(null);
+        (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
 
-      const result = await lookupEmissionFactor('purchased_electricity', 'kwh', 'scope2');
-      expect(result).toEqual({ factor: 0.42, source: 'default' });
-    });
-
-    it('should handle business travel km_air factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('business_travel', 'km_air', 'scope3');
-      expect(result).toEqual({ factor: 0.195, source: 'default' });
-    });
-
-    it('should handle process emissions cement_tonne factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('process_emissions', 'cement_tonne', 'scope1');
-      expect(result).toEqual({ factor: 525, source: 'default' });
-    });
-
-    it('should handle fugitive emissions refrigerant factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('fugitive_emissions', 'refrigerant_r410a_kg', 'scope1');
-      expect(result).toEqual({ factor: 2088, source: 'default' });
-    });
-
-    it('should handle waste kg_landfill factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('waste', 'kg_landfill', 'scope3');
-      expect(result).toEqual({ factor: 0.58, source: 'default' });
-    });
-
-    it('should handle natural_gas_m3 default factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('stationary_combustion', 'natural_gas_m3', 'scope1');
-      expect(result).toEqual({ factor: 2.02, source: 'default' });
-    });
-
-    it('should handle purchased_steam kwh factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('purchased_steam', 'kwh', 'scope2');
-      expect(result).toEqual({ factor: 0.19, source: 'default' });
-    });
-
-    it('should handle purchased_cooling kwh factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('purchased_cooling', 'kwh', 'scope2');
-      expect(result).toEqual({ factor: 0.15, source: 'default' });
-    });
-
-    it('should handle employee_commuting km factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('employee_commuting', 'km', 'scope3');
-      expect(result).toEqual({ factor: 0.17, source: 'default' });
-    });
-
-    it('should handle upstream_transport tonne_km factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('upstream_transport', 'tonne_km', 'scope3');
-      expect(result).toEqual({ factor: 0.1, source: 'default' });
-    });
-
-    it('should handle capital_goods usd factor', async () => {
-      (mockRedis.get as jest.Mock).mockResolvedValue(null);
-      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 0 });
-
-      const result = await lookupEmissionFactor('capital_goods', 'usd', 'scope3');
-      expect(result).toEqual({ factor: 0.5, source: 'default' });
-    });
+        const result = await lookupEmissionFactor(activityType, unit, scope);
+        expect(result).toEqual({ factor, source: 'default' });
+      }
+    );
   });
 
   // ==========================================================================

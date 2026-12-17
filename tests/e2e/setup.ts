@@ -1,5 +1,5 @@
 /**
- * E2E Test Setup
+ * Live API test setup (UI end-to-end tests live in /e2e and run with Playwright)
  */
 import { config } from 'dotenv';
 
@@ -10,7 +10,6 @@ config();
 export const TEST_CONFIG = {
   FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:2048',
   BACKEND_URL: process.env.BACKEND_URL || 'http://localhost:2047',
-  HEADLESS: process.env.HEADLESS !== 'false',
   TIMEOUT: Number.parseInt(process.env.TEST_TIMEOUT || '30000', 10),
 };
 
@@ -27,7 +26,6 @@ beforeAll(async () => {
   console.log('🚀 Starting E2E Tests');
   console.log(`   Frontend URL: ${TEST_CONFIG.FRONTEND_URL}`);
   console.log(`   Backend URL: ${TEST_CONFIG.BACKEND_URL}`);
-  console.log(`   Headless: ${TEST_CONFIG.HEADLESS}`);
 });
 
 afterAll(async () => {

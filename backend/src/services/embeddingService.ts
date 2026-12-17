@@ -1,11 +1,20 @@
 import { Pool } from 'pg';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 
 // Types for embedding operations
+/** Remove trailing "/" characters without a backtracking regular expression. */
+function trimSlashes(value: string | undefined): string {
+  if (!value) return '';
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end).trim();
+}
+
 interface EmbeddingModel {
-  id: string;
+  /** Undefined for models that come purely from administrator settings. */
+  id: string | undefined;
   name: string;
-  provider: 'openai' | 'azure' | 'cohere' | 'huggingface' | 'local';
+  provider: 'openai' | 'azure' | 'ollama' | 'custom' | 'cohere' | 'huggingface' | 'local';
   modelName: string;
   dimensions: number;
   maxTokens: number;
@@ -53,27 +62,58 @@ interface EmissionFactorSuggestion {
 }
 
 // Embedding service configuration
-interface EmbeddingServiceConfig {
+export type EmbeddingProviderName = 'openai' | 'azure' | 'ollama' | 'custom';
+
+export interface EmbeddingServiceConfig {
   openaiApiKey?: string;
   azureEndpoint?: string;
   azureApiKey?: string;
   defaultModel?: string;
+  /**
+   * Explicit provider override (administrator settings stored in the database).
+   * When set it takes precedence over the environment-driven defaults above.
+   */
+  provider?: EmbeddingProviderName;
+  baseUrl?: string;
+  apiKey?: string | null;
+  /** Provider-side model / deployment name (e.g. "text-embedding-3-small"). */
+  modelName?: string;
+  /** Expected vector length; responses of another length are rejected. */
+  dimensions?: number;
+  timeoutMs?: number;
+  /** Changes whenever the effective configuration changes (cache invalidation). */
+  version?: number | string;
 }
 
+/** Resolves the effective configuration on demand (database overrides environment). */
+export type EmbeddingConfigProvider = () => Promise<EmbeddingServiceConfig>;
+
 export class EmbeddingService {
-  private pool: Pool;
+  private readonly pool: Pool;
   private config: EmbeddingServiceConfig;
+  private readonly configProvider?: EmbeddingConfigProvider;
+  private loadedVersion: number | string | undefined;
   private activeModel: EmbeddingModel | null = null;
 
-  constructor(pool: Pool, config: EmbeddingServiceConfig = {}) {
+  constructor(pool: Pool, config: EmbeddingServiceConfig | EmbeddingConfigProvider = {}) {
     this.pool = pool;
-    this.config = config;
+    if (typeof config === 'function') {
+      this.config = {};
+      this.configProvider = config;
+    } else {
+      this.config = config;
+    }
   }
 
   /**
    * Initialize the service and load active embedding model
    */
   async initialize(): Promise<void> {
+    if (this.config.provider) {
+      this.activeModel = await this.resolveOverrideModel(this.config.provider);
+      return;
+    }
+
     const modelName = this.config.defaultModel || 'openai-ada-002';
     const result = await this.pool.query(
       'SELECT * FROM embedding_models WHERE name = $1 AND is_active = TRUE',
@@ -86,42 +126,117 @@ export class EmbeddingService {
   }
 
   /**
+   * Re-resolve the effective configuration when it changed (settings saved by an
+   * administrator). A failing resolver keeps the previously loaded configuration.
+   */
+  async refreshConfig(): Promise<void> {
+    if (!this.configProvider) return;
+    let next: EmbeddingServiceConfig;
+    try {
+      next = await this.configProvider();
+    } catch {
+      return; // safe fallback: keep what we have
+    }
+    if (this.activeModel && next.version !== undefined && next.version === this.loadedVersion) return;
+    this.config = next;
+    this.loadedVersion = next.version;
+    this.activeModel = null;
+    await this.initialize();
+  }
+
+  /** Active model summary for diagnostics (never includes secrets). */
+  getActiveModelInfo(): { provider: string; model: string; source: string } | null {
+    if (!this.activeModel) return null;
+    return {
+      provider: this.activeModel.provider,
+      model: this.activeModel.modelName,
+      source: this.config.provider ? 'database' : 'environment',
+    };
+  }
+
+  private async resolveOverrideModel(provider: EmbeddingProviderName): Promise<EmbeddingModel> {
+    const modelName = this.config.modelName || this.config.defaultModel || 'text-embedding-3-small';
+    if (provider === 'openai' || provider === 'azure') {
+      const result = await this.pool.query(
+        `SELECT * FROM embedding_models
+          WHERE is_active = TRUE AND provider = $1 AND (model_name = $2 OR name = $2)
+          ORDER BY (model_name = $2) DESC LIMIT 1`,
+        [provider, modelName]
+      );
+      if (result.rows.length > 0) {
+        return { ...this.mapModelRow(result.rows[0]), modelName };
+      }
+    }
+    return {
+      id: undefined,
+      name: modelName,
+      provider,
+      modelName,
+      dimensions: this.config.dimensions ?? 1536,
+      maxTokens: 8191,
+      settings: {},
+    };
+  }
+
+  /**
    * Generate embedding vector for text using configured provider
    */
   async generateEmbedding(text: string): Promise<number[]> {
+    await this.refreshConfig();
     if (!this.activeModel) {
       throw new Error('No active embedding model configured');
     }
 
+    let embedding: number[];
     switch (this.activeModel.provider) {
       case 'openai':
-        return this.generateOpenAIEmbedding(text);
+        embedding = await this.generateOpenAIEmbedding(text);
+        break;
       case 'azure':
-        return this.generateAzureEmbedding(text);
+        embedding = await this.generateAzureEmbedding(text);
+        break;
+      case 'ollama':
+      case 'custom':
+        embedding = await this.generateCompatibleEmbedding(text, this.activeModel.provider);
+        break;
       default:
         throw new Error(`Unsupported embedding provider: ${this.activeModel.provider}`);
     }
+
+    const expected = this.config.dimensions;
+    if (expected && Array.isArray(embedding) && embedding.length !== expected) {
+      throw new Error(
+        `Embedding has ${embedding.length} dimensions but ${expected} are configured; check the embedding model in Settings`
+      );
+    }
+    return embedding;
+  }
+
+  private requestInit(headers: Record<string, string>, body: unknown): RequestInit {
+    const init: RequestInit = { method: 'POST', headers, body: JSON.stringify(body) };
+    if (this.config.timeoutMs) init.signal = AbortSignal.timeout(this.config.timeoutMs);
+    return init;
   }
 
   /**
    * Generate embedding using OpenAI API
    */
   private async generateOpenAIEmbedding(text: string): Promise<number[]> {
-    if (!this.config.openaiApiKey) {
+    const apiKey = this.config.apiKey || this.config.openaiApiKey;
+    if (!apiKey) {
       throw new Error('OpenAI API key not configured');
     }
 
-    const response = await fetch('https://api.openai.com/v1/embeddings', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${this.config.openaiApiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.activeModel!.modelName,
-        input: text.slice(0, this.activeModel!.maxTokens * 4), // Approximate token limit
-      }),
-    });
+    const response = await fetch(
+      `${trimSlashes(this.config.baseUrl) || 'https://api.openai.com/v1'}/embeddings`,
+      this.requestInit(
+        { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        {
+          model: this.activeModel!.modelName,
+          input: text.slice(0, this.activeModel!.maxTokens * 4), // Approximate token limit
+        }
+      )
+    );
 
     if (!response.ok) {
       const error = await response.json() as { error?: { message?: string } };
@@ -136,26 +251,65 @@ export class EmbeddingService {
    * Generate embedding using Azure OpenAI API
    */
   private async generateAzureEmbedding(text: string): Promise<number[]> {
-    if (!this.config.azureEndpoint || !this.config.azureApiKey) {
+    const endpoint = trimSlashes(this.config.baseUrl) || this.config.azureEndpoint;
+    const apiKey = this.config.apiKey || this.config.azureApiKey;
+    if (!endpoint || !apiKey) {
       throw new Error('Azure OpenAI endpoint or API key not configured');
     }
 
-    const url = `${this.config.azureEndpoint}/openai/deployments/${this.activeModel!.modelName}/embeddings?api-version=2024-02-01`;
+    const url = `${endpoint}/openai/deployments/${this.activeModel!.modelName}/embeddings?api-version=2024-02-01`;
     
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': this.config.azureApiKey,
-      },
-      body: JSON.stringify({
-        input: text.slice(0, this.activeModel!.maxTokens * 4),
-      }),
-    });
+    const response = await fetch(
+      url,
+      this.requestInit(
+        { 'Content-Type': 'application/json', 'api-key': apiKey },
+        { input: text.slice(0, this.activeModel!.maxTokens * 4) }
+      )
+    );
 
     if (!response.ok) {
       const error = await response.json() as { error?: { message?: string } };
       throw new Error(`Azure OpenAI API error: ${error.error?.message || 'Unknown error'}`);
+    }
+
+    const data = await response.json() as { data: Array<{ embedding: number[] }> };
+    return data.data[0].embedding;
+  }
+
+  /**
+   * Generate embedding with an OpenAI-compatible endpoint (Ollama `/v1/embeddings`
+   * or a custom gateway exposing `/embeddings`).
+   */
+  private async generateCompatibleEmbedding(text: string, provider: 'ollama' | 'custom'): Promise<number[]> {
+    const base = trimSlashes(this.config.baseUrl);
+    let url: string;
+    if (provider === 'ollama') {
+      url = `${base || 'http://localhost:11434'}/v1/embeddings`;
+    } else {
+      if (!base) throw new Error('A base URL is required for a custom embedding provider');
+      url = `${base}/embeddings`;
+    }
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (this.config.apiKey) headers.Authorization = `Bearer ${this.config.apiKey}`;
+
+    const response = await fetch(
+      url,
+      this.requestInit(headers, {
+        model: this.activeModel!.modelName,
+        input: text.slice(0, this.activeModel!.maxTokens * 4),
+      })
+    );
+
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const error = await response.json() as { error?: { message?: string } | string };
+        const detail = typeof error.error === 'string' ? error.error : error.error?.message;
+        if (detail) message = detail;
+      } catch {
+        /* non-JSON error body */
+      }
+      throw new Error(`Embedding provider error: ${message}`);
     }
 
     const data = await response.json() as { data: Array<{ embedding: number[] }> };

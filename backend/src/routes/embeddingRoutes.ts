@@ -29,6 +29,11 @@ const router = Router();
 // All routes require authentication
 router.use(authMiddleware);
 
+// These endpoints operate across projects (unscoped semantic search, writes to arbitrary
+// project/activity ids, conversation lookup by session id only). They are not used by the
+// web app, so they are limited to platform owners to avoid cross-tenant data access (IDOR).
+router.use(authorize('owner'));
+
 /**
  * @route   POST /api/v1/embeddings/search
  * @desc    Semantic search across documents

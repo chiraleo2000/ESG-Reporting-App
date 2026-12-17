@@ -13,13 +13,15 @@ interface SerpAPIResponse {
   error?: string;
 }
 
+type Confidence = 'high' | 'medium' | 'low';
+
 interface EmissionFactorResult {
   activityType: string;
   factor: number;
   unit: string;
   source: string;
   url: string;
-  confidence: 'high' | 'medium' | 'low';
+  confidence: Confidence;
   notes?: string;
 }
 
@@ -290,7 +292,7 @@ function parseSearchResults(
       if (factorUnit === 't') factor *= 1000;
 
       // Determine confidence based on source
-      let confidence: 'high' | 'medium' | 'low' = 'low';
+      let confidence: Confidence = 'low';
       const trustedSources = ['gov', 'epa', 'ipcc', 'defra', 'ghgprotocol', 'iea'];
       if (trustedSources.some(s => result.link.toLowerCase().includes(s))) {
         confidence = 'high';
@@ -346,7 +348,7 @@ function parseGridResults(
         factor /= 1000;
       }
 
-      let confidence: 'high' | 'medium' | 'low' = 'low';
+      let confidence: Confidence = 'low';
       const trustedSources = ['iea', 'gov', 'epa', 'carbonfootprint', 'electricitymap'];
       if (trustedSources.some(s => result.link.toLowerCase().includes(s))) {
         confidence = 'high';
@@ -395,7 +397,7 @@ function parsePrecursorResults(
       if (numUnit === 't') factor *= 1000;
       if (denUnit === 't' || denUnit === 'tonne') factor /= 1000;
 
-      let confidence: 'high' | 'medium' | 'low' = 'low';
+      let confidence: Confidence = 'low';
       const trustedSources = ['worldsteel', 'aluminum', 'cembureau', 'gov', 'lca'];
       if (trustedSources.some(s => result.link.toLowerCase().includes(s))) {
         confidence = 'high';

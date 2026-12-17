@@ -110,7 +110,8 @@ export function useProjects(): UseProjectsResult {
         return response.data as Project;
       }
       return null;
-    } catch (err) {
+    } catch {
+      // A failed lookup is reported to callers as "not found".
       return null;
     }
   }, []);

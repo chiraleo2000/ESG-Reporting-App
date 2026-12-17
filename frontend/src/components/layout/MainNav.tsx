@@ -158,7 +158,7 @@ export const MainNav: React.FC = () => {
                 role="tab"
                 id={`main-tab-${tab.id}`}
                 aria-selected={selected}
-                aria-controls={`main-panel-${tab.id}`}
+                aria-controls={selected ? 'main-panel' : undefined}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => void navigate(tab.path)}
                 className={`flex min-w-[6.75rem] shrink-0 items-center justify-center gap-2 rounded-t-lg border-b-2 px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 ${

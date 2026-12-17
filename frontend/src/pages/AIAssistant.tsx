@@ -6,7 +6,6 @@ import {
   Sparkles,
   Lightbulb,
   HelpCircle,
-  MessageSquare,
   Leaf,
   TrendingUp,
   FileText,
@@ -264,6 +263,8 @@ How can I help you today?`,
                   {message.role === 'assistant' && (
                     <div className="flex justify-end mt-2">
                       <button
+                        type="button"
+                        aria-label="Copy response"
                         onClick={() => copyToClipboard(message.content, message.id)}
                         className="text-earth-400 hover:text-earth-600 dark:hover:text-earth-300 transition-colors"
                       >
@@ -302,13 +303,14 @@ How can I help you today?`,
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label="Message"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Ask about emissions, reporting, or ESG best practices..."
                 className="flex-1 px-4 py-3 rounded-xl border border-grass-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-earth-800 dark:text-earth-100 placeholder-earth-400 focus:outline-none focus:ring-2 focus:ring-grass-500"
               />
-              <Button variant="primary" onClick={handleSend} disabled={!inputValue.trim()}>
+              <Button variant="primary" aria-label="Send message" onClick={handleSend} disabled={!inputValue.trim()}>
                 <Send className="w-5 h-5" />
               </Button>
             </div>
@@ -324,11 +326,11 @@ How can I help you today?`,
               subtitle="Click to ask"
             />
             <div className="space-y-2 mt-4">
-              {suggestedQuestions.map((q, idx) => {
+              {suggestedQuestions.map((q) => {
                 const Icon = q.icon;
                 return (
                   <button
-                    key={idx}
+                    key={q.text}
                     onClick={() => handleSuggestionClick(q.text)}
                     className="w-full flex items-start gap-3 p-3 rounded-xl bg-white dark:bg-earth-800 hover:bg-grass-50 dark:hover:bg-earth-700 text-left transition-colors"
                   >

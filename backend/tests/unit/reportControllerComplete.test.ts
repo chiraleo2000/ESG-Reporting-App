@@ -560,6 +560,26 @@ describe('Report Controller', () => {
       expect(redis.set).toHaveBeenCalled();
     });
 
+    it('matches standards case-insensitively and generates every requested format', async () => {
+      const req = makeReq({
+        body: { projectId: 'proj-1', standards: ['EU_CBAM', 'uk_cbam'], formats: ['pdf', 'xlsx'] },
+      });
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [projectRow()], rowCount: 1 }) // project
+        .mockResolvedValue({ rows: [], rowCount: 1 }); // inserts + audit
+
+      await batchGenerateReports(req as Request, res as Response);
+
+      const data = (res.json as jest.Mock).mock.calls[0][0].data;
+      expect(data.summary).toMatchObject({ requested: 4, generated: 4, failed: 0 });
+      expect(data.generated.map((g: { standard: string; format: string }) => `${g.standard}:${g.format}`).sort()).toEqual([
+        'eu_cbam:pdf',
+        'eu_cbam:xlsx',
+        'uk_cbam:pdf',
+        'uk_cbam:xlsx',
+      ]);
+    });
+
     it('should throw when projectId is missing', async () => {
       const req = makeReq({ body: { standards: ['eu_cbam'] } });
 

@@ -1,4 +1,4 @@
-import * as crypto from 'crypto';
+import * as crypto from 'node:crypto';
 import { db } from '../config/database';
 import { logger } from '../utils/logger';
 

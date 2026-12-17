@@ -156,7 +156,7 @@ export const DataSources: React.FC = () => {
       <h1 className="text-2xl font-semibold text-earth-800 dark:text-earth-100">Connect a site</h1>
       <p className="text-sm text-earth-500">Pick a source, test it, map the fields, and save it on this project.</p>
       {error && <div role="alert" className="rounded-lg border border-error-500 bg-red-50 px-4 py-3 text-sm text-error-600">{error}</div>}
-      {notice && <div className="rounded-lg border border-sustain-500 bg-green-50 px-4 py-3 text-sm">{notice}</div>}
+      {notice && <output className="block rounded-lg border border-sustain-500 bg-green-50 px-4 py-3 text-sm text-earth-800 dark:bg-green-900/20 dark:text-green-200">{notice}</output>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CARDS.map((item) => (
@@ -178,20 +178,20 @@ export const DataSources: React.FC = () => {
           {!currentProject && <p className="text-sm text-earth-500">Select a project before saving.</p>}
           <div className="grid gap-3">
             <label className="text-sm">
-              Name
+              Name{' '}
               <input className="mt-1 w-full rounded-lg border border-earth-200 px-3 py-2 dark:border-earth-600 dark:bg-earth-900" value={name} onChange={(event) => setName(event.target.value)} />
             </label>
             <label className="text-sm">
-              Connection details (JSON)
+              Connection details (JSON){' '}
               <textarea aria-label="Connection details" className="mt-1 h-36 w-full rounded-lg border border-earth-200 px-3 py-2 font-mono text-xs dark:border-earth-600 dark:bg-earth-900" value={configText} onChange={(event) => { setConfigText(event.target.value); setTested(false); }} />
             </label>
             <label className="text-sm">
-              Field mapping (JSON)
+              Field mapping (JSON){' '}
               <textarea aria-label="Field mapping" className="mt-1 h-24 w-full rounded-lg border border-earth-200 px-3 py-2 font-mono text-xs dark:border-earth-600 dark:bg-earth-900" value={mappingText} onChange={(event) => setMappingText(event.target.value)} />
             </label>
             {card.type !== 'file_upload' && (
               <label className="text-sm">
-                Schedule (cron)
+                Schedule (cron){' '}
                 <input className="mt-1 w-full rounded-lg border border-earth-200 px-3 py-2 dark:border-earth-600 dark:bg-earth-900" value={schedule} onChange={(event) => setSchedule(event.target.value)} />
               </label>
             )}

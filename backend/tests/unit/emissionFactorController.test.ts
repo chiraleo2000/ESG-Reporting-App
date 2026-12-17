@@ -13,6 +13,7 @@
 jest.mock('../../src/config/database', () => ({
   db: {
     query: jest.fn(),
+    queryOne: jest.fn(),
     transaction: jest.fn(),
   },
 }));
@@ -42,6 +43,7 @@ import { db } from '../../src/config/database';
 import { redisClient as redis } from '../../src/config/redis';
 import * as serpAPIService from '../../src/services/serpAPIService';
 import {
+  listEmissionFactors,
   searchEmissionFactors,
   getGridEmissionFactors,
   getGridEmissionFactor,
@@ -94,6 +96,55 @@ describe('EmissionFactor Controller', () => {
     jest.clearAllMocks();
     (mockDb.query as jest.Mock).mockReset();
     (mockRedis.get as jest.Mock).mockResolvedValue(null);
+  });
+
+  // ==========================================================================
+  // listEmissionFactors (GET /emission-factors)
+  // ==========================================================================
+  describe('listEmissionFactors', () => {
+    const row = {
+      id: 'ef-1', name: 'Diesel', category: 'Mobile Combustion', subcategory: null,
+      factor_value: '2.68', factor_unit: 'kgCO2e/liter', activity_unit: 'liters',
+      source: 'IPCC', source_year: 2023, year: null, scope: 'scope1', region: null, country: 'Thailand',
+    };
+
+    it('lists active factors in the shape the UI consumes', async () => {
+      (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [row] });
+      const res = mockResponse();
+
+      await listEmissionFactors(mockRequest(), res);
+
+      const [sql, params] = (mockDb.query as jest.Mock).mock.calls[0];
+      expect(sql).toContain('is_active = true');
+      expect(params).toEqual([500]);
+      expect(res.json).toHaveBeenCalledWith({
+        success: true,
+        data: [expect.objectContaining({ id: 'ef-1', factor: 2.68, unit: 'kgCO2e/liter', scope: '1', year: 2023 })],
+      });
+    });
+
+    it('filters by scope and search term with bound parameters', async () => {
+      (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [] });
+
+      await listEmissionFactors(mockRequest({ query: { scope: '2', q: "x'; DROP TABLE users;--", limit: '10' } }), mockResponse());
+
+      const [sql, params] = (mockDb.query as jest.Mock).mock.calls[0];
+      expect(sql).not.toContain('DROP TABLE');
+      expect(params).toEqual(['scope2', "%x'; DROP TABLE users;--%", 10]);
+    });
+
+    it('accepts the scopeN form and clamps the limit', async () => {
+      (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [] });
+      await listEmissionFactors(mockRequest({ query: { scope: 'scope3', limit: '99999' } }), mockResponse());
+      expect((mockDb.query as jest.Mock).mock.calls[0][1]).toEqual(['scope3', 500]);
+    });
+
+    it('rejects an invalid scope', async () => {
+      await expect(listEmissionFactors(mockRequest({ query: { scope: '9' } }), mockResponse())).rejects.toThrow(
+        'scope must be 1, 2 or 3'
+      );
+      expect(mockDb.query).not.toHaveBeenCalled();
+    });
   });
 
   // ==========================================================================
@@ -623,6 +674,25 @@ describe('EmissionFactor Controller', () => {
       await overrideGridEF(req, res);
 
       expect(res.status).toHaveBeenCalledWith(201);
+    });
+
+    it('accepts the validated API body (`factor`, no year) and defaults to the project reporting year', async () => {
+      (mockDb.queryOne as jest.Mock).mockResolvedValueOnce({ reporting_year: 2025 });
+      (mockDb.query as jest.Mock)
+        .mockResolvedValueOnce({ rows: [], rowCount: 0 }) // no existing
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 }) // insert
+        .mockResolvedValueOnce({ rows: [], rowCount: 1 }); // audit
+
+      const req = mockRequest({
+        body: { projectId: 'p-1', country: 'TH', factor: 0.5, source: 'Utility', justification: 'Supplier factor' },
+      });
+      const res = mockResponse();
+
+      await overrideGridEF(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(201);
+      const insert = (mockDb.query as jest.Mock).mock.calls.find(([sql]) => String(sql).includes('INSERT INTO grid_ef_overrides'));
+      expect(insert?.[1].slice(2, 5)).toEqual(['TH', 2025, 0.5]);
     });
 
     it('should update an existing grid EF override', async () => {

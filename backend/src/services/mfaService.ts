@@ -1,7 +1,7 @@
 /**
  * TOTP MFA helpers (6-digit, 30s window) using otplib + hashed backup codes.
  */
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { generateSecret, generateURI, verifySync } from 'otplib';
 import { config } from '../config/env';

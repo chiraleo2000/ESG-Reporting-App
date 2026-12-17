@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { db } from '../config/database';
 import { config } from '../config/env';
 import {
+  bumpLlmConfigVersion,
   DEFAULT_PASSWORD_POLICY,
   durationToMs,
   setCacheRuntime,
@@ -231,7 +232,7 @@ function merged(section: SettingsSection): StoredValue {
   if (section === 'security') {
     const policy = {
       ...(defaults.passwordPolicy as object),
-      ...((override.passwordPolicy as object | undefined) ?? {}),
+      ...(override.passwordPolicy as object | undefined),
     };
     return { ...defaults, ...override, passwordPolicy: policy };
   }
@@ -263,6 +264,9 @@ function applyRuntime(section: SettingsSection): void {
       setSlowQueryThresholdMs(v.slowQueryThresholdMs);
       break;
     }
+    case 'llm':
+      bumpLlmConfigVersion();
+      break;
     default:
       break;
   }
@@ -343,6 +347,39 @@ function flatten(value: unknown, prefix = ''): Record<string, unknown> {
   return { [prefix]: value };
 }
 
+/** Overlay a partial patch onto the current section value (apiKey is handled separately). */
+function applyPatch(
+  section: SettingsSection,
+  before: StoredValue,
+  patch: Record<string, unknown>
+): StoredValue {
+  const next: StoredValue = { ...before };
+  for (const [key, value] of Object.entries(patch)) {
+    if (section === 'security' && key === 'passwordPolicy') {
+      next.passwordPolicy = { ...(before.passwordPolicy as object), ...(value as object) };
+    } else if (!(section === 'llm' && key === 'apiKey')) {
+      next[key] = value;
+    }
+  }
+  return next;
+}
+
+/** Decide the stored (encrypted) API key after a patch, and whether it changed. */
+function resolveApiKeyUpdate(
+  existing: string | null,
+  patch: Record<string, unknown>
+): { apiKey: string | null; changed: boolean } {
+  if (!('apiKey' in patch)) return { apiKey: existing, changed: false };
+  const incoming = patch.apiKey as string | null | undefined;
+  if (incoming === null || incoming === '') {
+    return { apiKey: null, changed: Boolean(existing) };
+  }
+  if (typeof incoming === 'string') {
+    return { apiKey: encryptSecret(incoming), changed: true };
+  }
+  return { apiKey: existing, changed: false };
+}
+
 /**
  * Validate and persist a partial update. `patch` has already passed the
  * section's partial schema; the merged result is re-validated in full.
@@ -356,17 +393,7 @@ export async function updateSection(
 ): Promise<UpdateResult> {
   await getSection(section);
   const before = merged(section);
-  const next: StoredValue = { ...before };
-
-  for (const [key, value] of Object.entries(patch)) {
-    if (section === 'security' && key === 'passwordPolicy') {
-      next.passwordPolicy = { ...(before.passwordPolicy as object), ...(value as object) };
-    } else if (section === 'llm' && key === 'apiKey') {
-      continue; // handled below
-    } else {
-      next[key] = value;
-    }
-  }
+  const next = applyPatch(section, before, patch);
 
   // Full validation of the merged object (apiKey is validated separately).
   const validatable: StoredValue = { ...next };
@@ -387,20 +414,9 @@ export async function updateSection(
 
   if (section === 'llm') {
     const existing = (before.apiKey as string | null | undefined) ?? null;
-    if ('apiKey' in patch) {
-      const incoming = patch.apiKey as string | null | undefined;
-      if (incoming === null || incoming === '') {
-        result.apiKey = null;
-        if (existing) changed.push('apiKey');
-      } else if (typeof incoming === 'string') {
-        result.apiKey = encryptSecret(incoming);
-        changed.push('apiKey');
-      } else {
-        result.apiKey = existing;
-      }
-    } else {
-      result.apiKey = existing;
-    }
+    const apiKeyUpdate = resolveApiKeyUpdate(existing, patch);
+    result.apiKey = apiKeyUpdate.apiKey;
+    if (apiKeyUpdate.changed) changed.push('apiKey');
   }
 
   await db.query(
@@ -436,7 +452,7 @@ export async function getEffectiveTheme(userId: string): Promise<EffectiveTheme>
   const raw = row?.metadata?.theme ?? null;
   const parsed = raw ? themeSchema.partial().safeParse(raw) : null;
   const user = parsed?.success ? parsed.data : null;
-  return { organization, user, effective: { ...organization, ...(user ?? {}) } };
+  return { organization, user, effective: { ...organization, ...user } };
 }
 
 export async function setUserTheme(
@@ -444,7 +460,7 @@ export async function setUserTheme(
   patch: Partial<ThemeSettings>
 ): Promise<EffectiveTheme> {
   const current = await getEffectiveTheme(userId);
-  const nextUser = { ...(current.user ?? {}), ...patch };
+  const nextUser = { ...current.user, ...patch };
   await db.query(
     `UPDATE users
         SET metadata = jsonb_set(COALESCE(metadata, '{}'::jsonb), '{theme}', $1::jsonb, true),

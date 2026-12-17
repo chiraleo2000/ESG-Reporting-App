@@ -197,7 +197,7 @@ export const TierBadge: React.FC<TierBadgeProps> = ({ tier, quality, className }
       )}
     >
       <span>{tierLabel}</span>
-      {qualityCode && <span className="opacity-80">· {qualityCode}</span>}
+      {qualityCode && <span>· {qualityCode}</span>}
     </span>
   );
 };

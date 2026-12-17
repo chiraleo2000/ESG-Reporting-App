@@ -427,3 +427,47 @@
     display: none;
   }
 }
+
+/* Light-mode contrast (WCAG AA): the default slate/green 400-600 tints fall below 4.5:1 on white.
+   Dark mode keeps the original lighter tints, which have enough contrast on dark surfaces. */
+html:not(.dark) .text-earth-400 {
+  color: #64748b;
+}
+html:not(.dark) .text-green-500,
+html:not(.dark) .text-green-600 {
+  color: #15803d;
+}
+html:not(.dark) .text-amber-600 {
+  color: #b45309;
+}
+html:not(.dark) .text-blue-500 {
+  color: #1d4ed8;
+}
+html:not(.dark) .text-red-500 {
+  color: #dc2626;
+}
+html:not(.dark) .text-yellow-500,
+html:not(.dark) .text-yellow-600 {
+  color: #a16207;
+}
+
+/* Dark-mode contrast (WCAG AA): earth-500 (#64748b) is only ~3.75:1 on the dark surfaces; lift it to earth-400 (>= 5.7:1)
+   unless the element already sets an explicit dark: text colour. */
+html.dark .text-earth-500:not([class*="dark:text-"]) {
+  color: #94a3b8;
+}
+
+/* Dark-mode contrast (WCAG AA): link/status accents that are readable on white fall below 4.5:1 on dark surfaces. */
+html.dark .text-azure-500:not([class*="dark:text-"]),
+html.dark .text-azure-600:not([class*="dark:text-"]),
+html.dark .text-azure-700:not([class*="dark:text-"]) {
+  color: #38bdf8;
+}
+html.dark .text-blue-500:not([class*="dark:text-"]),
+html.dark .text-blue-600:not([class*="dark:text-"]) {
+  color: #60a5fa;
+}
+html.dark .text-red-500:not([class*="dark:text-"]),
+html.dark .text-red-600:not([class*="dark:text-"]) {
+  color: #f87171;
+}

@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Input';
 import { projectsApi, calculationsApi, goalsApi, activitiesApi } from '@/lib/api';
+import { downloadCsv } from '@/lib/download';
 
 const container = {
   hidden: { opacity: 0 },
@@ -420,6 +421,24 @@ export const Analytics: React.FC = () => {
     else if (location.pathname.endsWith('/analytics')) setActiveTab('overview');
   }, [location.pathname]);
 
+  const handleExportAnalytics = () => {
+    const projectLabel =
+      selectedProject === 'all' ? 'All projects' : (projects.find((p) => p.id === selectedProject)?.name ?? selectedProject);
+    const rows: Array<Array<string | number>> = [
+      ['Analytics export', projectLabel, `Period: ${selectedPeriod}`],
+      [],
+      ['Emissions by scope', 'tCO2e'],
+      ...Object.values(emissionsByScope).map((s) => [s.label, s.value]),
+      [],
+      ['Month', 'Scope 1', 'Scope 2', 'Scope 3', 'Total (tCO2e)'],
+      ...monthlyTrend.map((m) => [m.month, m.scope1, m.scope2, m.scope3, m.total]),
+      [],
+      ['Top emission sources', 'tCO2e', 'Scope', 'Share %'],
+      ...topEmissionSources.map((s) => [s.name, s.emissions, s.scope, s.percentage]),
+    ];
+    downloadCsv(`analytics-${new Date().toISOString().slice(0, 10)}.csv`, rows);
+  };
+
   const totalEmissions = Object.values(emissionsByScope).reduce((sum, s) => sum + s.value, 0);
   const maxMonthlyTotal = Math.max(...monthlyTrend.map((m) => m.total), 1);
 
@@ -436,6 +455,7 @@ export const Analytics: React.FC = () => {
         </div>
         <div className="flex gap-2">
           <Select
+            aria-label="Project"
             options={[
               { value: 'all', label: 'All Projects' },
               ...projects.map((p) => ({ value: p.id, label: p.name })),
@@ -444,6 +464,7 @@ export const Analytics: React.FC = () => {
             onChange={(e) => setSelectedProject(e.target.value)}
           />
           <Select
+            aria-label="Time range"
             options={[
               { value: '3m', label: 'Last 3 months' },
               { value: '6m', label: 'Last 6 months' },
@@ -457,7 +478,7 @@ export const Analytics: React.FC = () => {
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExportAnalytics}>
             <Download className="w-4 h-4 mr-2" />
             Export
           </Button>

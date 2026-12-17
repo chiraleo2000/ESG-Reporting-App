@@ -348,6 +348,25 @@ describe('Validation Middleware', () => {
       expect(result.success).toBe(true);
     });
 
+    it('should accept every project standard, case-insensitively', () => {
+      const result = batchReportSchema.safeParse({
+        projectId: '550e8400-e29b-41d4-a716-446655440000',
+        standards: ['EU_CBAM', 'china_carbon_market', 'K_ESG', 'maff_esg', 'thai_esg', 'UK_CBAM'],
+        formats: ['pdf'],
+      });
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data.standards[0]).toBe('eu_cbam');
+    });
+
+    it('should reject unknown standards', () => {
+      const result = batchReportSchema.safeParse({
+        projectId: '550e8400-e29b-41d4-a716-446655440000',
+        standards: ['made_up'],
+        formats: ['pdf'],
+      });
+      expect(result.success).toBe(false);
+    });
+
     it('should reject empty standards', () => {
       const result = batchReportSchema.safeParse({
         projectId: '550e8400-e29b-41d4-a716-446655440000',
@@ -416,6 +435,19 @@ describe('Validation Middleware', () => {
         factor: 0.456,
       });
       expect(result.success).toBe(true);
+    });
+
+    it('should accept optional year, source and justification', () => {
+      const result = gridEFOverrideSchema.safeParse({
+        projectId: '550e8400-e29b-41d4-a716-446655440000',
+        country: 'TH',
+        factor: 0.456,
+        year: 2025,
+        source: 'Utility statement',
+        justification: 'Supplier-specific factor',
+      });
+      expect(result.success).toBe(true);
+      if (result.success) expect(result.data).toMatchObject({ year: 2025, source: 'Utility statement' });
     });
 
     it('should reject factor > 10', () => {

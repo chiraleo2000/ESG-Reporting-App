@@ -1,9 +1,7 @@
 import { Request, Response } from 'express';
 import { db } from '../config/database';
 import { config } from '../config/env';
-import { generateId } from '../utils/helpers';
-import { NotFoundError, BadRequestError } from '../middleware/errorHandler';
-import { logger } from '../utils/logger';
+import { NotFoundError } from '../middleware/errorHandler';
 import * as XLSX from 'xlsx';
 import { buildPagination } from '../utils/response';
 

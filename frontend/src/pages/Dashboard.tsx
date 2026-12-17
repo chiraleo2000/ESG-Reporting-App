@@ -154,8 +154,8 @@ function mergeCategories(target: Record<string, number>, categories?: Record<str
 function recentFromActivities(activityData: any[], projectName: string) {
   return activityData.slice(0, 4).map((activity: any) => ({
     id: activity.id,
-    name: activity.name || activity.activityType?.replace(/_/g, ' ') || 'Activity',
-    type: activity.activityType?.replace(/_/g, ' ') || 'Activity',
+    name: activity.name || activity.activityType?.replaceAll('_', ' ') || 'Activity',
+    type: activity.activityType?.replaceAll('_', ' ') || 'Activity',
     amount: `${activity.quantity?.toLocaleString('en-US') || 0} ${activity.unit || ''}`,
     date: activity.createdAt ? new Date(activity.createdAt).toLocaleDateString() : '—',
     scope: activity.scope,
@@ -379,7 +379,7 @@ export const Dashboard: React.FC = () => {
 
       const categoryEmissions = Object.entries(scope3Categories)
         .map(([category, emissions]) => ({
-          category: category.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+          category: category.replaceAll('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
           emissions: emissions / 1000,
           icon: getCategoryIcon(category),
           color: getCategoryColor(category),

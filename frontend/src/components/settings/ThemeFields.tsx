@@ -204,11 +204,11 @@ export const ThemeFields: React.FC<ThemeFieldsProps> = ({ value, onChange, disab
           {hexInvalid ? 'Enter a 6-digit hex color such as #0d9488.' : 'Used for buttons, links and highlights.'}
         </p>
         {ratio !== null && ratio < 4.5 && (
-          <p role="status" className="mt-2 flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
+          <output className="mt-2 flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             White text on this color has a contrast ratio of {ratio.toFixed(1)}:1, below the 4.5:1 recommended for
             readability. Pick a darker shade.
-          </p>
+          </output>
         )}
       </div>
 

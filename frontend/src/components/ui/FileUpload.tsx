@@ -11,7 +11,6 @@ import {
   AlertCircle,
   Loader2,
   Eye,
-  Download,
   Trash2,
   ZoomIn,
 } from 'lucide-react';
@@ -126,9 +125,9 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       if (!selectedFiles) return;
 
       const newFiles: FileItem[] = [];
-      for (let i = 0; i < selectedFiles.length; i++) {
+      for (const selected of selectedFiles) {
         if (files.length + newFiles.length >= maxFiles) break;
-        newFiles.push(fileItemFromSelection(selectedFiles[i], maxSize));
+        newFiles.push(fileItemFromSelection(selected, maxSize));
       }
 
       setFiles((prev) => [...prev, ...newFiles]);

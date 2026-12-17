@@ -160,7 +160,7 @@ const SAMPLE_CSV = [
 ].join('\n');
 
 function parseOptionalNumber(raw?: string): number | undefined {
-  if (!raw || !raw.trim()) return undefined;
+  if (!raw?.trim()) return undefined;
   const val = Number.parseFloat(raw.trim());
   return Number.isFinite(val) ? val : undefined;
 }

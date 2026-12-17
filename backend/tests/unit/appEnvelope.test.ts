@@ -47,6 +47,13 @@ describe('app: common response envelope', () => {
     );
   });
 
+  it('treats a POST without any body as an empty object (no 500 from destructuring)', async () => {
+    const res = await request(app).post('/api/v1/auth/login');
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('answers unauthenticated protected routes with a 401 envelope', async () => {
     const res = await request(app).get('/api/v1/projects');
 

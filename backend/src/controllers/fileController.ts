@@ -1,10 +1,11 @@
 import { Request, Response } from 'express';
 import { db } from '../config/database';
 import { generateId } from '../utils/helpers';
-import { BadRequestError, NotFoundError } from '../middleware/errorHandler';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../middleware/errorHandler';
+import { getProjectMembership, roleAtLeast } from '../middleware/auth';
 import { logger } from '../utils/logger';
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import * as XLSX from 'xlsx';
 import type { AuditAction } from '../types';
 
@@ -35,6 +36,34 @@ async function logAudit(
   }
 }
 
+/** `files.file_type` enum value for an uploaded file's extension. */
+const FILE_TYPE_BY_EXTENSION: Record<string, string> = {
+  '.xlsx': 'excel',
+  '.xls': 'excel',
+  '.csv': 'csv',
+  '.json': 'document',
+  '.pdf': 'pdf',
+};
+
+function removeTempFile(filePath: string | undefined): void {
+  try {
+    if (filePath && fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch (error) {
+    logger.warn('Could not remove temporary upload', { error });
+  }
+}
+
+/**
+ * The files table stores parse results in `is_processed` / `processing_result`
+ * (`{ rows }` on success, `{ error }` on failure); the API exposes them as a status.
+ */
+function describeParseState(row: any): { parseStatus: string; parseError: string | null; parsedData: unknown } {
+  if (!row.is_processed) return { parseStatus: 'pending', parseError: null, parsedData: null };
+  const result = row.processing_result ?? {};
+  if (result.error) return { parseStatus: 'error', parseError: String(result.error), parsedData: null };
+  return { parseStatus: 'success', parseError: null, parsedData: result.rows ?? null };
+}
+
 /**
  * Upload a file
  */
@@ -48,7 +77,16 @@ export async function uploadFile(req: Request, res: Response): Promise<void> {
   }
 
   if (!projectId) {
+    removeTempFile(file.path);
     throw new BadRequestError('Project ID is required');
+  }
+
+  // multer has already parsed the multipart body, so membership is checked here rather than
+  // in route middleware: only project editors and above may attach files to a project.
+  const membership = await getProjectMembership(projectId, userId);
+  if (!membership || !roleAtLeast(membership.role, 'editor')) {
+    removeTempFile(file.path);
+    throw new ForbiddenError('Not authorized to upload files to this project');
   }
 
   const fileId = generateId();
@@ -67,9 +105,19 @@ export async function uploadFile(req: Request, res: Response): Promise<void> {
 
   // Save file record to database
   await db.query(
-    `INSERT INTO files (id, project_id, original_name, stored_name, mime_type, size, uploaded_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-    [fileId, projectId, file.originalname, storedFileName, file.mimetype, file.size, userId]
+    `INSERT INTO files (id, project_id, original_name, stored_name, file_path, file_type, mime_type, file_size, uploaded_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [
+      fileId,
+      projectId,
+      file.originalname,
+      storedFileName,
+      filePath,
+      FILE_TYPE_BY_EXTENSION[fileExtension.toLowerCase()] ?? 'document',
+      file.mimetype,
+      file.size,
+      userId,
+    ]
   );
 
   await logAudit(userId, 'UPLOAD', 'file', fileId, { fileName: file.originalname }, projectId);
@@ -106,7 +154,7 @@ export async function getFiles(req: Request, res: Response): Promise<void> {
       id: row.id,
       originalName: row.original_name,
       mimeType: row.mime_type,
-      size: row.size,
+      size: Number(row.file_size),
       uploadedBy: row.uploaded_by_name,
       createdAt: row.created_at,
     })),
@@ -117,11 +165,16 @@ export async function getFiles(req: Request, res: Response): Promise<void> {
  * Download a file
  */
 export async function downloadFile(req: Request, res: Response): Promise<void> {
-  const { projectId, fileId } = (req.params as Record<string, string>);
+  const params = req.params as Record<string, string>;
+  const fileId = params.fileId || params.id;
 
+  // /files/:id/download is guarded by the entity-project middleware; a project id in the path
+  // (legacy nested route) must still match the file's own project.
   const result = await db.query(
-    `SELECT * FROM files WHERE id = $1 AND project_id = $2`,
-    [fileId, projectId]
+    params.projectId
+      ? `SELECT * FROM files WHERE id = $1 AND project_id = $2`
+      : `SELECT * FROM files WHERE id = $1`,
+    params.projectId ? [fileId, params.projectId] : [fileId]
   );
 
   if (result.rows.length === 0) {
@@ -129,7 +182,7 @@ export async function downloadFile(req: Request, res: Response): Promise<void> {
   }
 
   const file = result.rows[0];
-  const filePath = path.join(UPLOAD_DIR, projectId, file.stored_name);
+  const filePath = path.join(UPLOAD_DIR, file.project_id, file.stored_name);
 
   if (!fs.existsSync(filePath)) {
     throw new NotFoundError('File not found on disk');
@@ -142,12 +195,15 @@ export async function downloadFile(req: Request, res: Response): Promise<void> {
  * Delete a file
  */
 export async function deleteFile(req: Request, res: Response): Promise<void> {
-  const { projectId, fileId } = (req.params as Record<string, string>);
+  const params = req.params as Record<string, string>;
+  const fileId = params.fileId || params.id;
   const userId = req.user!.id;
 
   const result = await db.query(
-    `DELETE FROM files WHERE id = $1 AND project_id = $2 RETURNING *`,
-    [fileId, projectId]
+    params.projectId
+      ? `DELETE FROM files WHERE id = $1 AND project_id = $2 RETURNING *`
+      : `DELETE FROM files WHERE id = $1 RETURNING *`,
+    params.projectId ? [fileId, params.projectId] : [fileId]
   );
 
   if (result.rows.length === 0) {
@@ -155,6 +211,7 @@ export async function deleteFile(req: Request, res: Response): Promise<void> {
   }
 
   const file = result.rows[0];
+  const projectId: string = file.project_id ?? params.projectId;
   const filePath = path.join(UPLOAD_DIR, projectId, file.stored_name);
 
   // Delete file from disk
@@ -272,7 +329,7 @@ async function activitiesFromWorkbook(fileId: string, mappings: Record<string, s
   };
 }
 
-function activityInsertValues(activity: any, activityId: string, projectId: string) {
+function activityInsertValues(activity: any, activityId: string, projectId: string, userId: string, defaultYear: number) {
   return [
     activityId,
     projectId,
@@ -281,34 +338,62 @@ function activityInsertValues(activity: any, activityId: string, projectId: stri
     activity.scope,
     activity.scope3Category || null,
     activity.activityType,
+    activity.quantity, // activity_data (NOT NULL; mirrors quantity)
+    activity.unit, // activity_unit (NOT NULL; mirrors unit)
     activity.quantity,
     activity.unit,
     activity.source || null,
     activity.tierLevel || 'tier1',
     activity.tierDirection || 'both',
     activity.dataSource || 'excel_import',
-    activity.dataQualityScore || null,
+    normalizeQualityScore(activity.dataQualityScore),
+    activity.controlTechnology || 'none',
+    activity.pm25Kg ?? null,
+    activity.pm10Kg ?? null,
+    Number(activity.year) || defaultYear,
+    userId,
   ];
 }
 
-async function insertImportedActivities(client: { query: (...args: any[]) => Promise<any> }, activities: any[], projectId: string) {
+/** data_quality_score is 1 (best) .. 5; spreadsheets may say high / medium / low instead. */
+function normalizeQualityScore(value: string | number | null | undefined): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const text = String(value).trim().toLowerCase();
+  const byLabel: Record<string, number> = { high: 1, medium: 3, low: 5 };
+  if (text in byLabel) return byLabel[text];
+  const numeric = Number(text);
+  return Number.isInteger(numeric) && numeric >= 1 && numeric <= 5 ? numeric : null;
+}
+
+async function insertImportedActivities(
+  client: { query: (...args: any[]) => Promise<any> },
+  activities: any[],
+  projectId: string,
+  userId: string,
+  defaultYear: number
+) {
   const createdActivities: any[] = [];
   const errors: any[] = [];
   for (let i = 0; i < activities.length; i++) {
     const activity = activities[i];
+    // A failed statement aborts a PostgreSQL transaction; a savepoint per row lets the valid
+    // rows still be imported while the bad ones are reported.
+    await client.query('SAVEPOINT import_row'); // sequential by design: one savepoint per row
     try {
       const result = await client.query(
         `INSERT INTO activities (
           id, project_id, name, description, scope, scope3_category,
-          activity_type, quantity, unit, source, tier_level, tier_direction,
-          data_source, data_quality_score
+          activity_type, activity_data, activity_unit, quantity, unit, source, tier_level, tier_direction,
+          data_source, data_quality_score, control_technology, pm25_kg, pm10_kg, year, created_by
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
         RETURNING id, name`,
-        activityInsertValues(activity, generateId(), projectId)
+        activityInsertValues(activity, generateId(), projectId, userId, defaultYear)
       );
+      await client.query('RELEASE SAVEPOINT import_row');
       createdActivities.push(result.rows[0]);
     } catch (error: any) {
+      await client.query('ROLLBACK TO SAVEPOINT import_row');
       errors.push({ index: i, name: activity.name, error: error.message });
     }
   }
@@ -320,12 +405,22 @@ async function insertImportedActivities(client: { query: (...args: any[]) => Pro
  */
 export async function importExcelActivities(req: Request, res: Response): Promise<void> {
   const userId = req.user!.id;
-  let projectId = (req.params as Record<string, string>).projectId || req.body.projectId;
+  const params = req.params as Record<string, string>;
+  const fileId: string | undefined = params.id || params.fileId || req.body.fileId;
+  let projectId = params.projectId || req.body.projectId;
   let activities = req.body.activities;
 
+  // A file import can only target the project the file belongs to (route middleware has
+  // checked the caller's role on that project, not on whatever projectId the body names).
+  if (fileId) {
+    const fileRow = await db.queryOne<{ project_id: string }>('SELECT project_id FROM files WHERE id = $1', [fileId]);
+    if (!fileRow) throw new NotFoundError('File not found');
+    if (projectId && projectId !== fileRow.project_id) throw new NotFoundError('File not found');
+    projectId = fileRow.project_id;
+  }
+
   if ((!Array.isArray(activities) || activities.length === 0) && req.body.mappings) {
-    const fileId = (req.params as Record<string, string>).id || (req.params as Record<string, string>).fileId || req.body.fileId;
-    const loaded = await activitiesFromWorkbook(fileId, req.body.mappings as Record<string, string>, projectId);
+    const loaded = await activitiesFromWorkbook(fileId as string, req.body.mappings as Record<string, string>, projectId);
     projectId = loaded.projectId;
     activities = loaded.activities;
   }
@@ -338,8 +433,11 @@ export async function importExcelActivities(req: Request, res: Response): Promis
     throw new BadRequestError('Activities array is required');
   }
 
+  const project = await db.queryOne<{ reporting_year: number }>('SELECT reporting_year FROM projects WHERE id = $1', [projectId]);
+  const defaultYear = project?.reporting_year ?? new Date().getFullYear();
+
   const { createdActivities, errors } = await db.transaction(async (client) => {
-    return insertImportedActivities(client, activities, projectId);
+    return insertImportedActivities(client, activities, projectId, userId, defaultYear);
   });
 
   await logAudit(userId, 'IMPORT', 'activity', null, { count: createdActivities.length, source: 'excel' }, projectId);
@@ -569,6 +667,13 @@ export async function getActivityTemplate(req: Request, res: Response): Promise<
   res.send(buffer);
 }
 
+/** A finite number from a spreadsheet cell, or null when the cell is empty or not numeric. */
+function parseOptionalNumber(raw: string | number | null | undefined): number | null {
+  if (raw === undefined || raw === '') return null;
+  const parsed = Number.parseFloat(String(raw));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 // Helper function to parse activity row from Excel
 function parseActivityRow(row: any, rowNumber: number): any {
   const name = row['Name'] || row['name'];
@@ -603,8 +708,8 @@ function parseActivityRow(row: any, rowNumber: number): any {
 
   const pm25Raw = row['PM2.5 (kg)'] ?? row['pm25_kg'] ?? row['pm25Kg'];
   const pm10Raw = row['PM10 (kg)'] ?? row['pm10_kg'] ?? row['pm10Kg'];
-  const parsedPm25 = pm25Raw !== undefined && pm25Raw !== '' ? Number.parseFloat(String(pm25Raw)) : null;
-  const parsedPm10 = pm10Raw !== undefined && pm10Raw !== '' ? Number.parseFloat(String(pm10Raw)) : null;
+  const parsedPm25 = parseOptionalNumber(pm25Raw);
+  const parsedPm10 = parseOptionalNumber(pm10Raw);
 
   return {
     name,
@@ -620,8 +725,8 @@ function parseActivityRow(row: any, rowNumber: number): any {
     dataSource: row['Data Source'] || row['data_source'] || row['dataSource'] || 'excel_import',
     dataQualityScore: row['Data Quality Score'] || row['data_quality_score'] || row['dataQualityScore'] || null,
     controlTechnology: (row['Control Technology'] || row['control_technology'] || row['controlTechnology'] || 'none').toLowerCase(),
-    pm25Kg: parsedPm25 !== null && Number.isFinite(parsedPm25) ? parsedPm25 : null,
-    pm10Kg: parsedPm10 !== null && Number.isFinite(parsedPm10) ? parsedPm10 : null,
+    pm25Kg: parsedPm25,
+    pm10Kg: parsedPm10,
   };
 }
 
@@ -642,17 +747,20 @@ export async function getProjectFiles(req: Request, res: Response): Promise<void
 
   res.json({
     success: true,
-    data: result.rows.map((row) => ({
-      id: row.id,
-      originalName: row.original_name,
-      storedName: row.stored_name,
-      mimeType: row.mime_type,
-      size: row.size,
-      uploadedBy: row.uploaded_by_name,
-      parseStatus: row.parse_status,
-      parseError: row.parse_error,
-      createdAt: row.created_at,
-    })),
+    data: result.rows.map((row) => {
+      const { parseStatus, parseError } = describeParseState(row);
+      return {
+        id: row.id,
+        originalName: row.original_name,
+        storedName: row.stored_name,
+        mimeType: row.mime_type,
+        size: Number(row.file_size),
+        uploadedBy: row.uploaded_by_name,
+        parseStatus,
+        parseError,
+        createdAt: row.created_at,
+      };
+    }),
   });
 }
 
@@ -686,11 +794,9 @@ export async function getFile(req: Request, res: Response): Promise<void> {
       originalName: row.original_name,
       storedName: row.stored_name,
       mimeType: row.mime_type,
-      size: row.size,
+      size: Number(row.file_size),
       uploadedBy: row.uploaded_by_name,
-      parseStatus: row.parse_status,
-      parseError: row.parse_error,
-      parsedData: row.parsed_data,
+      ...describeParseState(row),
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     },
@@ -771,6 +877,16 @@ export async function downloadTemplate(req: Request, res: Response): Promise<voi
   }
 }
 
+/** Parsed contents of a spreadsheet (as row objects) or JSON file; other types yield null. */
+function readParsedContent(filePath: string, ext: string): unknown {
+  if (ext === '.xlsx' || ext === '.xls' || ext === '.csv') {
+    const workbook = XLSX.readFile(filePath);
+    return XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
+  }
+  if (ext === '.json') return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return null;
+}
+
 /**
  * Re-parse file (if parsing failed initially)
  */
@@ -796,34 +912,17 @@ export async function reparseFile(req: Request, res: Response): Promise<void> {
   }
 
   try {
-    // Attempt to parse the file based on type
-    const ext = path.extname(file.original_name).toLowerCase();
-    let parsedData: any = null;
-
-    if (ext === '.xlsx' || ext === '.xls') {
-      const workbook = XLSX.readFile(filePath);
-      const sheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[sheetName];
-      parsedData = XLSX.utils.sheet_to_json(worksheet);
-    } else if (ext === '.csv') {
-      const workbook = XLSX.readFile(filePath, { type: 'file' });
-      const sheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[sheetName];
-      parsedData = XLSX.utils.sheet_to_json(worksheet);
-    } else if (ext === '.json') {
-      const content = fs.readFileSync(filePath, 'utf8');
-      parsedData = JSON.parse(content);
-    }
+    const parsedData = readParsedContent(filePath, path.extname(file.original_name).toLowerCase());
 
     // Update file record with parsed data
     await db.query(
-      `UPDATE files SET 
-         parse_status = 'success',
-         parsed_data = $1,
-         parse_error = NULL,
+      `UPDATE files SET
+         is_processed = TRUE,
+         processed_at = NOW(),
+         processing_result = $1,
          updated_at = NOW()
        WHERE id = $2`,
-      [JSON.stringify(parsedData), id]
+      [JSON.stringify({ rows: parsedData }), id]
     );
 
     await logAudit(userId, 'REPARSE', 'file', id, { status: 'success' }, file.project_id);
@@ -840,12 +939,13 @@ export async function reparseFile(req: Request, res: Response): Promise<void> {
   } catch (error: any) {
     // Update file record with error
     await db.query(
-      `UPDATE files SET 
-         parse_status = 'error',
-         parse_error = $1,
+      `UPDATE files SET
+         is_processed = TRUE,
+         processed_at = NOW(),
+         processing_result = $1,
          updated_at = NOW()
        WHERE id = $2`,
-      [error.message, id]
+      [JSON.stringify({ error: error.message }), id]
     );
 
     await logAudit(userId, 'REPARSE', 'file', id, { status: 'error', error: error.message }, file.project_id);

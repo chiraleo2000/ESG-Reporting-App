@@ -8,8 +8,14 @@
 jest.mock('../../src/config/database', () => ({
   db: {
     query: jest.fn(),
+    queryOne: jest.fn(),
     transaction: jest.fn(),
   },
+}));
+
+jest.mock('../../src/middleware/auth', () => ({
+  ...jest.requireActual('../../src/middleware/auth'),
+  getProjectMembership: jest.fn(),
 }));
 
 jest.mock('../../src/utils/logger', () => ({
@@ -45,6 +51,7 @@ jest.mock('xlsx', () => ({
 }));
 
 import { db } from '../../src/config/database';
+import { getProjectMembership } from '../../src/middleware/auth';
 import * as fs from 'fs';
 import {
   uploadFile,
@@ -88,6 +95,8 @@ describe('File Controller', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (mockDb.query as jest.Mock).mockReset();
+    (mockDb.queryOne as jest.Mock).mockReset();
+    (getProjectMembership as jest.Mock).mockReset().mockResolvedValue({ role: 'editor' });
     (fs.existsSync as jest.Mock).mockReturnValue(true);
   });
 
@@ -115,6 +124,55 @@ describe('File Controller', () => {
       }));
     });
 
+    it('stores the columns defined by the files table (file_path, file_type, file_size)', async () => {
+      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 1 });
+      const req = mockRequest({
+        body: { projectId: 'p-1' },
+        file: { originalname: 'data.XLSX', path: '/tmp/data.xlsx', mimetype: 'application/xlsx', size: 2048 },
+      });
+
+      await uploadFile(req, mockResponse());
+
+      const [sql, params] = (mockDb.query as jest.Mock).mock.calls[0];
+      expect(sql).toContain('INSERT INTO files');
+      expect(sql).toContain('file_path');
+      expect(sql).toContain('file_type');
+      expect(sql).toContain('file_size');
+      expect(sql).not.toMatch(/\bsize,/);
+      expect(params).toEqual(expect.arrayContaining(['excel', 2048, 'user-1']));
+    });
+
+    it('rejects uploads by non-members and removes the temporary file', async () => {
+      (getProjectMembership as jest.Mock).mockResolvedValue(null);
+      const req = mockRequest({
+        body: { projectId: 'p-2' },
+        file: { originalname: 'data.xlsx', path: '/tmp/data.xlsx', mimetype: 'application/xlsx', size: 10 },
+      });
+
+      await expect(uploadFile(req, mockResponse())).rejects.toThrow(/not authorized/i);
+      expect(fs.unlinkSync).toHaveBeenCalledWith('/tmp/data.xlsx');
+      expect(mockDb.query).not.toHaveBeenCalled();
+    });
+
+    it('rejects uploads by viewers and auditors', async () => {
+      (getProjectMembership as jest.Mock).mockResolvedValue({ role: 'viewer' });
+      const req = mockRequest({
+        body: { projectId: 'p-1' },
+        file: { originalname: 'data.xlsx', path: '/tmp/data.xlsx', mimetype: 'application/xlsx', size: 10 },
+      });
+
+      await expect(uploadFile(req, mockResponse())).rejects.toThrow(/not authorized/i);
+    });
+
+    it('requires a project id', async () => {
+      const req = mockRequest({
+        file: { originalname: 'data.xlsx', path: '/tmp/data.xlsx', mimetype: 'application/xlsx', size: 10 },
+      });
+
+      await expect(uploadFile(req, mockResponse())).rejects.toThrow(/Project ID is required/i);
+      expect(fs.unlinkSync).toHaveBeenCalledWith('/tmp/data.xlsx');
+    });
+
     it('should throw BadRequestError when no file provided', async () => {
       const req = mockRequest({ params: { projectId: 'p-1' } });
       const res = mockResponse();
@@ -131,7 +189,7 @@ describe('File Controller', () => {
       (mockDb.query as jest.Mock).mockResolvedValue({
         rows: [{
           id: 'f-1', original_name: 'data.xlsx', mime_type: 'application/xlsx',
-          size: 1024, uploaded_by_name: 'Test User', created_at: new Date(),
+          file_size: 1024, uploaded_by_name: 'Test User', created_at: new Date(),
         }],
         rowCount: 1,
       });
@@ -176,7 +234,7 @@ describe('File Controller', () => {
 
     it('should throw NotFoundError when file missing on disk', async () => {
       (mockDb.query as jest.Mock).mockResolvedValue({
-        rows: [{ stored_name: 'gone.xlsx', original_name: 'data.xlsx' }],
+        rows: [{ project_id: 'p-1', stored_name: 'gone.xlsx', original_name: 'data.xlsx' }],
         rowCount: 1,
       });
       (fs.existsSync as jest.Mock).mockReturnValue(false);
@@ -195,7 +253,7 @@ describe('File Controller', () => {
     it('should delete a file', async () => {
       (mockDb.query as jest.Mock)
         .mockResolvedValueOnce({
-          rows: [{ id: 'f-1', stored_name: 'stored.xlsx', original_name: 'data.xlsx' }],
+          rows: [{ id: 'f-1', project_id: 'p-1', stored_name: 'stored.xlsx', original_name: 'data.xlsx' }],
           rowCount: 1,
         })
         .mockResolvedValueOnce({ rows: [], rowCount: 1 }); // audit
@@ -262,6 +320,7 @@ describe('File Controller', () => {
       };
       (mockDb.transaction as jest.Mock).mockImplementation(async (cb) => cb(mockClient));
       (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 1 }); // audit
+      (mockDb.queryOne as jest.Mock).mockResolvedValue({ reporting_year: 2025 });
 
       const req = mockRequest({
         params: { projectId: 'p-1' },
@@ -276,6 +335,77 @@ describe('File Controller', () => {
       expect(res.status).toHaveBeenCalledWith(201);
     });
 
+    it('inserts every NOT NULL activities column (activity_data, activity_unit, year, created_by)', async () => {
+      const mockClient = {
+        query: jest.fn().mockResolvedValue({ rows: [{ id: 'a-1', name: 'Activity' }], rowCount: 1 }),
+      };
+      (mockDb.transaction as jest.Mock).mockImplementation(async (cb) => cb(mockClient));
+      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 1 });
+      (mockDb.queryOne as jest.Mock).mockResolvedValue({ reporting_year: 2025 });
+
+      const req = mockRequest({
+        params: { projectId: 'p-1' },
+        body: {
+          activities: [
+            { name: 'A', scope: 'scope1', activityType: 'fuel', quantity: 5, unit: 'l', dataQualityScore: 'high' },
+            { name: 'B', scope: 'scope1', activityType: 'fuel', quantity: 6, unit: 'l', dataQualityScore: '4', year: 2023 },
+          ],
+        },
+      });
+
+      await importExcelActivities(req, mockResponse());
+
+      const inserts = mockClient.query.mock.calls.filter(([sql]) => String(sql).includes('INSERT INTO activities'));
+      expect(inserts).toHaveLength(2);
+      const [sql, first] = inserts[0];
+      expect(sql).toContain('activity_data');
+      expect(sql).toContain('activity_unit');
+      expect(sql).toContain('created_by');
+      expect(first).toEqual(expect.arrayContaining([5, 'l', 1, 2025, 'user-1'])); // high -> 1, default year
+      expect(inserts[1][1]).toEqual(expect.arrayContaining([4, 2023])); // numeric score kept, row year wins
+    });
+
+    it('rolls back to a savepoint so one bad row does not abort the others', async () => {
+      const mockClient = {
+        query: jest.fn().mockImplementation(async (sql: string, params?: any[]) => {
+          if (String(sql).includes('INSERT INTO activities') && params?.[2] === 'Bad') throw new Error('invalid input');
+          return { rows: [{ id: 'a-1', name: 'ok' }], rowCount: 1 };
+        }),
+      };
+      (mockDb.transaction as jest.Mock).mockImplementation(async (cb) => cb(mockClient));
+      (mockDb.query as jest.Mock).mockResolvedValue({ rows: [], rowCount: 1 });
+      (mockDb.queryOne as jest.Mock).mockResolvedValue({ reporting_year: 2025 });
+
+      const req = mockRequest({
+        params: { projectId: 'p-1' },
+        body: {
+          activities: [
+            { name: 'Bad', scope: 'scope1', activityType: 'fuel', quantity: 1, unit: 'l' },
+            { name: 'Good', scope: 'scope1', activityType: 'fuel', quantity: 1, unit: 'l' },
+          ],
+        },
+      });
+      const res = mockResponse();
+
+      await importExcelActivities(req, res);
+
+      expect(mockClient.query).toHaveBeenCalledWith('ROLLBACK TO SAVEPOINT import_row');
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ imported: 1, errors: [expect.objectContaining({ name: 'Bad' })] }),
+      }));
+    });
+
+    it('refuses to import a file into a different project than the one it belongs to', async () => {
+      (mockDb.queryOne as jest.Mock).mockResolvedValue({ project_id: 'p-owned' });
+      const req = mockRequest({
+        params: { id: 'file-1' },
+        body: { projectId: 'p-other', mappings: { Name: 'Name' } },
+      });
+
+      await expect(importExcelActivities(req, mockResponse())).rejects.toThrow(/not found/i);
+      expect(mockDb.transaction).not.toHaveBeenCalled();
+    });
+
     it('should import activities by remapping a stored workbook', async () => {
       const mockClient = {
         query: jest.fn().mockResolvedValue({ rows: [{ id: 'a-1', name: 'Activity' }], rowCount: 1 }),
@@ -284,6 +414,9 @@ describe('File Controller', () => {
       (mockDb.query as jest.Mock)
         .mockResolvedValueOnce({ rows: [{ id: 'file-1', project_id: 'p-1', stored_name: 'book.xlsx' }] })
         .mockResolvedValue({ rows: [], rowCount: 1 });
+      (mockDb.queryOne as jest.Mock)
+        .mockResolvedValueOnce({ project_id: 'p-1' }) // file ownership
+        .mockResolvedValueOnce({ reporting_year: 2025 }); // project default year
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
       const req = mockRequest({
@@ -307,7 +440,7 @@ describe('File Controller', () => {
     });
 
     it('should reject a missing workbook when mappings are provided', async () => {
-      (mockDb.query as jest.Mock).mockResolvedValueOnce({ rows: [] });
+      (mockDb.queryOne as jest.Mock).mockResolvedValueOnce(null);
       const req = mockRequest({
         params: { id: 'missing' },
         body: { activities: [], mappings: { Name: 'Name' } },
@@ -391,8 +524,8 @@ describe('File Controller', () => {
       (mockDb.query as jest.Mock).mockResolvedValue({
         rows: [{
           id: 'f-1', original_name: 'data.xlsx', stored_name: 'stored.xlsx',
-          mime_type: 'application/xlsx', size: 1024, uploaded_by_name: 'User',
-          parse_status: 'success', parse_error: null, created_at: new Date(),
+          mime_type: 'application/xlsx', file_size: '1024', uploaded_by_name: 'User',
+          is_processed: true, processing_result: { rows: [] }, created_at: new Date(),
         }],
         rowCount: 1,
       });
@@ -418,8 +551,8 @@ describe('File Controller', () => {
         rows: [{
           id: 'f-1', project_id: 'p-1', project_name: 'Test Project',
           original_name: 'data.xlsx', stored_name: 'stored.xlsx',
-          mime_type: 'application/xlsx', size: 1024, uploaded_by_name: 'User',
-          parse_status: 'success', parse_error: null, parsed_data: null,
+          mime_type: 'application/xlsx', file_size: '1024', uploaded_by_name: 'User',
+          is_processed: true, processing_result: { rows: [{ a: 1 }] },
           created_at: new Date(), updated_at: new Date(),
         }],
         rowCount: 1,

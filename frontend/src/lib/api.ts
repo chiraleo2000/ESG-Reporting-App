@@ -218,7 +218,7 @@ const persistAuthTokens = (token: string, refreshToken?: string) => {
     const storage = localStorage.getItem('esg-app-storage');
     const parsed = storage ? JSON.parse(storage) : { state: {}, version: 0 };
     parsed.state = {
-      ...(parsed.state || {}),
+      ...parsed.state,
       token,
       ...(refreshToken ? { refreshToken } : {}),
     };
@@ -400,6 +400,12 @@ export const authApi = {
       body: JSON.stringify({ refreshToken }),
     });
   },
+
+  updateProfile: async (data: { name?: string; company?: string }) =>
+    apiFetch<{ id: string; name: string; company?: string }>('/auth/me', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
 
   changePassword: async (currentPassword: string, newPassword: string) =>
     apiFetch('/auth/change-password', {

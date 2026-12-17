@@ -197,9 +197,9 @@ export const PlaceholderCard: React.FC<{ className?: string }> = ({ className })
 
 export const PlaceholderList: React.FC<{ count?: number }> = ({ count = 3 }) => (
   <div className="space-y-3">
-    {Array.from({ length: count }).map((_, i) => (
+    {Array.from({ length: count }, (_, i) => `placeholder-${i}`).map((placeholderId) => (
       <div
-        key={i}
+        key={placeholderId}
         className="bg-white dark:bg-earth-800 rounded-xl border border-grass-200 dark:border-earth-700 p-4 animate-pulse"
       >
         <div className="flex items-center gap-4">

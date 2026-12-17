@@ -13,9 +13,28 @@ export default defineConfig({
       '@': path.resolve(rootDir, './src'),
     },
   },
+  optimizeDeps: {
+    // Prebundle the heavy modules so the first dashboard visit does not
+    // trigger a full reload in the middle of an end-to-end login.
+    include: [
+      'react',
+      'react-dom',
+      'react-router-dom',
+      'recharts',
+      'lucide-react',
+      'zustand',
+      'axios',
+      'clsx',
+      'date-fns',
+      '@tanstack/react-query',
+    ],
+  },
   server: {
     port: 2048,
     host: true,
+    warmup: {
+      clientFiles: ['./src/main.tsx', './src/App.tsx', './src/pages/Login.tsx', './src/pages/Dashboard.tsx'],
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:2047',

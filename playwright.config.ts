@@ -11,7 +11,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   outputDir: './test-results',
-  timeout: 60000,
+  timeout: 90000,
   expect: { timeout: 10000 },
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
@@ -46,13 +46,13 @@ export default defineConfig({
       command: 'cd backend && npm run dev',
       url: 'http://localhost:2047/health',
       reuseExistingServer: true,
-      timeout: 30000,
+      timeout: 60000,
     },
     {
       command: 'cd frontend && npm run dev',
       url: 'http://localhost:2048',
       reuseExistingServer: true,
-      timeout: 30000,
+      timeout: 60000,
     },
   ],
 });

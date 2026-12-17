@@ -2,34 +2,56 @@ import { expect, Page } from '@playwright/test';
 
 export const DEMO_ADMIN = { email: 'admin@esgdemo.com', password: 'Demo@123' };
 
-/** page.goto that retries when the stack is briefly unavailable (container restart, ERR_ABORTED). */
-export async function gotoWithRetry(page: Page, url: string, attempts = 4) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await page.goto(url, { waitUntil: 'domcontentloaded' });
-      return;
-    } catch (error) {
-      if (attempt >= attempts) throw error;
-      await page.waitForTimeout(1000 * attempt);
-    }
+/**
+ * Open a page, retrying when the dev server is briefly unreachable.
+ * Each attempt is bounded, and the next one waits until the server answers
+ * instead of sleeping. A closed page is not retried: that means the test
+ * timeout already tore the browser down.
+ */
+export function gotoWithRetry(page: Page, url: string, attempts = 3): Promise<void> {
+  return attemptGoto(page, url, 1, attempts);
+}
+
+async function attemptGoto(page: Page, url: string, attempt: number, attempts: number): Promise<void> {
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20_000 });
+  } catch (error) {
+    if (page.isClosed() || attempt >= attempts) throw error;
+    await page.request.get(url, { timeout: 5_000, failOnStatusCode: false }).catch(() => undefined);
+    if (page.isClosed()) throw error;
+    await attemptGoto(page, url, attempt + 1, attempts);
   }
 }
 
 /** Open /login and make sure the "Sign In" (not "Create Account") form is showing. */
 export async function openSignIn(page: Page) {
   await gotoWithRetry(page, '/login');
-  await expect(page.locator('input[type="email"]')).toBeVisible();
+  // The dev server can still be transforming the first modules after the document loads.
+  await expect(page.locator('input[type="email"]')).toBeVisible({ timeout: 30_000 });
   const signInTab = page.getByRole('button', { name: /^sign in$/i }).first();
   if (await signInTab.isVisible().catch(() => false)) await signInTab.click();
 }
 
-/** Log in through the UI and wait until the main navigation is available. */
+/**
+ * Log in through the UI and wait until the main navigation is available.
+ * One retry covers the full reload Vite performs the first time it optimizes a dependency.
+ */
 export async function loginViaUi(page: Page, email = DEMO_ADMIN.email, password = DEMO_ADMIN.password) {
-  await openSignIn(page);
-  await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').first().fill(password);
-  await page.locator('button[type="submit"]').click();
-  await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible({ timeout: 20000 });
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await openSignIn(page);
+      await page.locator('input[type="email"]').fill(email);
+      await page.locator('input[type="password"]').first().fill(password);
+      await page.locator('button[type="submit"]').click();
+      await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible({ timeout: 20_000 });
+      return;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 2 || page.isClosed()) throw error;
+    }
+  }
+  throw lastError;
 }
 
 /** Register a brand-new user through the UI (the "Create Account" form). */
@@ -55,6 +77,7 @@ export async function registerViaUi(
  * would otherwise leak into every later test and into the refreshed screenshots).
  */
 export async function setColorMode(page: Page, mode: 'light' | 'dark') {
+  if (page.isClosed()) return;
   const wantDark = mode === 'dark';
   const isDark = async () => (await page.locator('html.dark').count()) > 0;
   if ((await isDark()) === wantDark) return;

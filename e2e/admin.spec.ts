@@ -140,13 +140,15 @@ test.describe('personalisation and accessibility', () => {
   test('accent and density persist across reloads and can be reset', async ({ page }) => {
     await loginViaUi(page);
     await page.goto('/settings/appearance');
+    const saved = page.waitForResponse(
+      (response) => /\/theme/.test(response.url()) && response.request().method() !== 'GET',
+      { timeout: 10_000 }
+    );
     await page.getByText('Violet', { exact: true }).click();
     await page.getByText('Compact', { exact: false }).first().click();
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'violet');
     await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
-
-    // Let the debounced save reach the server, then reload.
-    await page.waitForTimeout(1500);
+    await saved;
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'violet');
 

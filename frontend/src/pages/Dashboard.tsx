@@ -165,6 +165,27 @@ function recentFromActivities(activityData: any[], projectName: string) {
   }));
 }
 
+/** A few projects at a time, so a long list cannot fill the API connection pool. */
+function mapWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  mapper: (item: T) => Promise<R>
+): Promise<R[]> {
+  if (items.length === 0) return Promise.resolve([]);
+  const size = Math.max(1, limit);
+  const chunks: T[][] = [];
+  for (let index = 0; index < items.length; index += size) {
+    chunks.push(items.slice(index, index + size));
+  }
+  return chunks.reduce<Promise<R[]>>(
+    (previous, chunk) =>
+      previous.then((accumulated) =>
+        Promise.all(chunk.map((item) => mapper(item))).then((part) => accumulated.concat(part))
+      ),
+    Promise.resolve([])
+  );
+}
+
 async function fetchProjectMetrics(project: any): Promise<ProjectMetricsSnapshot | null> {
   try {
     const totalsResponse = await calculationsApi.getTotals(project.id);
@@ -200,8 +221,8 @@ async function fetchDashboardPmSummary(allProjects: any[]) {
   if (allProjects.length === 0 || typeof particulatesApi?.getProjectSummary !== 'function') {
     return null;
   }
-  const pmResults = await Promise.all(
-    allProjects.map((p: any) => particulatesApi.getProjectSummary(p.id).catch(() => null))
+  const pmResults = await mapWithConcurrency(allProjects, 4, (project: any) =>
+    particulatesApi.getProjectSummary(project.id).catch(() => null)
   );
   let totalPm25Kg = 0;
   let totalPm10Kg = 0;
@@ -354,7 +375,7 @@ export const Dashboard: React.FC = () => {
 
       const raw = projectsResponse.data as { projects?: any[] } | any[];
       const allProjects = Array.isArray(raw) ? raw : raw.projects || [];
-      const snapshots = await Promise.all(allProjects.map(fetchProjectMetrics));
+      const snapshots = await mapWithConcurrency(allProjects, 4, fetchProjectMetrics);
 
       let totalScope1 = 0;
       let totalScope2 = 0;

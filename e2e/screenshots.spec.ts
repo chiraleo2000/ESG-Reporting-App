@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import path from 'node:path';
-import { gotoWithRetry, setColorMode } from './helpers';
+import { gotoWithRetry, loginViaUi, setColorMode } from './helpers';
 
 /**
  * UX/UI screenshot tour.
@@ -47,14 +47,7 @@ const pages: Array<{ slug: string; route: string; tab: string }> = [
 ];
 
 async function loginAsDemoAdmin(page: Page) {
-  await gotoWithRetry(page, '/login');
-  const signIn = page.getByRole('button', { name: /^sign in$/i }).first();
-  if (await signIn.isVisible().catch(() => false)) await signIn.click();
-  await expect(page.locator('input[type="email"]')).toBeVisible();
-  await page.locator('input[type="email"]').fill('admin@esgdemo.com');
-  await page.locator('input[type="password"]').first().fill('Demo@123');
-  await page.locator('button[type="submit"]').click();
-  await expect(page.getByRole('tab', { name: 'Home' })).toBeVisible({ timeout: 20000 });
+  await loginViaUi(page);
 }
 
 async function expectHealthyPage(page: Page, tab: string) {
@@ -66,18 +59,23 @@ async function expectHealthyPage(page: Page, tab: string) {
 }
 
 async function settle(page: Page) {
-  await page.waitForLoadState('networkidle').catch(() => undefined);
-  // Wait on an observable condition instead of a fixed delay: web fonts loaded and every
-  // finite CSS/Web animation (page transitions, scale-in, fades) finished.
-  await page.evaluate(async () => {
-    await document.fonts?.ready;
-    await Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => undefined))
-    );
-  });
+  // networkidle is best-effort: a page that keeps a request open must not hold the test.
+  await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => undefined);
+  await page
+    .waitForFunction(
+      () => {
+        const fontsReady = !document.fonts || document.fonts.status === 'loaded';
+        const motionSettled = document.getAnimations().every((animation) => {
+          const timing = animation.effect?.getComputedTiming();
+          if (!timing || timing.iterations === Infinity) return true;
+          return animation.playState !== 'running';
+        });
+        return fontsReady && motionSettled;
+      },
+      undefined,
+      { timeout: 3_000 }
+    )
+    .catch(() => undefined);
 }
 
 test.describe('UX/UI screenshot tour', () => {
@@ -113,9 +111,11 @@ test.describe('UX/UI screenshot tour', () => {
   });
 
   test('dashboard in dark mode', async ({ page }, testInfo) => {
+    test.setTimeout(120_000);
     await loginAsDemoAdmin(page);
     await setColorMode(page, 'dark');
     try {
+      await expect(page.getByText('Loading carbon ledger telemetry...')).toBeHidden({ timeout: 45_000 });
       await expectHealthyPage(page, 'Home');
       await settle(page);
       await page.screenshot({
@@ -123,7 +123,7 @@ test.describe('UX/UI screenshot tour', () => {
         fullPage: !isMobile(testInfo),
       });
     } finally {
-      await setColorMode(page, 'light');
+      if (!page.isClosed()) await setColorMode(page, 'light').catch(() => undefined);
     }
   });
 });

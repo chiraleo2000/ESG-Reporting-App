@@ -84,13 +84,19 @@ export async function setColorMode(page: Page, mode: 'light' | 'dark') {
   const saved = page
     .waitForResponse((res) => /\/theme/.test(res.url()) && res.request().method() !== 'GET', { timeout: 8000 })
     .catch(() => undefined);
-  for (let i = 0; i < 4 && (await isDark()) !== wantDark; i++) {
-    await page.getByRole('button', { name: /^theme/i }).click();
-    await page
-      .locator('html.dark')
-      .waitFor({ state: wantDark ? 'attached' : 'detached', timeout: 700 })
-      .catch(() => undefined);
-  }
+  // Clicks are ordered: each one toggles the current mode, so they cannot run together.
+  await clickThemeUntil(page, wantDark, 4);
   await expect(page.locator('html.dark')).toHaveCount(wantDark ? 1 : 0);
   await saved;
+}
+
+async function clickThemeUntil(page: Page, wantDark: boolean, clicksLeft: number): Promise<void> {
+  const isDark = (await page.locator('html.dark').count()) > 0;
+  if (clicksLeft <= 0 || isDark === wantDark || page.isClosed()) return;
+  await page.getByRole('button', { name: /^theme/i }).click();
+  await page
+    .locator('html.dark')
+    .waitFor({ state: wantDark ? 'attached' : 'detached', timeout: 700 })
+    .catch(() => undefined);
+  await clickThemeUntil(page, wantDark, clicksLeft - 1);
 }

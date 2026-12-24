@@ -143,9 +143,12 @@ export const useAppStore = create<AppState>()(
       successMessage: null,
 
       // Auth Actions
-      setUser: (user) => set({ user, isAuthenticated: !!user }),
+      setUser: (user) => set((state) => ({ user, isAuthenticated: Boolean(user && state.token) })),
       
-      setToken: (token) => set({ token }),
+      setToken: (token) => set((state) => ({
+        token,
+        isAuthenticated: Boolean(token && state.user),
+      })),
 
       setRefreshToken: (refreshToken) => set({ refreshToken }),
       
@@ -227,6 +230,19 @@ export const useAppStore = create<AppState>()(
         isAuthenticated: state.isAuthenticated,
         currentProject: state.currentProject,
       }),
+      merge: (persisted, current) => {
+        const stored = (persisted ?? {}) as Partial<AppState>;
+        const token = typeof stored.token === 'string' ? stored.token : null;
+        const user = stored.user ?? null;
+        return {
+          ...current,
+          ...stored,
+          token,
+          user,
+          refreshToken: typeof stored.refreshToken === 'string' ? stored.refreshToken : null,
+          isAuthenticated: Boolean(token && user),
+        };
+      },
     }
   )
 );

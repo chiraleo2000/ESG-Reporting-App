@@ -69,6 +69,16 @@ spec:
                 secretKeyRef:
                   name: esg-secrets
                   key: JWT_SECRET
+            - name: JWT_REFRESH_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: esg-secrets
+                  key: JWT_REFRESH_SECRET
+            - name: MFA_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: esg-secrets
+                  key: MFA_ENCRYPTION_KEY
             - name: JWT_EXPIRES_IN
               valueFrom:
                 configMapKeyRef:

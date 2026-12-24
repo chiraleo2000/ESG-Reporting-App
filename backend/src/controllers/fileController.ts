@@ -10,6 +10,20 @@ import * as XLSX from 'xlsx';
 import type { AuditAction } from '../types';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
+const SAFE_PROJECT_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
+const ALLOWED_UPLOAD_EXTENSIONS = new Set(['.xlsx', '.xls', '.csv']);
+
+/** Resolve a stored upload without allowing project-id or stored_name path traversal. */
+function storedFilePath(projectId: string, storedName: string): string {
+  if (!SAFE_PROJECT_ID_RE.test(projectId)) {
+    throw new NotFoundError('File not found on disk');
+  }
+  const safeName = path.basename(String(storedName || ''));
+  if (!safeName || safeName === '.' || safeName === '..') {
+    throw new NotFoundError('File not found on disk');
+  }
+  return path.join(UPLOAD_DIR, projectId, safeName);
+}
 
 // Ensure upload directory exists
 if (!fs.existsSync(UPLOAD_DIR)) {
@@ -81,6 +95,11 @@ export async function uploadFile(req: Request, res: Response): Promise<void> {
     throw new BadRequestError('Project ID is required');
   }
 
+  if (!SAFE_PROJECT_ID_RE.test(projectId)) {
+    removeTempFile(file.path);
+    throw new BadRequestError('Project ID is invalid');
+  }
+
   // multer has already parsed the multipart body, so membership is checked here rather than
   // in route middleware: only project editors and above may attach files to a project.
   const membership = await getProjectMembership(projectId, userId);
@@ -90,9 +109,13 @@ export async function uploadFile(req: Request, res: Response): Promise<void> {
   }
 
   const fileId = generateId();
-  const fileExtension = path.extname(file.originalname);
+  const fileExtension = path.extname(file.originalname).toLowerCase();
+  if (!ALLOWED_UPLOAD_EXTENSIONS.has(fileExtension)) {
+    removeTempFile(file.path);
+    throw new BadRequestError(`Invalid file type. Allowed types: ${[...ALLOWED_UPLOAD_EXTENSIONS].join(', ')}`);
+  }
   const storedFileName = `${fileId}${fileExtension}`;
-  const filePath = path.join(UPLOAD_DIR, projectId, storedFileName);
+  const filePath = storedFilePath(projectId, storedFileName);
 
   // Create project upload directory
   const projectUploadDir = path.join(UPLOAD_DIR, projectId);
@@ -182,7 +205,7 @@ export async function downloadFile(req: Request, res: Response): Promise<void> {
   }
 
   const file = result.rows[0];
-  const filePath = path.join(UPLOAD_DIR, file.project_id, file.stored_name);
+  const filePath = storedFilePath(file.project_id, file.stored_name);
 
   if (!fs.existsSync(filePath)) {
     throw new NotFoundError('File not found on disk');
@@ -212,7 +235,7 @@ export async function deleteFile(req: Request, res: Response): Promise<void> {
 
   const file = result.rows[0];
   const projectId: string = file.project_id ?? params.projectId;
-  const filePath = path.join(UPLOAD_DIR, projectId, file.stored_name);
+  const filePath = storedFilePath(projectId, file.stored_name);
 
   // Delete file from disk
   if (fs.existsSync(filePath)) {
@@ -248,7 +271,7 @@ export async function parseExcelActivities(req: Request, res: Response): Promise
   if ((req.params as Record<string, string>).projectId && file.project_id !== (req.params as Record<string, string>).projectId) {
     throw new NotFoundError('File not found');
   }
-  const filePath = path.join(UPLOAD_DIR, projectId, file.stored_name);
+  const filePath = storedFilePath(projectId, file.stored_name);
 
   if (!fs.existsSync(filePath)) {
     throw new NotFoundError('File not found on disk');
@@ -318,7 +341,7 @@ async function activitiesFromWorkbook(fileId: string, mappings: Record<string, s
   if (fileResult.rows.length === 0) throw new NotFoundError('File not found');
   const file = fileResult.rows[0];
   const resolvedProjectId = projectId || file.project_id;
-  const filePath = path.join(UPLOAD_DIR, file.project_id, file.stored_name);
+  const filePath = storedFilePath(file.project_id, file.stored_name);
   if (!fs.existsSync(filePath)) throw new NotFoundError('File not found on disk');
   const workbook = XLSX.readFile(filePath);
   const worksheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -544,7 +567,7 @@ export async function exportActivitiesToExcel(req: Request, res: Response): Prom
 /**
  * Get Excel template for activity import
  */
-export async function getActivityTemplate(req: Request, res: Response): Promise<void> {
+export function getActivityTemplate(req: Request, res: Response): void {
   // Create template with headers and example data
   const templateData = [
     {
@@ -806,7 +829,7 @@ export async function getFile(req: Request, res: Response): Promise<void> {
 /**
  * Download file template
  */
-export async function downloadTemplate(req: Request, res: Response): Promise<void> {
+export function downloadTemplate(req: Request, res: Response): void {
   const { format } = (req.params as Record<string, string>);
 
   const validFormats = ['xlsx', 'csv', 'json'];
@@ -905,7 +928,7 @@ export async function reparseFile(req: Request, res: Response): Promise<void> {
   }
 
   const file = fileResult.rows[0];
-  const filePath = path.join(UPLOAD_DIR, file.project_id, file.stored_name);
+  const filePath = storedFilePath(file.project_id, file.stored_name);
 
   if (!fs.existsSync(filePath)) {
     throw new NotFoundError('File not found on disk');

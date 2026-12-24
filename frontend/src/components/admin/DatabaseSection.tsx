@@ -158,7 +158,7 @@ export const DatabaseSection: React.FC = () => {
             <KeyValue label="Password">
               <span className="inline-flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                {connection.password ?? 'not set'}
+                {connection.password ? 'Configured' : 'Not set'}
               </span>
             </KeyValue>
             <KeyValue label="TLS">{connection.ssl ? 'Required' : 'Not required'}</KeyValue>

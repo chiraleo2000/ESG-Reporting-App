@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import crypto from 'node:crypto';
+import { assertAllowedOutboundUrl } from '../utils/outboundUrl';
 
 // Types for embedding operations
 /** Remove trailing "/" characters without a backtracking regular expression. */
@@ -213,7 +214,12 @@ export class EmbeddingService {
   }
 
   private requestInit(headers: Record<string, string>, body: unknown): RequestInit {
-    const init: RequestInit = { method: 'POST', headers, body: JSON.stringify(body) };
+    const init: RequestInit = {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      redirect: 'error',
+    };
     if (this.config.timeoutMs) init.signal = AbortSignal.timeout(this.config.timeoutMs);
     return init;
   }
@@ -227,8 +233,10 @@ export class EmbeddingService {
       throw new Error('OpenAI API key not configured');
     }
 
+    const openAiUrl = `${trimSlashes(this.config.baseUrl) || 'https://api.openai.com/v1'}/embeddings`;
+    assertAllowedOutboundUrl(openAiUrl);
     const response = await fetch(
-      `${trimSlashes(this.config.baseUrl) || 'https://api.openai.com/v1'}/embeddings`,
+      openAiUrl,
       this.requestInit(
         { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
         {
@@ -258,7 +266,8 @@ export class EmbeddingService {
     }
 
     const url = `${endpoint}/openai/deployments/${this.activeModel!.modelName}/embeddings?api-version=2024-02-01`;
-    
+    assertAllowedOutboundUrl(url);
+
     const response = await fetch(
       url,
       this.requestInit(
@@ -291,6 +300,7 @@ export class EmbeddingService {
     }
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (this.config.apiKey) headers.Authorization = `Bearer ${this.config.apiKey}`;
+    assertAllowedOutboundUrl(url);
 
     const response = await fetch(
       url,

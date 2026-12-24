@@ -7,7 +7,7 @@ Quick guide for development environment setup.
 ## Prerequisites
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [Node.js 18+](https://nodejs.org/) (for local development)
+- [Node.js 22.12+](https://nodejs.org/) (for local development)
 - [Git](https://git-scm.com/)
 
 ---
@@ -38,6 +38,8 @@ For developing with hot reload:
 docker compose up -d postgres redis
 ```
 
+Postgres is published on `127.0.0.1:5434` and Redis on `127.0.0.1:6379`.
+
 ### 2. Backend Setup
 
 ```bash
@@ -54,7 +56,7 @@ npm run dev
 cd frontend
 npm install
 npm run dev
-# App at http://localhost:5173
+# App at http://localhost:2048
 ```
 
 ---
@@ -66,16 +68,22 @@ npm run dev
 ```env
 NODE_ENV=development
 PORT=2047
-DATABASE_URL=postgresql://postgres:postgres@localhost:5434/esg_db
+DATABASE_URL=postgresql://postgres:CHANGE_ME@localhost:5434/esg_reporting
 REDIS_URL=redis://localhost:6379
-JWT_SECRET=dev-secret-change-in-production
+JWT_SECRET=change_me_access_jwt_secret_min_32_chars
+JWT_REFRESH_SECRET=change_me_refresh_jwt_secret_min_32_chars
+MFA_ENCRYPTION_KEY=change_me_mfa_encryption_key_32ch
 ```
+
+The API loads `backend/.env` for local `npm run dev`. Keep `DATABASE_URL` in that file aligned with the Postgres password of the running container. Never commit real secrets.
 
 ### Frontend `.env`
 
 ```env
 VITE_API_URL=http://localhost:2047/api/v1
 ```
+
+The Vite dev server listens on port **2048**.
 
 ---
 
@@ -135,18 +143,31 @@ frontend/
 
 ## Testing
 
-The project has **864 total tests** (822 backend + 42 frontend) with **95.82% statement coverage**.
+Verification date: **2026-12-24**.
+
+| Suite | Result |
+|-------|--------|
+| Backend unit (Jest, `npm test`) | 50/50 suites, 1094/1094 passed |
+| Frontend (Vitest, `npm run test:coverage`) | 195/195 passed |
+| Live API Jest (`npm test` in `tests/e2e/`, backend at http://localhost:2047) | 6/6 suites, 161/161 passed |
+| Playwright UI (`npm run test:e2e` from `esg-reporting-app/`) | 117/117 passed |
+
+| Package | Statements | Branches | Functions | Lines |
+|---------|-----------:|---------:|----------:|------:|
+| Backend | 83.37% | 69.55% | 82.29% | 83.90% |
+| Frontend | 63.54% | 55.13% | 51.77% | 66.39% |
+
+UX/UI screenshots from the Playwright tour live in `test-reports/screenshots/desktop/` and `test-reports/screenshots/mobile/`.
+
+Re-run dependency audits with `npm audit` in the app root, `backend/`, `frontend/`, and `tests/e2e/`.
 
 ### Backend Tests (Jest)
 
 ```bash
 cd backend
 
-# Run all tests
-npx jest --forceExit
-
-# Run with coverage report
-npx jest --forceExit --coverage
+# Run all tests with coverage
+npm test
 
 # Run a single test file
 npx jest tests/unit/goalsController.test.ts --forceExit
@@ -171,50 +192,7 @@ npx jest --forceExit --coverage --coverageReporters=html
 # Open backend/coverage/index.html in a browser
 ```
 
-#### Backend Test File Inventory (32 suites)
-
-**Controllers** (`backend/tests/unit/`):
-| Test File | Source File | Tests | Description |
-|-----------|-------------|-------|-------------|
-| `authController.test.ts` | `controllers/authController.ts` | ~45 | Login, register, refresh token, logout, profile, password change, users list, role update |
-| `activityController.test.ts` | `controllers/activityController.ts` | ~40 | CRUD, bulk operations, file evidence upload, filtering, validation |
-| `projectController.test.ts` | `controllers/projectController.ts` | ~50 | Create, read, update, delete, members, compliance status |
-| `calculationController.test.ts` | `controllers/calculationController.ts` | ~15 | Basic scope 1/2/3 calculations |
-| `calculationControllerDeep.test.ts` | `controllers/calculationController.ts` | ~40 | calculateBoth, calculatePrecursors, compareYears, edge cases, data quality ratings, biogenic carbon |
-| `reportController.test.ts` | `controllers/reportController.ts` | ~15 | Basic report generation |
-| `reportControllerComplete.test.ts` | `controllers/reportController.ts` | ~50 | All 14 exports: generate, batch, download, status, preview, requirements, manifest |
-| `goalsController.test.ts` | `controllers/goalsController.ts` | ~30 | ESG goal CRUD, progress tracking, summary |
-| `signatureController.test.ts` | `controllers/signatureController.ts` | ~35 | Digital signatures, verification, report signing |
-| `auditController.test.ts` | `controllers/auditController.ts` | ~20 | Audit log retrieval, filtering |
-| `emissionFactorController.test.ts` | `controllers/emissionFactorController.ts` | ~42 | All 21 exports: CRUD, search, categories, custom factors |
-| `fileController.test.ts` | `controllers/fileController.ts` | ~26 | Upload, download, delete, reparse, list files |
-| `standardController.test.ts` | `controllers/standardController.ts` | ~16 | All 6 ESG standards requirements |
-| `embeddingController.test.ts` | `controllers/embeddingController.ts` | ~25 | AI embedding search, document similarity, suggestions |
-
-**Services** (`backend/tests/unit/`):
-| Test File | Source File | Tests | Description |
-|-----------|-------------|-------|-------------|
-| `ghgService.test.ts` | `services/ghgService.ts` | ~25 | Core GHG calculation methods |
-| `ghgServiceExports.test.ts` | `services/ghgService.ts` | ~55 | All 6 exports: calculateEmissions, batchCalculate, getEmissionFactors, calculateUncertainty, getCalculationMethods, formatCalculationResult |
-| `reportServiceComplete.test.ts` | `services/reportService.ts` | ~25 | All 6 standards validation, PDF/Excel generation, requirements |
-| `embeddingServiceComplete.test.ts` | `services/embeddingService.ts` | ~35 | All 13 methods: initialize, generateEmbedding, store, search, suggest, conversation history |
-| `serpAPIServiceComplete.test.ts` | `services/serpAPIService.ts` | ~25 | Emission factor search, grid factors, precursor factors, caching |
-| `signatureService.test.ts` | `services/signatureService.ts` | ~30 | Sign, verify, report signatures |
-
-**Middleware** (`backend/tests/unit/`):
-| Test File | Source File | Tests | Description |
-|-----------|-------------|-------|-------------|
-| `authMiddleware.test.ts` | `middleware/auth.ts` | ~31 | All 10 exports: authenticate, requireRole, requireProjectAccess, optionalAuth, expired tokens |
-| `validationMiddleware.test.ts` | `middleware/validation.ts` | ~50 | validate() factory + all 17 Zod schemas |
-| `errorHandler.test.ts` | `middleware/errorHandler.ts` | ~10 | Error formatting, status codes |
-
-**Config & Utils** (`backend/tests/unit/`):
-| Test File | Source File | Tests | Description |
-|-----------|-------------|-------|-------------|
-| `databaseConfig.test.ts` | `config/database.ts` | ~15 | Pool connection, query, transaction methods |
-| `redisConfig.test.ts` | `config/redis.ts` | ~30 | cacheKeys, redisClient, cache get/set/del/clear |
-| `helpersComplete.test.ts` | `utils/helpers.ts` | ~67 | All 24 utility functions: pagination, formatting, hashing, dates |
-| `logger.test.ts` | `utils/logger.ts` | ~10 | Logging levels, formats |
+Backend tests live under `backend/tests/`. `npm test` runs Jest with coverage.
 
 ### Frontend Tests (Vitest)
 
@@ -228,7 +206,7 @@ npx vitest run
 npx vitest --ui
 
 # Run with coverage
-npx vitest run --coverage
+npm run test:coverage
 
 # Run specific test file
 npx vitest run src/__tests__/pages.test.tsx
@@ -237,60 +215,44 @@ npx vitest run src/__tests__/pages.test.tsx
 npx vitest
 ```
 
-#### Frontend Test File Inventory (2 suites)
+Frontend tests live under `frontend/src/__tests__/`. Page-level unit coverage is modest; Playwright covers the main signed-in screens.
 
-| Test File | Tests | Description |
-|-----------|-------|-------------|
-| `src/__tests__/components.test.tsx` | ~5 | Core UI component rendering |
-| `src/__tests__/pages.test.tsx` | ~37 | All 15 page exports, barrel re-exports, domain-specific formatting, text content validation |
+### Live API Tests (Jest)
 
-**Pages covered:** Dashboard, Projects, ProjectDetail, Activities, Calculations, Analytics, Reports, EmissionFactors, Tools, Login, Register, Settings, ESGGoals, AuditLog, Signatures
+Start Postgres and Redis, then the backend on port 2047 (and the frontend on 2048 if you want the file-import proxy check). Repeated logins can hit `AUTH_RATE_LIMIT_MAX` (default 20 / 15 min); raise the limits for the test process only, then restart the API with the defaults.
+
+```bash
+# From esg-reporting-app/
+cd tests/e2e
+npm test
+```
+
+```powershell
+$env:BACKEND_URL = "http://localhost:2047"
+cd tests/e2e
+npm test
+```
+
+Live API tests live under `tests/e2e/*.test.ts` (Jest, sequential). `npm test` is the package entrypoint and runs the full suite.
 
 ### E2E Tests (Playwright)
 
 ```bash
-# From project root (requires running app)
-npx playwright test
+# From esg-reporting-app/ (Postgres/Redis up; backend :2047 and frontend :2048)
+npx playwright install chromium
+npm run test:e2e
 
 # With headed browser
-npx playwright test --headed
+npm run test:e2e:headed
 
 # Show report
-npx playwright show-report
+npm run test:e2e:report
 
 # Run specific test
 npx playwright test e2e/app.spec.ts
 ```
 
-### Coverage Breakdown
-
-```
-Overall: 95.82% Stmts | 84.87% Branch | 91.62% Funcs | 95.98% Lines
-
-Controllers:        96.3% average
-  authController       97.32%    signatureController   98.70%
-  activityController   94.73%    auditController      100.00%
-  projectController    98.35%    emissionFactorCtrl    97.54%
-  calculationCtrl      96.42%    fileController        91.62%
-  reportController     98.70%    standardController   100.00%
-  goalsController      89.00%    embeddingController   91.74%
-
-Services:           97.2% average
-  ghgService           99.00%    embeddingService     100.00%
-  reportService        95.56%    signatureService      97.61%
-  serpAPIService       93.93%
-
-Middleware:          98.5% average
-  auth.ts              97.67%    errorHandler.ts      100.00%
-  validation.ts        97.77%
-
-Utils:              94.1% average
-  helpers.ts          100.00%    logger.ts             88.23%
-
-Config:             86.5% average
-  database.ts          ~93%     redis.ts              ~85%
-  env.ts               ~72%
-```
+Playwright writes screenshots to `test-reports/screenshots/`. Local Vite keeps a websocket open, so UI tests must not wait unbounded for `networkidle`. Full UI runs can exceed the default auth rate limit (20 sign-in attempts / 15 minutes); raise `AUTH_RATE_LIMIT_MAX` for the test process only, then restart the API with the default limits.
 
 ### Writing New Tests
 
@@ -346,6 +308,19 @@ docker compose down
 
 ---
 
+## Agent / LLM providers (TBD)
+
+The live Agent is not implemented yet. To prepare a local runtime, start Ollama, LM Studio, or another OpenAI-compatible server, then probe it:
+
+```powershell
+.\scripts\llm\probe-providers.ps1 -Provider ollama
+.\scripts\llm\probe-providers.ps1 -Provider lmstudio
+```
+
+Save a working provider in **Settings → Administration → AI model**. See [AGENT-LLM-INTEGRATION.md](AGENT-LLM-INTEGRATION.md).
+
+---
+
 ## Troubleshooting
 
 ### Port in use
@@ -369,4 +344,4 @@ docker compose up -d --build frontend
 
 ---
 
-*Last updated: January 2026*
+*Last updated: 2026-12-24*

@@ -26,6 +26,7 @@ import { BadRequestError, ConflictError, NotFoundError } from '../middleware/err
 import { generateId } from '../utils/helpers';
 import { logger } from '../utils/logger';
 import { getLlmApiKey, getSection } from './settingsService';
+import { assertAllowedOutboundUrl } from '../utils/outboundUrl';
 
 // ---------------------------------------------------------------------------
 // App info
@@ -385,8 +386,10 @@ export async function testLlmConnection(input: LlmTestInput = {}) {
 
   const { url, headers } = buildLlmRequest(provider, baseUrl, apiKey);
 
-  if (!/^https?:\/\//i.test(url)) {
-    throw new BadRequestError('Base URL must start with http:// or https://');
+  try {
+    assertAllowedOutboundUrl(url);
+  } catch {
+    throw new BadRequestError('Base URL must be a valid http(s) URL that is not a metadata or link-local address');
   }
   if (provider !== 'ollama' && !apiKey) {
     return { ok: false, provider, latencyMs: 0, message: 'No API key is saved for this provider.' };

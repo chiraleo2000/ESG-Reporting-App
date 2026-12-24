@@ -49,7 +49,8 @@ app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser / same-origin requests without Origin header
     if (!origin) return callback(null, true);
-    if (config.cors.origin.includes(origin) || config.cors.origin.includes('*')) {
+    // Wildcard origins are rejected: credentialed cookies/Authorization must use an allowlist.
+    if (config.cors.origin.includes(origin)) {
       return callback(null, true);
     }
     return callback(new AppError(`CORS blocked for origin: ${origin}`, 403, 'CORS_FORBIDDEN'));
@@ -88,7 +89,7 @@ app.get('/health', (req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
     uptime: Math.round(process.uptime()),
     version: process.env.npm_package_version || '1.0.0',
-    environment: config.nodeEnv,
+    ...(config.isProduction ? {} : { environment: config.nodeEnv }),
   });
 });
 

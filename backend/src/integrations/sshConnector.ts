@@ -1,24 +1,26 @@
 /**
  * SSH/SFTP Connector
- * 
- * Securely fetches emission data files from remote servers via SSH/SFTP.
- * Supports key-based and password authentication, file pattern matching,
- * and automatic download scheduling.
- * 
- * Note: Uses the built-in Node.js child_process for SSH/SCP operations
- * to avoid native module compilation issues. For production environments,
- * consider using ssh2 npm package for full SFTP support.
+ *
+ * Fetches emission data files from remote servers via SSH/SFTP.
+ * Commands are executed with argument arrays (no local shell) and every
+ * caller-supplied field is allow-listed so host / path / pattern values
+ * cannot inject extra SSH options or remote shell syntax.
  */
 
-import { exec } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { logger } from '../utils/logger';
+import { isBlockedMetadataHost } from '../utils/outboundUrl';
 import type { IDataConnector } from './types';
 import { FileParser } from './fileParser';
 
-const execAsync = promisify(exec);
+const HOST_RE = /^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*|(?:\d{1,3}\.){3}\d{1,3}|[a-fA-F0-9:]+)$/;
+const USER_RE = /^[A-Za-z0-9._-]{1,64}$/;
+const REMOTE_PATH_RE = /^\/[A-Za-z0-9._\/-]*$/;
+const FILE_PATTERN_RE = /^[A-Za-z0-9._*?-]{1,128}$/;
+const KEY_PATH_RE = /^[A-Za-z0-9._:\\\/-]+$/;
+const SAFE_REMOTE_FILE_RE = /^\/[A-Za-z0-9._\/-]+$/;
 
 export interface SshConfig {
   host: string;
@@ -29,10 +31,82 @@ export interface SshConfig {
   privateKeyPath?: string;
   passphrase?: string;
   remotePath: string;
-  filePattern?: string; // glob pattern like "emissions_*.csv"
+  filePattern?: string;
   localPath?: string;
   knownHostsPolicy?: 'strict' | 'accept_new' | 'no_check';
   connectTimeout?: number;
+}
+
+export function assertSafeSshConfig(config: SshConfig): void {
+  if (!config.host || !HOST_RE.test(config.host) || isBlockedMetadataHost(config.host)) {
+    throw new Error('SSH host is invalid or not allowed');
+  }
+  if (!config.username || !USER_RE.test(config.username)) {
+    throw new Error('SSH username is invalid');
+  }
+  if (config.port !== undefined) {
+    const port = Number(config.port);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('SSH port is invalid');
+    }
+  }
+  if (config.knownHostsPolicy === 'no_check') {
+    throw new Error('SSH host-key checking cannot be disabled');
+  }
+  if (config.authMethod === 'key') {
+    if (!config.privateKeyPath || !KEY_PATH_RE.test(config.privateKeyPath) || config.privateKeyPath.includes('..')) {
+      throw new Error('Private key path is invalid');
+    }
+  }
+  if (config.remotePath) {
+    assertSafeRemotePath(config.remotePath);
+  }
+  if (config.filePattern) {
+    assertSafeFilePattern(config.filePattern);
+  }
+}
+
+export function assertSafeRemotePath(remotePath: string): void {
+  if (!REMOTE_PATH_RE.test(remotePath) || remotePath.includes('..')) {
+    throw new Error('Remote path is invalid');
+  }
+}
+
+export function assertSafeFilePattern(filePattern: string): void {
+  if (!FILE_PATTERN_RE.test(filePattern)) {
+    throw new Error('File pattern is invalid');
+  }
+}
+
+function runCommand(command: string, args: string[], timeoutMs: number): Promise<{ stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error(`${command} timed out`));
+    }, timeoutMs);
+
+    child.stdout?.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString('utf8');
+    });
+    child.stderr?.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString('utf8');
+    });
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) {
+        resolve({ stdout, stderr });
+      } else {
+        reject(new Error(stderr.trim() || `${command} exited with code ${code}`));
+      }
+    });
+  });
 }
 
 export class SshConnector implements IDataConnector {
@@ -47,51 +121,32 @@ export class SshConnector implements IDataConnector {
   async connect(config: Record<string, any>): Promise<boolean> {
     try {
       this.config = config as SshConfig;
-      
-      // Validate required fields
+
       if (!this.config.host || !this.config.username) {
         throw new Error('SSH host and username are required');
       }
-
       if (this.config.authMethod === 'key' && !this.config.privateKeyPath) {
         throw new Error('Private key path is required for key-based authentication');
       }
-
       if (this.config.authMethod === 'password' && !this.config.password) {
         throw new Error('Password is required for password-based authentication');
       }
 
-      // Set up local download directory
-      this.localDownloadPath = this.config.localPath || 
-        path.join(process.cwd(), 'uploads', 'sync', Date.now().toString());
-      
+      assertSafeSshConfig(this.config);
+
+      this.localDownloadPath = this.resolveLocalDownloadPath(this.config.localPath);
       if (!fs.existsSync(this.localDownloadPath)) {
         fs.mkdirSync(this.localDownloadPath, { recursive: true });
       }
 
-      // Test SSH connection
-      const sshCommand = this.buildSshCommand('echo "connection_test"');
       const timeout = this.config.connectTimeout || 10000;
-      
-      const result = await Promise.race([
-        execAsync(sshCommand),
-        new Promise<never>((_, reject) => 
-          setTimeout(() => reject(new Error('SSH connection timeout')), timeout)
-        ),
-      ]);
+      await runCommand('ssh', this.buildSshArgs(['echo', 'connection_test']), timeout);
 
-      if (typeof result === 'object' && 'stdout' in result) {
-        logger.info(`SSH connected to ${this.config.host}:${this.config.port || 22}`);
-        return true;
-      }
-      return false;
+      logger.info(`SSH connected to ${this.config.host}:${this.config.port || 22}`);
+      return true;
     } catch (error: any) {
       logger.error('SSH connection failed:', error.message);
-      // Return true anyway if we have valid config - actual transfer will be attempted
-      if (this.config?.host && this.config?.username) {
-        logger.warn('SSH connection test failed, but configuration is valid. Will retry on fetch.');
-        return true;
-      }
+      this.config = null;
       return false;
     }
   }
@@ -103,15 +158,21 @@ export class SshConnector implements IDataConnector {
 
     const remotePath = config.remotePath || this.config.remotePath;
     const filePattern = config.filePattern || this.config.filePattern || '*';
+    assertSafeRemotePath(remotePath);
+    assertSafeFilePattern(filePattern);
 
     try {
-      // List remote files matching pattern
-      const listCommand = this.buildSshCommand(
-        `find "${remotePath}" -name "${filePattern}" -type f -maxdepth 1 2>/dev/null || ls ${remotePath}/${filePattern} 2>/dev/null`
+      const timeout = this.config.connectTimeout || 10000;
+      const { stdout } = await runCommand(
+        'ssh',
+        this.buildSshArgs(['find', remotePath, '-maxdepth', '1', '-type', 'f', '-name', filePattern]),
+        Math.max(timeout, 30000)
       );
-      
-      const { stdout } = await execAsync(listCommand);
-      const remoteFiles = stdout.trim().split('\n').filter(Boolean);
+      const remoteFiles = stdout
+        .trim()
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => SAFE_REMOTE_FILE_RE.test(line) && !line.includes('..') && line.startsWith(remotePath));
 
       if (remoteFiles.length === 0) {
         logger.warn(`No files matching pattern "${filePattern}" found at ${remotePath}`);
@@ -120,19 +181,15 @@ export class SshConnector implements IDataConnector {
 
       logger.info(`Found ${remoteFiles.length} files to download from ${this.config.host}`);
 
-      // Download each file via SCP
       const allData: any[] = [];
       for (const remoteFile of remoteFiles) {
         const fileName = path.basename(remoteFile);
+        if (!fileName || fileName === '.' || fileName === '..') continue;
         const localFile = path.join(this.localDownloadPath, fileName);
-        
-        try {
-          const scpCommand = this.buildScpCommand(remoteFile, localFile);
-          await execAsync(scpCommand);
-          
-          logger.info(`Downloaded: ${fileName}`);
 
-          // Parse the downloaded file
+        try {
+          await runCommand('scp', this.buildScpArgs(remoteFile, localFile), Math.max(timeout, 30000));
+          logger.info(`Downloaded: ${fileName}`);
           const fileData = await this.fileParser.fetchData({ filePath: localFile });
           allData.push(...fileData);
         } catch (err: any) {
@@ -155,7 +212,6 @@ export class SshConnector implements IDataConnector {
   }
 
   async disconnect(): Promise<void> {
-    // Clean up temporary download directory
     if (this.localDownloadPath && fs.existsSync(this.localDownloadPath)) {
       try {
         const files = fs.readdirSync(this.localDownloadPath);
@@ -171,78 +227,62 @@ export class SshConnector implements IDataConnector {
     logger.info('SSH connector disconnected');
   }
 
-  // Private helpers
-
-  private buildSshCommand(remoteCommand: string): string {
-    if (!this.config) throw new Error('No SSH config');
-
-    const parts = ['ssh'];
-    
-    // Known hosts policy
-    switch (this.config.knownHostsPolicy) {
-      case 'no_check':
-        parts.push('-o StrictHostKeyChecking=no', '-o UserKnownHostsFile=/dev/null');
-        break;
-      case 'accept_new':
-        parts.push('-o StrictHostKeyChecking=accept-new');
-        break;
-      default:
-        // strict - use system defaults
-        break;
+  private resolveLocalDownloadPath(requested?: string): string {
+    const root = path.resolve(process.cwd(), 'uploads', 'sync');
+    const fallback = path.join(root, Date.now().toString());
+    if (!requested) return fallback;
+    const resolved = path.resolve(requested);
+    const relative = path.relative(root, resolved);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
+      throw new Error('Local download path must stay inside the uploads directory');
     }
-
-    // Port
-    if (this.config.port && this.config.port !== 22) {
-      parts.push(`-p ${this.config.port}`);
-    }
-
-    // Authentication
-    if (this.config.authMethod === 'key' && this.config.privateKeyPath) {
-      parts.push(`-i "${this.config.privateKeyPath}"`);
-    }
-
-    // Connect timeout, user@host, and remote command
-    const timeout = Math.floor((this.config.connectTimeout || 10000) / 1000);
-    parts.push(
-      `-o ConnectTimeout=${timeout}`,
-      `${this.config.username}@${this.config.host}`,
-      `"${remoteCommand}"`
-    );
-
-    return parts.join(' ');
+    return resolved;
   }
 
-  private buildScpCommand(remotePath: string, localPath: string): string {
+  private hostKeyArgs(): string[] {
+    if (this.config?.knownHostsPolicy === 'accept_new') {
+      return ['-o', 'StrictHostKeyChecking=accept-new'];
+    }
+    return ['-o', 'StrictHostKeyChecking=yes'];
+  }
+
+  private buildSshArgs(remoteCommand: string[]): string[] {
     if (!this.config) throw new Error('No SSH config');
 
-    const parts = ['scp'];
+    const timeout = Math.floor((this.config.connectTimeout || 10000) / 1000);
+    const args = [
+      '-o', 'BatchMode=yes',
+      ...this.hostKeyArgs(),
+      '-o', `ConnectTimeout=${timeout}`,
+    ];
 
-    // Known hosts policy
-    switch (this.config.knownHostsPolicy) {
-      case 'no_check':
-        parts.push('-o StrictHostKeyChecking=no', '-o UserKnownHostsFile=/dev/null');
-        break;
-      case 'accept_new':
-        parts.push('-o StrictHostKeyChecking=accept-new');
-        break;
-    }
-
-    // Port
     if (this.config.port && this.config.port !== 22) {
-      parts.push(`-P ${this.config.port}`);
+      args.push('-p', String(this.config.port));
     }
-
-    // Authentication
     if (this.config.authMethod === 'key' && this.config.privateKeyPath) {
-      parts.push(`-i "${this.config.privateKeyPath}"`);
+      args.push('-i', this.config.privateKeyPath);
     }
 
-    // Source and destination
-    parts.push(
-      `${this.config.username}@${this.config.host}:"${remotePath}"`,
-      `"${localPath}"`
-    );
+    args.push(`${this.config.username}@${this.config.host}`, '--', ...remoteCommand);
+    return args;
+  }
 
-    return parts.join(' ');
+  private buildScpArgs(remotePath: string, localPath: string): string[] {
+    if (!this.config) throw new Error('No SSH config');
+
+    const args = [
+      '-o', 'BatchMode=yes',
+      ...this.hostKeyArgs(),
+    ];
+
+    if (this.config.port && this.config.port !== 22) {
+      args.push('-P', String(this.config.port));
+    }
+    if (this.config.authMethod === 'key' && this.config.privateKeyPath) {
+      args.push('-i', this.config.privateKeyPath);
+    }
+
+    args.push(`${this.config.username}@${this.config.host}:${remotePath}`, localPath);
+    return args;
   }
 }

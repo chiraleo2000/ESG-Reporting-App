@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { db } from '../config/database';
 import { config } from '../config/env';
+import { assertAllowedOutboundUrl } from '../utils/outboundUrl';
 import {
   bumpLlmConfigVersion,
   DEFAULT_PASSWORD_POLICY,
@@ -58,12 +59,12 @@ const httpUrl = z
   .max(500)
   .refine((value) => {
     try {
-      const url = new URL(value);
-      return url.protocol === 'http:' || url.protocol === 'https:';
+      assertAllowedOutboundUrl(value);
+      return true;
     } catch {
       return false;
     }
-  }, 'Base URL must be a valid http(s) URL');
+  }, 'Base URL must be a valid http(s) URL that is not a metadata or link-local address');
 
 export const llmSchema = z.object({
   provider: z.enum(['none', 'openai', 'azure', 'ollama', 'custom']),

@@ -1,4 +1,5 @@
 import { test, expect, Page, BrowserContext } from '@playwright/test';
+import { loginViaUi, waitForGoalsReady } from './helpers';
 
 /**
  * ESG Goals Page - Playwright UI E2E Tests
@@ -11,21 +12,13 @@ const DEMO_USER = {
 };
 
 async function login(page: Page, email: string, password: string): Promise<boolean> {
-  await page.goto('/login');
-  await page.waitForLoadState('networkidle');
-
-  const signInTab = page.locator('button:has-text("Sign In")').first();
-  if (await signInTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await signInTab.click();
-    await page.waitForTimeout(500);
-  }
-
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', password);
-  await page.click('button[type="submit"]');
-  await page.waitForTimeout(3000);
-
+  await loginViaUi(page, email, password);
   return !page.url().includes('/login');
+}
+
+async function openGoals(page: Page) {
+  await page.goto('/goals');
+  await waitForGoalsReady(page);
 }
 
 test.describe('ESG Goals Page', () => {
@@ -45,19 +38,17 @@ test.describe('ESG Goals Page', () => {
   test('should navigate to ESG Goals page from sidebar', async () => {
     // Look for ESG Goals in sidebar navigation
     const goalsLink = page.locator('a[href="/goals"], nav >> text=ESG Goals').first();
-    
+
     if (await goalsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await goalsLink.click();
-      await page.waitForTimeout(2000);
-      
+      await waitForGoalsReady(page);
+
       // Verify we're on the goals page
       const heading = page.locator('h1:has-text("ESG Goals")');
       await expect(heading).toBeVisible({ timeout: 10000 });
     } else {
       // Direct navigation
-      await page.goto('/goals');
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(2000);
+      await openGoals(page);
     }
 
     // Check page loaded
@@ -65,9 +56,7 @@ test.describe('ESG Goals Page', () => {
   });
 
   test('should display the ESG Goals page with correct title', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await openGoals(page);
 
     // Check for main heading
     const heading = page.locator('h1').first();
@@ -76,9 +65,7 @@ test.describe('ESG Goals Page', () => {
   });
 
   test('should have project selector dropdown', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await openGoals(page);
 
     // Look for select element (project selector)
     const selects = page.locator('select');
@@ -87,31 +74,24 @@ test.describe('ESG Goals Page', () => {
   });
 
   test('should have New Goal button', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openGoals(page);
 
     const newGoalBtn = page.locator('button:has-text("New Goal")');
     await expect(newGoalBtn).toBeVisible({ timeout: 10000 });
   });
 
   test('should have Update Progress button', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openGoals(page);
 
     const updateBtn = page.locator('button:has-text("Update Progress")');
     await expect(updateBtn).toBeVisible({ timeout: 10000 });
   });
 
   test('should open create goal modal when clicking New Goal', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openGoals(page);
 
     const newGoalBtn = page.locator('button:has-text("New Goal")');
     await newGoalBtn.click();
-    await page.waitForTimeout(1000);
 
     // Check modal opened - look for modal heading
     const modalHeading = page.locator('h2:has-text("Create New ESG Goal")');
@@ -124,13 +104,11 @@ test.describe('ESG Goals Page', () => {
     // Close modal
     const closeBtn = page.locator('button:has-text("Cancel")');
     await closeBtn.click();
-    await page.waitForTimeout(500);
+    await expect(modalHeading).toBeHidden();
   });
 
   test('should have filter dropdowns for status and category', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openGoals(page);
 
     // Should have at least 3 selects: project, status, category
     const selects = page.locator('select');
@@ -139,9 +117,7 @@ test.describe('ESG Goals Page', () => {
   });
 
   test('should display summary cards when goals exist', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await openGoals(page);
 
     // If there are goals/summary, we should see stat cards
     // This may show empty state if no goals exist for selected project
@@ -152,14 +128,12 @@ test.describe('ESG Goals Page', () => {
   });
 
   test('should display empty state or goal list', async () => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await openGoals(page);
 
     // Either shows "No ESG Goals Yet" or a list of goals
     const emptyState = page.locator('text=No ESG Goals');
     const goalItems = page.locator('[class*="border-l-4"]');
-    
+
     const hasEmpty = await emptyState.isVisible({ timeout: 3000 }).catch(() => false);
     const goalCount = await goalItems.count();
 
@@ -184,10 +158,8 @@ test.describe('ESG Goals - Create Flow', () => {
   });
 
   test('should create a new ESG goal via the form', async () => {
-    await page.goto('/goals');
+    await openGoals(page);
     await expect(page.locator('body')).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
 
     // Click New Goal
     const newGoalBtn = page.locator('button:has-text("New Goal")');
@@ -196,7 +168,9 @@ test.describe('ESG Goals - Create Flow', () => {
       return;
     }
     await newGoalBtn.click();
-    await page.waitForTimeout(1000);
+
+    const modalHeading = page.locator('h2:has-text("Create New ESG Goal")');
+    await expect(modalHeading).toBeVisible({ timeout: 5000 });
 
     // Fill the form
     const nameInput = page.locator('input[placeholder*="Reduce"]').first();
@@ -221,13 +195,18 @@ test.describe('ESG Goals - Create Flow', () => {
     // Submit the form
     const createBtn = page.locator('button[type="submit"]:has-text("Create Goal")');
     if (await createBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      const saved = page
+        .waitForResponse(
+          (res) => /goal/i.test(res.url()) && res.request().method() === 'POST',
+          { timeout: 15_000 }
+        )
+        .catch(() => undefined);
       await createBtn.click();
-      await page.waitForTimeout(2000);
+      await saved;
 
       // Modal should close
-      const modal = page.locator('h2:has-text("Create New ESG Goal")');
-      const isStillOpen = await modal.isVisible({ timeout: 2000 }).catch(() => false);
-      
+      const isStillOpen = await modalHeading.isVisible({ timeout: 2000 }).catch(() => false);
+
       if (!isStillOpen) {
         console.log('✅ Goal created successfully - modal closed');
       }

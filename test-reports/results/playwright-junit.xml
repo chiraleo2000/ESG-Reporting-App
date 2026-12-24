@@ -1,102 +1,102 @@
-<testsuites id="" name="" tests="117" failures="0" skipped="0" errors="0" time="939.549204">
-<testsuite name="admin.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="10" failures="0" skipped="0" time="34.232" errors="0">
-<testcase name="administration › owner reaches every admin section from the Account tab" classname="admin.spec.ts" time="4.742">
+<testsuites id="" name="" tests="117" failures="0" skipped="0" errors="0" time="604.179929">
+<testsuite name="admin.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="10" failures="0" skipped="0" time="16.501" errors="0">
+<testcase name="administration › owner reaches every admin section from the Account tab" classname="admin.spec.ts" time="1.951">
 </testcase>
-<testcase name="administration › unknown admin sections fall back to the overview" classname="admin.spec.ts" time="2.328">
+<testcase name="administration › unknown admin sections fall back to the overview" classname="admin.spec.ts" time="1.072">
 </testcase>
-<testcase name="administration › cache clearing needs confirmation" classname="admin.spec.ts" time="3.946">
+<testcase name="administration › cache clearing needs confirmation" classname="admin.spec.ts" time="1.935">
 </testcase>
-<testcase name="administration › settings validate input before saving" classname="admin.spec.ts" time="2.59">
+<testcase name="administration › settings validate input before saving" classname="admin.spec.ts" time="1.033">
 </testcase>
-<testcase name="administration › add a user, see the one-time password and deactivate the account" classname="admin.spec.ts" time="5.245">
+<testcase name="administration › add a user, see the one-time password and deactivate the account" classname="admin.spec.ts" time="3.114">
 </testcase>
-<testcase name="administration › non-admin users are kept out of the admin area (UI and API)" classname="admin.spec.ts" time="3.758">
+<testcase name="administration › non-admin users are kept out of the admin area (UI and API)" classname="admin.spec.ts" time="1.916">
 </testcase>
-<testcase name="administration › API rejects anonymous admin requests with the common error envelope" classname="admin.spec.ts" time="0.051">
+<testcase name="administration › API rejects anonymous admin requests with the common error envelope" classname="admin.spec.ts" time="0.007">
 </testcase>
-<testcase name="personalisation and accessibility › accent and density persist across reloads and can be reset" classname="admin.spec.ts" time="4.683">
+<testcase name="personalisation and accessibility › accent and density persist across reloads and can be reset" classname="admin.spec.ts" time="2.849">
 </testcase>
-<testcase name="personalisation and accessibility › skip link is the first tab stop and moves focus to the content" classname="admin.spec.ts" time="4.128">
+<testcase name="personalisation and accessibility › skip link is the first tab stop and moves focus to the content" classname="admin.spec.ts" time="1.063">
 </testcase>
-<testcase name="personalisation and accessibility › dialogs trap focus and close with Escape" classname="admin.spec.ts" time="2.761">
-</testcase>
-</testsuite>
-<testsuite name="app.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="18" failures="0" skipped="0" time="43.03" errors="0">
-<testcase name="Authentication › login page shows the sign-in form with labelled fields" classname="app.spec.ts" time="2.047">
-</testcase>
-<testcase name="Authentication › registers a new user, who can then sign in" classname="app.spec.ts" time="3.91">
-</testcase>
-<testcase name="Authentication › registration rejects mismatched passwords" classname="app.spec.ts" time="2.104">
-</testcase>
-<testcase name="Authentication › signs in with the demo admin account" classname="app.spec.ts" time="2.93">
-</testcase>
-<testcase name="Authentication › rejects invalid credentials and stays on the login page" classname="app.spec.ts" time="2.205">
-</testcase>
-<testcase name="Authentication › signed-out visitors are redirected from protected routes to login" classname="app.spec.ts" time="2.306">
-</testcase>
-<testcase name="Signed-in areas › dashboard page renders its content" classname="app.spec.ts" time="3.554">
-</testcase>
-<testcase name="Signed-in areas › projects page renders its content" classname="app.spec.ts" time="2.372">
-</testcase>
-<testcase name="Signed-in areas › activities page renders its content" classname="app.spec.ts" time="2.509">
-</testcase>
-<testcase name="Signed-in areas › reports page renders its content" classname="app.spec.ts" time="2.613">
-</testcase>
-<testcase name="Signed-in areas › analytics page renders its content" classname="app.spec.ts" time="2.319">
-</testcase>
-<testcase name="Signed-in areas › settings page renders its content" classname="app.spec.ts" time="2.275">
-</testcase>
-<testcase name="Signed-in areas › main navigation exposes every top-level tab" classname="app.spec.ts" time="2.268">
-</testcase>
-<testcase name="Signed-in areas › signed-in session survives a page reload" classname="app.spec.ts" time="3.375">
-</testcase>
-<testcase name="Responsive layout (no horizontal overflow) › login page fits a mobile viewport" classname="app.spec.ts" time="1.036">
-</testcase>
-<testcase name="Responsive layout (no horizontal overflow) › login page fits a tablet viewport" classname="app.spec.ts" time="1.108">
-</testcase>
-<testcase name="Responsive layout (no horizontal overflow) › login page fits a desktop viewport" classname="app.spec.ts" time="2.448">
-</testcase>
-<testcase name="Accessibility basics › page has a title and a top-level heading" classname="app.spec.ts" time="1.651">
+<testcase name="personalisation and accessibility › dialogs trap focus and close with Escape" classname="admin.spec.ts" time="1.561">
 </testcase>
 </testsuite>
-<testsuite name="esg-goals.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="10" failures="0" skipped="0" time="38.619" errors="0">
-<testcase name="ESG Goals Page › should navigate to ESG Goals page from sidebar" classname="esg-goals.spec.ts" time="2.846">
+<testsuite name="app.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="18" failures="0" skipped="0" time="15.669" errors="0">
+<testcase name="Authentication › login page shows the sign-in form with labelled fields" classname="app.spec.ts" time="0.465">
 </testcase>
-<testcase name="ESG Goals Page › should display the ESG Goals page with correct title" classname="esg-goals.spec.ts" time="3.899">
+<testcase name="Authentication › registers a new user, who can then sign in" classname="app.spec.ts" time="1.563">
 </testcase>
-<testcase name="ESG Goals Page › should have project selector dropdown" classname="esg-goals.spec.ts" time="3.831">
+<testcase name="Authentication › registration rejects mismatched passwords" classname="app.spec.ts" time="0.519">
 </testcase>
-<testcase name="ESG Goals Page › should have New Goal button" classname="esg-goals.spec.ts" time="2.86">
+<testcase name="Authentication › signs in with the demo admin account" classname="app.spec.ts" time="1.067">
 </testcase>
-<testcase name="ESG Goals Page › should have Update Progress button" classname="esg-goals.spec.ts" time="2.869">
+<testcase name="Authentication › rejects invalid credentials and stays on the login page" classname="app.spec.ts" time="0.539">
 </testcase>
-<testcase name="ESG Goals Page › should open create goal modal when clicking New Goal" classname="esg-goals.spec.ts" time="4.509">
+<testcase name="Authentication › signed-out visitors are redirected from protected routes to login" classname="app.spec.ts" time="0.736">
 </testcase>
-<testcase name="ESG Goals Page › should have filter dropdowns for status and category" classname="esg-goals.spec.ts" time="2.813">
+<testcase name="Signed-in areas › dashboard page renders its content" classname="app.spec.ts" time="1.617">
 </testcase>
-<testcase name="ESG Goals Page › should display summary cards when goals exist" classname="esg-goals.spec.ts" time="3.854">
+<testcase name="Signed-in areas › projects page renders its content" classname="app.spec.ts" time="1.149">
+</testcase>
+<testcase name="Signed-in areas › activities page renders its content" classname="app.spec.ts" time="1.257">
+</testcase>
+<testcase name="Signed-in areas › reports page renders its content" classname="app.spec.ts" time="1.21">
+</testcase>
+<testcase name="Signed-in areas › analytics page renders its content" classname="app.spec.ts" time="1.121">
+</testcase>
+<testcase name="Signed-in areas › settings page renders its content" classname="app.spec.ts" time="1.105">
+</testcase>
+<testcase name="Signed-in areas › main navigation exposes every top-level tab" classname="app.spec.ts" time="0.642">
+</testcase>
+<testcase name="Signed-in areas › signed-in session survives a page reload" classname="app.spec.ts" time="1.073">
+</testcase>
+<testcase name="Responsive layout (no horizontal overflow) › login page fits a mobile viewport" classname="app.spec.ts" time="0.321">
+</testcase>
+<testcase name="Responsive layout (no horizontal overflow) › login page fits a tablet viewport" classname="app.spec.ts" time="0.322">
+</testcase>
+<testcase name="Responsive layout (no horizontal overflow) › login page fits a desktop viewport" classname="app.spec.ts" time="0.533">
+</testcase>
+<testcase name="Accessibility basics › page has a title and a top-level heading" classname="app.spec.ts" time="0.43">
+</testcase>
+</testsuite>
+<testsuite name="esg-goals.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="10" failures="0" skipped="0" time="37.073" errors="0">
+<testcase name="ESG Goals Page › should navigate to ESG Goals page from sidebar" classname="esg-goals.spec.ts" time="2.944">
+</testcase>
+<testcase name="ESG Goals Page › should display the ESG Goals page with correct title" classname="esg-goals.spec.ts" time="3.617">
+</testcase>
+<testcase name="ESG Goals Page › should have project selector dropdown" classname="esg-goals.spec.ts" time="3.885">
+</testcase>
+<testcase name="ESG Goals Page › should have New Goal button" classname="esg-goals.spec.ts" time="2.625">
+</testcase>
+<testcase name="ESG Goals Page › should have Update Progress button" classname="esg-goals.spec.ts" time="2.902">
+</testcase>
+<testcase name="ESG Goals Page › should open create goal modal when clicking New Goal" classname="esg-goals.spec.ts" time="4.187">
+</testcase>
+<testcase name="ESG Goals Page › should have filter dropdowns for status and category" classname="esg-goals.spec.ts" time="2.625">
+</testcase>
+<testcase name="ESG Goals Page › should display summary cards when goals exist" classname="esg-goals.spec.ts" time="3.623">
 <system-out>
 <![CDATA[Found 5 card elements on goals page
 ]]>
 </system-out>
 </testcase>
-<testcase name="ESG Goals Page › should display empty state or goal list" classname="esg-goals.spec.ts" time="3.87">
+<testcase name="ESG Goals Page › should display empty state or goal list" classname="esg-goals.spec.ts" time="3.613">
 <system-out>
 <![CDATA[Empty state: true, Goal items: 0
 ]]>
 </system-out>
 </testcase>
-<testcase name="ESG Goals - Create Flow › should create a new ESG goal via the form" classname="esg-goals.spec.ts" time="7.268">
+<testcase name="ESG Goals - Create Flow › should create a new ESG goal via the form" classname="esg-goals.spec.ts" time="7.052">
 <system-out>
 <![CDATA[✅ Goal created successfully - modal closed
 ]]>
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="full-workflow.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="21" failures="0" skipped="0" time="191.738" errors="0">
-<testcase name="Complete ESG Workflow - Full User Journey › Step 1: User can login with demo credentials" classname="full-workflow.spec.ts" time="5.036">
+<testsuite name="full-workflow.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="21" failures="0" skipped="0" time="123.17" errors="0">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 1: User can login with demo credentials" classname="full-workflow.spec.ts" time="0.603">
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 2: Dashboard displays with real data" classname="full-workflow.spec.ts" time="25.367">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 2: Dashboard displays with real data" classname="full-workflow.spec.ts" time="25.474">
 <system-out>
 <![CDATA[Step 2: Current page title: ESG Reporting - Carbon Accounting Dashboard
 Step 2: Current URL: http://localhost:2048/dashboard
@@ -104,216 +104,216 @@ Step 2: Found 23 buttons on page
 ]]>
 </system-out>
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 3: Navigate to Projects and create new project" classname="full-workflow.spec.ts" time="9.406">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 3: Navigate to Projects and create new project" classname="full-workflow.spec.ts" time="9.244">
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 4: Navigate to Activities and add activities" classname="full-workflow.spec.ts" time="11.64">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 4: Navigate to Activities and add activities" classname="full-workflow.spec.ts" time="11.12">
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 5: Run emissions calculations" classname="full-workflow.spec.ts" time="10.258">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 5: Run emissions calculations" classname="full-workflow.spec.ts" time="10.006">
 <system-out>
-<![CDATA[Calculator modal not found - may require project selection
+<![CDATA[Calculator modal is visible
 ]]>
 </system-out>
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 6: Navigate to Reports and generate a report" classname="full-workflow.spec.ts" time="5.324">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 6: Navigate to Reports and generate a report" classname="full-workflow.spec.ts" time="4.722">
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 7: Verify data persistence across navigation" classname="full-workflow.spec.ts" time="17.131">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 7: Verify data persistence across navigation" classname="full-workflow.spec.ts" time="17.277">
 <system-out>
 <![CDATA[Found 110 UI elements on dashboard page
-Found 204 UI elements on projects page
+Found 240 UI elements on projects page
 ]]>
 </system-out>
 </testcase>
-<testcase name="Complete ESG Workflow - Full User Journey › Step 8: Logout functionality works" classname="full-workflow.spec.ts" time="0.018">
+<testcase name="Complete ESG Workflow - Full User Journey › Step 8: Logout functionality works" classname="full-workflow.spec.ts" time="0.003">
 </testcase>
-<testcase name="GHG Calculation Workflow › Can calculate Scope 1 emissions" classname="full-workflow.spec.ts" time="9.135">
+<testcase name="GHG Calculation Workflow › Can calculate Scope 1 emissions" classname="full-workflow.spec.ts" time="3.942">
 </testcase>
-<testcase name="GHG Calculation Workflow › Can calculate Scope 2 emissions" classname="full-workflow.spec.ts" time="7.507">
+<testcase name="GHG Calculation Workflow › Can calculate Scope 2 emissions" classname="full-workflow.spec.ts" time="2.683">
 </testcase>
-<testcase name="GHG Calculation Workflow › Can calculate Scope 3 emissions" classname="full-workflow.spec.ts" time="7.548">
+<testcase name="GHG Calculation Workflow › Can calculate Scope 3 emissions" classname="full-workflow.spec.ts" time="2.631">
 </testcase>
-<testcase name="Reporting Standards Workflow › Can select EU CBAM standard for reporting" classname="full-workflow.spec.ts" time="7.68">
+<testcase name="Reporting Standards Workflow › Can select EU CBAM standard for reporting" classname="full-workflow.spec.ts" time="2.746">
 </testcase>
-<testcase name="Reporting Standards Workflow › Can select Thai ESG standard for reporting" classname="full-workflow.spec.ts" time="7.853">
+<testcase name="Reporting Standards Workflow › Can select Thai ESG standard for reporting" classname="full-workflow.spec.ts" time="2.691">
 </testcase>
-<testcase name="Reporting Standards Workflow › Can select K-ESG standard for reporting" classname="full-workflow.spec.ts" time="7.653">
+<testcase name="Reporting Standards Workflow › Can select K-ESG standard for reporting" classname="full-workflow.spec.ts" time="2.757">
 </testcase>
-<testcase name="Data Export Workflow › Can export activities as CSV" classname="full-workflow.spec.ts" time="17.538">
+<testcase name="Data Export Workflow › Can export activities as CSV" classname="full-workflow.spec.ts" time="12.639">
 </testcase>
-<testcase name="Data Export Workflow › Can export report as PDF" classname="full-workflow.spec.ts" time="7.58">
+<testcase name="Data Export Workflow › Can export report as PDF" classname="full-workflow.spec.ts" time="2.721">
 </testcase>
-<testcase name="Error Handling › Shows error for invalid login credentials" classname="full-workflow.spec.ts" time="5.651">
+<testcase name="Error Handling › Shows error for invalid login credentials" classname="full-workflow.spec.ts" time="3.518">
 </testcase>
-<testcase name="Error Handling › Handles network errors gracefully" classname="full-workflow.spec.ts" time="9.379">
+<testcase name="Error Handling › Handles network errors gracefully" classname="full-workflow.spec.ts" time="4.711">
 </testcase>
-<testcase name="Performance › Dashboard loads within acceptable time" classname="full-workflow.spec.ts" time="6.833">
+<testcase name="Performance › Dashboard loads within acceptable time" classname="full-workflow.spec.ts" time="1.521">
 <system-out>
-<![CDATA[Dashboard load time: 1156ms
+<![CDATA[Dashboard load time: 944ms
 ]]>
 </system-out>
 </testcase>
-<testcase name="Performance › Projects page loads within acceptable time" classname="full-workflow.spec.ts" time="6.734">
+<testcase name="Performance › Projects page loads within acceptable time" classname="full-workflow.spec.ts" time="1.049">
 <system-out>
-<![CDATA[Projects load time: 1224ms
+<![CDATA[Projects load time: 437ms
 ]]>
 </system-out>
 </testcase>
-<testcase name="Performance › Activities page loads within acceptable time" classname="full-workflow.spec.ts" time="6.467">
+<testcase name="Performance › Activities page loads within acceptable time" classname="full-workflow.spec.ts" time="1.112">
 <system-out>
-<![CDATA[Activities load time: 1023ms
+<![CDATA[Activities load time: 451ms
 ]]>
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="health-audit.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="1" failures="0" skipped="0" time="143.81" errors="0">
-<testcase name="whole-app health audit › every page: no console errors, failing requests, overflow or a11y violations" classname="health-audit.spec.ts" time="143.81">
+<testsuite name="health-audit.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="1" failures="0" skipped="0" time="64.339" errors="0">
+<testcase name="whole-app health audit › every page: no console errors, failing requests, overflow or a11y violations" classname="health-audit.spec.ts" time="64.339">
 </testcase>
 </testsuite>
-<testsuite name="navigation.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="2" failures="0" skipped="0" time="9.484" errors="0">
-<testcase name="main navigation › logs in and opens every main tab" classname="navigation.spec.ts" time="4.672">
+<testsuite name="navigation.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="2" failures="0" skipped="0" time="5.336" errors="0">
+<testcase name="main navigation › logs in and opens every main tab" classname="navigation.spec.ts" time="2.121">
 </testcase>
-<testcase name="main navigation › tabs stay usable on a narrow screen and in dark mode" classname="navigation.spec.ts" time="4.812">
+<testcase name="main navigation › tabs stay usable on a narrow screen and in dark mode" classname="navigation.spec.ts" time="3.215">
 </testcase>
 </testsuite>
-<testsuite name="screenshots.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="3" failures="0" skipped="0" time="53.705" errors="0">
-<testcase name="UX/UI screenshot tour › login page renders the sign-in form" classname="screenshots.spec.ts" time="3.313">
+<testsuite name="screenshots.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="3" failures="0" skipped="0" time="45.91" errors="0">
+<testcase name="UX/UI screenshot tour › login page renders the sign-in form" classname="screenshots.spec.ts" time="8.557">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="UX/UI screenshot tour › every key page renders and is captured" classname="screenshots.spec.ts" time="44.419">
+<testcase name="UX/UI screenshot tour › every key page renders and is captured" classname="screenshots.spec.ts" time="26.134">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="UX/UI screenshot tour › dashboard in dark mode" classname="screenshots.spec.ts" time="5.973">
+<testcase name="UX/UI screenshot tour › dashboard in dark mode" classname="screenshots.spec.ts" time="11.219">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
 </testsuite>
-<testsuite name="security-flows.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="4" failures="0" skipped="0" time="13.078" errors="0">
-<testcase name="security-hardened flows (UI) › an authorised project owner signs a report from the Signatures page" classname="security-flows.spec.ts" time="2.914">
+<testsuite name="security-flows.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="4" failures="0" skipped="0" time="8.281" errors="0">
+<testcase name="security-hardened flows (UI) › an authorised project owner signs a report from the Signatures page" classname="security-flows.spec.ts" time="1.156">
 </testcase>
-<testcase name="security-hardened flows (UI) › changing the password signs other sessions out" classname="security-flows.spec.ts" time="4.8">
+<testcase name="security-hardened flows (UI) › changing the password signs other sessions out" classname="security-flows.spec.ts" time="3.705">
 </testcase>
-<testcase name="security-hardened flows (UI) › the admin LLM connection test reports its result" classname="security-flows.spec.ts" time="2.392">
+<testcase name="security-hardened flows (UI) › the admin LLM connection test reports its result" classname="security-flows.spec.ts" time="1.557">
 </testcase>
-<testcase name="security-hardened flows (UI) › the owner can clean up the embedding cache after confirming" classname="security-flows.spec.ts" time="2.972">
-</testcase>
-</testsuite>
-<testsuite name="sugar-factory-demo.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="34" failures="0" skipped="0" time="280.771" errors="0">
-<testcase name="Sugar Factory — Authentication › should login as factory manager (owner)" classname="sugar-factory-demo.spec.ts" time="4.508">
-</testcase>
-<testcase name="Sugar Factory — Authentication › should login as environment officer (editor)" classname="sugar-factory-demo.spec.ts" time="4.54">
-</testcase>
-<testcase name="Sugar Factory — Authentication › should login as external auditor" classname="sugar-factory-demo.spec.ts" time="4.442">
-</testcase>
-<testcase name="Sugar Factory — Authentication › should reject wrong password" classname="sugar-factory-demo.spec.ts" time="5.07">
-</testcase>
-<testcase name="Sugar Factory — Dashboard › should display dashboard with real data" classname="sugar-factory-demo.spec.ts" time="5.436">
-</testcase>
-<testcase name="Sugar Factory — Dashboard › should show navigation sidebar" classname="sugar-factory-demo.spec.ts" time="5.355">
-</testcase>
-<testcase name="Sugar Factory — Projects › should display project list" classname="sugar-factory-demo.spec.ts" time="7.595">
-</testcase>
-<testcase name="Sugar Factory — Projects › should show sugar factory project details" classname="sugar-factory-demo.spec.ts" time="7.744">
-</testcase>
-<testcase name="Sugar Factory — Activities › should display activities page" classname="sugar-factory-demo.spec.ts" time="7.7">
-</testcase>
-<testcase name="Sugar Factory — Activities › should list emission activities" classname="sugar-factory-demo.spec.ts" time="8.433">
-</testcase>
-<testcase name="Sugar Factory — Calculations › should display calculations page" classname="sugar-factory-demo.spec.ts" time="7.777">
-</testcase>
-<testcase name="Sugar Factory — Calculations › should show emission totals" classname="sugar-factory-demo.spec.ts" time="8.916">
-</testcase>
-<testcase name="Sugar Factory — Analytics › should display analytics page with API data" classname="sugar-factory-demo.spec.ts" time="8.341">
-</testcase>
-<testcase name="Sugar Factory — Analytics › should show overview tab with emission breakdown" classname="sugar-factory-demo.spec.ts" time="8.509">
-</testcase>
-<testcase name="Sugar Factory — Analytics › should switch between tabs" classname="sugar-factory-demo.spec.ts" time="10.892">
-</testcase>
-<testcase name="Sugar Factory — Analytics › should have project selector dropdown" classname="sugar-factory-demo.spec.ts" time="7.251">
-</testcase>
-<testcase name="Sugar Factory — Reports › should display reports page" classname="sugar-factory-demo.spec.ts" time="7.516">
-</testcase>
-<testcase name="Sugar Factory — Reports › should show report generation options" classname="sugar-factory-demo.spec.ts" time="7.274">
-</testcase>
-<testcase name="Sugar Factory — Reports › should list available reporting standards" classname="sugar-factory-demo.spec.ts" time="8.295">
-</testcase>
-<testcase name="Sugar Factory — ESG Goals › should display ESG goals page" classname="sugar-factory-demo.spec.ts" time="7.486">
-</testcase>
-<testcase name="Sugar Factory — ESG Goals › should show goal summary cards" classname="sugar-factory-demo.spec.ts" time="8.679">
-</testcase>
-<testcase name="Sugar Factory — ESG Goals › should display seeded goals" classname="sugar-factory-demo.spec.ts" time="8.021">
-</testcase>
-<testcase name="Sugar Factory — ESG Goals › should have create goal button" classname="sugar-factory-demo.spec.ts" time="7.349">
-</testcase>
-<testcase name="Sugar Factory — Emission Factors › should display emission factors page" classname="sugar-factory-demo.spec.ts" time="7.205">
-</testcase>
-<testcase name="Sugar Factory — Audit Log › should display audit log page" classname="sugar-factory-demo.spec.ts" time="7.067">
-</testcase>
-<testcase name="Sugar Factory — Audit Log › should show audit entries" classname="sugar-factory-demo.spec.ts" time="8.172">
-</testcase>
-<testcase name="Sugar Factory — Settings › should display settings page" classname="sugar-factory-demo.spec.ts" time="7.316">
-</testcase>
-<testcase name="Sugar Factory — Complete Workflow › should complete full user journey" classname="sugar-factory-demo.spec.ts" time="30.84">
-</testcase>
-<testcase name="Sugar Factory — Responsive Design › should work on mobile viewport" classname="sugar-factory-demo.spec.ts" time="7.132">
-</testcase>
-<testcase name="Sugar Factory — Responsive Design › should work on tablet viewport" classname="sugar-factory-demo.spec.ts" time="7.143">
-</testcase>
-<testcase name="Sugar Factory — Role-Based Access › editor can view but has limited actions" classname="sugar-factory-demo.spec.ts" time="7.029">
-</testcase>
-<testcase name="Sugar Factory — Role-Based Access › auditor can view reports and audit logs" classname="sugar-factory-demo.spec.ts" time="9.856">
-</testcase>
-<testcase name="Sugar Factory — Data Integrity › should display consistent data across pages" classname="sugar-factory-demo.spec.ts" time="12.081">
-</testcase>
-<testcase name="Sugar Factory — Data Integrity › should handle page refresh gracefully" classname="sugar-factory-demo.spec.ts" time="9.801">
+<testcase name="security-hardened flows (UI) › the owner can clean up the embedding cache after confirming" classname="security-flows.spec.ts" time="1.863">
 </testcase>
 </testsuite>
-<testsuite name="user-features.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="desktop" tests="9" failures="0" skipped="0" time="45.36" errors="0">
-<testcase name="profile and preferences › profile changes are saved through the API" classname="user-features.spec.ts" time="3.797">
+<testsuite name="sugar-factory-demo.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="34" failures="0" skipped="0" time="198.928" errors="0">
+<testcase name="Sugar Factory — Authentication › should login as factory manager (owner)" classname="sugar-factory-demo.spec.ts" time="0.836">
 </testcase>
-<testcase name="profile and preferences › an empty name is rejected before reaching the API" classname="user-features.spec.ts" time="3.458">
+<testcase name="Sugar Factory — Authentication › should login as environment officer (editor)" classname="sugar-factory-demo.spec.ts" time="0.823">
 </testcase>
-<testcase name="profile and preferences › notification preferences persist across reloads" classname="user-features.spec.ts" time="3.664">
+<testcase name="Sugar Factory — Authentication › should login as external auditor" classname="sugar-factory-demo.spec.ts" time="0.91">
 </testcase>
-<testcase name="export center › exports emission factors, lists the export and keeps history after reload" classname="user-features.spec.ts" time="3.809">
+<testcase name="Sugar Factory — Authentication › should reject wrong password" classname="sugar-factory-demo.spec.ts" time="40.743">
 </testcase>
-<testcase name="export center › project data needs a project to be chosen" classname="user-features.spec.ts" time="3.798">
+<testcase name="Sugar Factory — Dashboard › should display dashboard with real data" classname="sugar-factory-demo.spec.ts" time="1.862">
 </testcase>
-<testcase name="projects, reports and calculations › project details open from a deep link" classname="user-features.spec.ts" time="4.425">
+<testcase name="Sugar Factory — Dashboard › should show navigation sidebar" classname="sugar-factory-demo.spec.ts" time="2.006">
 </testcase>
-<testcase name="projects, reports and calculations › a report can be viewed and downloaded (or explains the MFA requirement)" classname="user-features.spec.ts" time="14.84">
+<testcase name="Sugar Factory — Projects › should display project list" classname="sugar-factory-demo.spec.ts" time="3.798">
 </testcase>
-<testcase name="projects, reports and calculations › a draft report (required fields missing) can be opened to read its validation notes" classname="user-features.spec.ts" time="4.008">
+<testcase name="Sugar Factory — Projects › should show sugar factory project details" classname="sugar-factory-demo.spec.ts" time="3.547">
 </testcase>
-<testcase name="projects, reports and calculations › batch calculation runs for the chosen project" classname="user-features.spec.ts" time="3.561">
+<testcase name="Sugar Factory — Activities › should display activities page" classname="sugar-factory-demo.spec.ts" time="3.791">
+</testcase>
+<testcase name="Sugar Factory — Activities › should list emission activities" classname="sugar-factory-demo.spec.ts" time="4.711">
+</testcase>
+<testcase name="Sugar Factory — Calculations › should display calculations page" classname="sugar-factory-demo.spec.ts" time="3.811">
+</testcase>
+<testcase name="Sugar Factory — Calculations › should show emission totals" classname="sugar-factory-demo.spec.ts" time="4.787">
+</testcase>
+<testcase name="Sugar Factory — Analytics › should display analytics page with API data" classname="sugar-factory-demo.spec.ts" time="4.826">
+</testcase>
+<testcase name="Sugar Factory — Analytics › should show overview tab with emission breakdown" classname="sugar-factory-demo.spec.ts" time="4.799">
+</testcase>
+<testcase name="Sugar Factory — Analytics › should switch between tabs" classname="sugar-factory-demo.spec.ts" time="6.853">
+</testcase>
+<testcase name="Sugar Factory — Analytics › should have project selector dropdown" classname="sugar-factory-demo.spec.ts" time="3.858">
+</testcase>
+<testcase name="Sugar Factory — Reports › should display reports page" classname="sugar-factory-demo.spec.ts" time="3.703">
+</testcase>
+<testcase name="Sugar Factory — Reports › should show report generation options" classname="sugar-factory-demo.spec.ts" time="3.747">
+</testcase>
+<testcase name="Sugar Factory — Reports › should list available reporting standards" classname="sugar-factory-demo.spec.ts" time="4.797">
+</testcase>
+<testcase name="Sugar Factory — ESG Goals › should display ESG goals page" classname="sugar-factory-demo.spec.ts" time="3.846">
+</testcase>
+<testcase name="Sugar Factory — ESG Goals › should show goal summary cards" classname="sugar-factory-demo.spec.ts" time="4.861">
+</testcase>
+<testcase name="Sugar Factory — ESG Goals › should display seeded goals" classname="sugar-factory-demo.spec.ts" time="4.714">
+</testcase>
+<testcase name="Sugar Factory — ESG Goals › should have create goal button" classname="sugar-factory-demo.spec.ts" time="3.732">
+</testcase>
+<testcase name="Sugar Factory — Emission Factors › should display emission factors page" classname="sugar-factory-demo.spec.ts" time="3.665">
+</testcase>
+<testcase name="Sugar Factory — Audit Log › should display audit log page" classname="sugar-factory-demo.spec.ts" time="3.731">
+</testcase>
+<testcase name="Sugar Factory — Audit Log › should show audit entries" classname="sugar-factory-demo.spec.ts" time="4.692">
+</testcase>
+<testcase name="Sugar Factory — Settings › should display settings page" classname="sugar-factory-demo.spec.ts" time="3.684">
+</testcase>
+<testcase name="Sugar Factory — Complete Workflow › should complete full user journey" classname="sugar-factory-demo.spec.ts" time="27.999">
+</testcase>
+<testcase name="Sugar Factory — Responsive Design › should work on mobile viewport" classname="sugar-factory-demo.spec.ts" time="3.835">
+</testcase>
+<testcase name="Sugar Factory — Responsive Design › should work on tablet viewport" classname="sugar-factory-demo.spec.ts" time="3.837">
+</testcase>
+<testcase name="Sugar Factory — Role-Based Access › editor can view but has limited actions" classname="sugar-factory-demo.spec.ts" time="3.823">
+</testcase>
+<testcase name="Sugar Factory — Role-Based Access › auditor can view reports and audit logs" classname="sugar-factory-demo.spec.ts" time="6.591">
+</testcase>
+<testcase name="Sugar Factory — Data Integrity › should display consistent data across pages" classname="sugar-factory-demo.spec.ts" time="8.817">
+</testcase>
+<testcase name="Sugar Factory — Data Integrity › should handle page refresh gracefully" classname="sugar-factory-demo.spec.ts" time="6.893">
 </testcase>
 </testsuite>
-<testsuite name="navigation.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="mobile" tests="2" failures="0" skipped="0" time="10.408" errors="0">
-<testcase name="main navigation › logs in and opens every main tab" classname="navigation.spec.ts" time="5.503">
+<testsuite name="user-features.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="desktop" tests="9" failures="0" skipped="0" time="33.523" errors="0">
+<testcase name="profile and preferences › profile changes are saved through the API" classname="user-features.spec.ts" time="2.731">
 </testcase>
-<testcase name="main navigation › tabs stay usable on a narrow screen and in dark mode" classname="navigation.spec.ts" time="4.905">
+<testcase name="profile and preferences › an empty name is rejected before reaching the API" classname="user-features.spec.ts" time="2.2">
+</testcase>
+<testcase name="profile and preferences › notification preferences persist across reloads" classname="user-features.spec.ts" time="2.614">
+</testcase>
+<testcase name="export center › exports emission factors, lists the export and keeps history after reload" classname="user-features.spec.ts" time="2.574">
+</testcase>
+<testcase name="export center › project data needs a project to be chosen" classname="user-features.spec.ts" time="2.61">
+</testcase>
+<testcase name="projects, reports and calculations › project details open from a deep link" classname="user-features.spec.ts" time="2.326">
+</testcase>
+<testcase name="projects, reports and calculations › a report can be viewed and downloaded (or explains the MFA requirement)" classname="user-features.spec.ts" time="12.893">
+</testcase>
+<testcase name="projects, reports and calculations › a draft report (required fields missing) can be opened to read its validation notes" classname="user-features.spec.ts" time="2.805">
+</testcase>
+<testcase name="projects, reports and calculations › batch calculation runs for the chosen project" classname="user-features.spec.ts" time="2.77">
 </testcase>
 </testsuite>
-<testsuite name="screenshots.spec.ts" timestamp="2026-12-17T05:49:04.044Z" hostname="mobile" tests="3" failures="0" skipped="0" time="54.594" errors="0">
-<testcase name="UX/UI screenshot tour › login page renders the sign-in form" classname="screenshots.spec.ts" time="2.354">
+<testsuite name="navigation.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="mobile" tests="2" failures="0" skipped="0" time="5.522" errors="0">
+<testcase name="main navigation › logs in and opens every main tab" classname="navigation.spec.ts" time="2.078">
+</testcase>
+<testcase name="main navigation › tabs stay usable on a narrow screen and in dark mode" classname="navigation.spec.ts" time="3.444">
+</testcase>
+</testsuite>
+<testsuite name="screenshots.spec.ts" timestamp="2026-12-24T08:54:01.324Z" hostname="mobile" tests="3" failures="0" skipped="0" time="46.536" errors="0">
+<testcase name="UX/UI screenshot tour › login page renders the sign-in form" classname="screenshots.spec.ts" time="8.399">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="UX/UI screenshot tour › every key page renders and is captured" classname="screenshots.spec.ts" time="45.908">
+<testcase name="UX/UI screenshot tour › every key page renders and is captured" classname="screenshots.spec.ts" time="26.808">
 <properties>
 <property name="serial" value="">
 </property>
 </properties>
 </testcase>
-<testcase name="UX/UI screenshot tour › dashboard in dark mode" classname="screenshots.spec.ts" time="6.332">
+<testcase name="UX/UI screenshot tour › dashboard in dark mode" classname="screenshots.spec.ts" time="11.329">
 <properties>
 <property name="serial" value="">
 </property>

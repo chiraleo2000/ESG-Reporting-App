@@ -1,0 +1,72 @@
+{
+  "status": "TBD",
+  "notes": "Copy values into Admin > AI model after probing. Do not put real API keys in git.",
+  "providers": [
+    {
+      "id": "openai",
+      "label": "OpenAI API",
+      "kind": "api",
+      "baseUrl": "https://api.openai.com/v1",
+      "modelsPath": "/models",
+      "chatPath": "/chat/completions",
+      "auth": "bearer",
+      "apiKeyEnv": "OPENAI_API_KEY"
+    },
+    {
+      "id": "azure",
+      "label": "Azure OpenAI",
+      "kind": "api",
+      "baseUrl": "https://YOUR-RESOURCE.openai.azure.com",
+      "modelsPath": "/openai/deployments?api-version=2024-02-01",
+      "chatPath": "/openai/deployments/YOUR-DEPLOYMENT/chat/completions?api-version=2024-02-01",
+      "auth": "api-key",
+      "apiKeyEnv": "AZURE_OPENAI_API_KEY"
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama",
+      "kind": "local",
+      "baseUrl": "http://127.0.0.1:11434",
+      "modelsPath": "/api/tags",
+      "openaiCompatBaseUrl": "http://127.0.0.1:11434/v1",
+      "chatPath": "/v1/chat/completions",
+      "auth": "none"
+    },
+    {
+      "id": "lmstudio",
+      "label": "LM Studio",
+      "kind": "local",
+      "baseUrl": "http://127.0.0.1:1234/v1",
+      "modelsPath": "/models",
+      "chatPath": "/chat/completions",
+      "auth": "optional-bearer"
+    },
+    {
+      "id": "opencode",
+      "label": "OpenCode / custom agent host",
+      "kind": "custom",
+      "baseUrl": "http://127.0.0.1:4096/v1",
+      "modelsPath": "/models",
+      "chatPath": "/chat/completions",
+      "mcpUrl": "http://127.0.0.1:4096/mcp",
+      "auth": "optional-bearer",
+      "notes": "Confirm the local OpenCode or gateway port. Use custom OpenAI-compatible mode until a dedicated adapter exists."
+    },
+    {
+      "id": "custom",
+      "label": "OpenAI-compatible custom server",
+      "kind": "custom",
+      "baseUrl": "https://llm-gateway.example/v1",
+      "modelsPath": "/models",
+      "chatPath": "/chat/completions",
+      "auth": "bearer",
+      "apiKeyEnv": "LLM_API_KEY"
+    }
+  ],
+  "plannedAppEndpoints": {
+    "chat": "/api/v1/agent/chat",
+    "summarize": "/api/v1/agent/summarize",
+    "suggest": "/api/v1/agent/suggest",
+    "mcp": "/mcp"
+  }
+}

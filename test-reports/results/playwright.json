@@ -35,7 +35,7 @@
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
         ],
-        "timeout": 60000
+        "timeout": 90000
       },
       {
         "outputDir": "C:/Users/chira/Documents/visualstudiocode/SideProjects/ESG-Reporting-Programme/esg-reporting-app/test-results",
@@ -51,7 +51,7 @@
         "testMatch": [
           "/(screenshots|navigation)\\.spec\\.ts/"
         ],
-        "timeout": 60000
+        "timeout": 90000
       }
     ],
     "filteredProjects": [
@@ -69,13 +69,13 @@
         "snapshotDir": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
-        "timeout": 60000,
+        "timeout": 90000,
         "use": {
           "baseURL": "http://localhost:2048",
           "trace": "on-first-retry",
           "screenshot": "only-on-failure",
           "video": "on-first-retry",
-          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Safari/537.36",
           "viewport": {
             "width": 1440,
             "height": 900
@@ -108,13 +108,13 @@
         "snapshotDir": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e",
         "testIgnore": [],
         "testMatch": {},
-        "timeout": 60000,
+        "timeout": 90000,
         "use": {
           "baseURL": "http://localhost:2048",
           "trace": "on-first-retry",
           "screenshot": "only-on-failure",
           "video": "on-first-retry",
-          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/160.0.8195.19 Mobile Safari/537.36",
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/161.0.8219.4 Mobile Safari/537.36",
           "viewport": {
             "width": 412,
             "height": 839
@@ -168,7 +168,7 @@
     "tags": [],
     "updateSnapshots": "default",
     "updateSourceMethod": "patch",
-    "version": "1.66.0",
+    "version": "1.66.1",
     "workers": 1,
     "webServer": null
   },
@@ -192,7 +192,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -202,12 +202,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4742,
+                      "duration": 1951,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:05.745Z",
+                      "startTime": "2026-12-24T08:54:01.618Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -226,7 +226,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -236,12 +236,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2328,
+                      "duration": 1072,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:11.698Z",
+                      "startTime": "2026-12-24T08:54:03.833Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -260,7 +260,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -270,12 +270,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3946,
+                      "duration": 1935,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:14.040Z",
+                      "startTime": "2026-12-24T08:54:04.907Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -294,7 +294,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -304,12 +304,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2590,
+                      "duration": 1033,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:17.998Z",
+                      "startTime": "2026-12-24T08:54:06.844Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -328,7 +328,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -338,12 +338,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5245,
+                      "duration": 3114,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:20.601Z",
+                      "startTime": "2026-12-24T08:54:07.880Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -362,7 +362,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -372,12 +372,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3758,
+                      "duration": 1916,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:25.859Z",
+                      "startTime": "2026-12-24T08:54:10.997Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -396,7 +396,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -406,12 +406,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 51,
+                      "duration": 7,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:29.634Z",
+                      "startTime": "2026-12-24T08:54:12.916Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -438,7 +438,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -448,12 +448,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4683,
+                      "duration": 2849,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:29.694Z",
+                      "startTime": "2026-12-24T08:54:12.926Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -472,7 +472,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -482,12 +482,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4128,
+                      "duration": 1063,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:34.391Z",
+                      "startTime": "2026-12-24T08:54:15.778Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -497,7 +497,7 @@
               ],
               "id": "d4043a9dd1ab94463227-a1d801756bf9f28c32ec",
               "file": "admin.spec.ts",
-              "line": 158,
+              "line": 160,
               "column": 3
             },
             {
@@ -506,7 +506,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -516,12 +516,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2761,
+                      "duration": 1561,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:38.573Z",
+                      "startTime": "2026-12-24T08:54:16.844Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -531,7 +531,7 @@
               ],
               "id": "d4043a9dd1ab94463227-47bdd6bfa71723d3cc61",
               "file": "admin.spec.ts",
-              "line": 169,
+              "line": 171,
               "column": 3
             }
           ]
@@ -557,7 +557,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -567,12 +567,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2047,
+                      "duration": 465,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:41.382Z",
+                      "startTime": "2026-12-24T08:54:18.413Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -591,7 +591,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -601,12 +601,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3910,
+                      "duration": 1563,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:43.445Z",
+                      "startTime": "2026-12-24T08:54:18.881Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -625,7 +625,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -635,12 +635,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2104,
+                      "duration": 519,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:47.367Z",
+                      "startTime": "2026-12-24T08:54:20.446Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -659,7 +659,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -669,12 +669,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2930,
+                      "duration": 1067,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:49.482Z",
+                      "startTime": "2026-12-24T08:54:20.968Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -693,7 +693,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -703,12 +703,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2205,
+                      "duration": 539,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:52.423Z",
+                      "startTime": "2026-12-24T08:54:22.037Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -727,7 +727,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -737,12 +737,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2306,
+                      "duration": 736,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:54.642Z",
+                      "startTime": "2026-12-24T08:54:22.578Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -769,7 +769,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -779,12 +779,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3554,
+                      "duration": 1617,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:49:56.957Z",
+                      "startTime": "2026-12-24T08:54:23.317Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -803,7 +803,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -813,12 +813,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2372,
+                      "duration": 1149,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:00.531Z",
+                      "startTime": "2026-12-24T08:54:24.937Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -837,7 +837,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -847,12 +847,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2509,
+                      "duration": 1257,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:02.915Z",
+                      "startTime": "2026-12-24T08:54:26.089Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -871,7 +871,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -881,12 +881,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2613,
+                      "duration": 1210,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:05.434Z",
+                      "startTime": "2026-12-24T08:54:27.349Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -905,7 +905,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -915,12 +915,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2319,
+                      "duration": 1121,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:08.063Z",
+                      "startTime": "2026-12-24T08:54:28.562Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -939,7 +939,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -949,12 +949,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2275,
+                      "duration": 1105,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:10.394Z",
+                      "startTime": "2026-12-24T08:54:29.686Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -973,7 +973,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -983,12 +983,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2268,
+                      "duration": 642,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:12.679Z",
+                      "startTime": "2026-12-24T08:54:30.794Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1007,7 +1007,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1017,12 +1017,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3375,
+                      "duration": 1073,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:14.957Z",
+                      "startTime": "2026-12-24T08:54:31.438Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1049,7 +1049,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1059,12 +1059,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1036,
+                      "duration": 321,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:18.345Z",
+                      "startTime": "2026-12-24T08:54:32.514Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1083,7 +1083,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1093,12 +1093,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1108,
+                      "duration": 322,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:19.390Z",
+                      "startTime": "2026-12-24T08:54:32.837Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1117,7 +1117,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1127,12 +1127,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2448,
+                      "duration": 533,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:20.507Z",
+                      "startTime": "2026-12-24T08:54:33.161Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1159,7 +1159,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1169,12 +1169,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1651,
+                      "duration": 430,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:22.968Z",
+                      "startTime": "2026-12-24T08:54:33.696Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1201,7 +1201,7 @@
         {
           "title": "ESG Goals Page",
           "file": "esg-goals.spec.ts",
-          "line": 31,
+          "line": 19,
           "column": 6,
           "specs": [
             {
@@ -1210,7 +1210,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1220,12 +1220,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2846,
+                      "duration": 2944,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:24.643Z",
+                      "startTime": "2026-12-24T08:54:34.134Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1235,7 +1235,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-bc92dd51bd2d15a0ffbd",
               "file": "esg-goals.spec.ts",
-              "line": 45,
+              "line": 33,
               "column": 3
             },
             {
@@ -1244,7 +1244,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1254,12 +1254,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3899,
+                      "duration": 3617,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:32.773Z",
+                      "startTime": "2026-12-24T08:54:37.643Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1269,7 +1269,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-b45b3c76c3b9a98ba982",
               "file": "esg-goals.spec.ts",
-              "line": 67,
+              "line": 55,
               "column": 3
             },
             {
@@ -1278,7 +1278,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1288,12 +1288,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3831,
+                      "duration": 3885,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:36.688Z",
+                      "startTime": "2026-12-24T08:54:41.262Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1303,7 +1303,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-177a566136a4df6dd21e",
               "file": "esg-goals.spec.ts",
-              "line": 78,
+              "line": 66,
               "column": 3
             },
             {
@@ -1312,7 +1312,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1322,12 +1322,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2860,
+                      "duration": 2625,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:40.534Z",
+                      "startTime": "2026-12-24T08:54:45.150Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1337,7 +1337,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-416f4ffa3cba86306a80",
               "file": "esg-goals.spec.ts",
-              "line": 89,
+              "line": 77,
               "column": 3
             },
             {
@@ -1346,7 +1346,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1356,12 +1356,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2869,
+                      "duration": 2902,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:43.416Z",
+                      "startTime": "2026-12-24T08:54:47.778Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1371,7 +1371,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-f9c6824106c6c27c0343",
               "file": "esg-goals.spec.ts",
-              "line": 98,
+              "line": 86,
               "column": 3
             },
             {
@@ -1380,7 +1380,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1390,12 +1390,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4509,
+                      "duration": 4187,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:46.300Z",
+                      "startTime": "2026-12-24T08:54:50.681Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1405,7 +1405,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-7271c66868cc92005d3e",
               "file": "esg-goals.spec.ts",
-              "line": 107,
+              "line": 95,
               "column": 3
             },
             {
@@ -1414,7 +1414,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1424,12 +1424,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2813,
+                      "duration": 2625,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:50.820Z",
+                      "startTime": "2026-12-24T08:54:54.870Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1439,7 +1439,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-cde9fff59bb90d6d273a",
               "file": "esg-goals.spec.ts",
-              "line": 130,
+              "line": 118,
               "column": 3
             },
             {
@@ -1448,7 +1448,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1458,7 +1458,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3854,
+                      "duration": 3623,
                       "errors": [],
                       "stdout": [
                         {
@@ -1467,7 +1467,7 @@
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:53.649Z",
+                      "startTime": "2026-12-24T08:54:57.497Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1477,7 +1477,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-17d8239a2af29593113d",
               "file": "esg-goals.spec.ts",
-              "line": 141,
+              "line": 129,
               "column": 3
             },
             {
@@ -1486,7 +1486,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1496,7 +1496,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3870,
+                      "duration": 3613,
                       "errors": [],
                       "stdout": [
                         {
@@ -1505,7 +1505,7 @@
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:50:57.518Z",
+                      "startTime": "2026-12-24T08:55:01.122Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1515,7 +1515,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-b1c1228fc014f0984e41",
               "file": "esg-goals.spec.ts",
-              "line": 154,
+              "line": 142,
               "column": 3
             }
           ]
@@ -1523,7 +1523,7 @@
         {
           "title": "ESG Goals - Create Flow",
           "file": "esg-goals.spec.ts",
-          "line": 172,
+          "line": 160,
           "column": 6,
           "specs": [
             {
@@ -1532,7 +1532,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1542,7 +1542,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7268,
+                      "duration": 7052,
                       "errors": [],
                       "stdout": [
                         {
@@ -1551,7 +1551,7 @@
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:51:01.723Z",
+                      "startTime": "2026-12-24T08:55:04.770Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1561,7 +1561,7 @@
               ],
               "id": "c116601c8ab1eb868bf6-4631d8cb87da5ae49aa5",
               "file": "esg-goals.spec.ts",
-              "line": 186,
+              "line": 174,
               "column": 3
             }
           ]
@@ -1578,7 +1578,7 @@
         {
           "title": "Complete ESG Workflow - Full User Journey",
           "file": "full-workflow.spec.ts",
-          "line": 139,
+          "line": 125,
           "column": 6,
           "specs": [
             {
@@ -1587,7 +1587,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1597,12 +1597,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5036,
+                      "duration": 603,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:51:14.608Z",
+                      "startTime": "2026-12-24T08:55:12.434Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1612,7 +1612,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-c11dd129a2a6e3ecc6a3",
               "file": "full-workflow.spec.ts",
-              "line": 152,
+              "line": 138,
               "column": 3
             },
             {
@@ -1621,7 +1621,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1631,7 +1631,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 25367,
+                      "duration": 25474,
                       "errors": [],
                       "stdout": [
                         {
@@ -1646,7 +1646,7 @@
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:51:19.859Z",
+                      "startTime": "2026-12-24T08:55:13.086Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1656,7 +1656,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-83f42ded39bc33c775ca",
               "file": "full-workflow.spec.ts",
-              "line": 178,
+              "line": 164,
               "column": 3
             },
             {
@@ -1665,7 +1665,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1675,12 +1675,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9406,
+                      "duration": 9244,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:51:45.242Z",
+                      "startTime": "2026-12-24T08:55:38.563Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1690,7 +1690,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-44c8154081b38ff989ae",
               "file": "full-workflow.spec.ts",
-              "line": 225,
+              "line": 211,
               "column": 3
             },
             {
@@ -1699,7 +1699,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1709,12 +1709,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 11640,
+                      "duration": 11120,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:51:54.655Z",
+                      "startTime": "2026-12-24T08:55:47.808Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1724,7 +1724,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-82d831f1e77564fc9325",
               "file": "full-workflow.spec.ts",
-              "line": 268,
+              "line": 254,
               "column": 3
             },
             {
@@ -1733,7 +1733,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1743,16 +1743,16 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 10258,
+                      "duration": 10006,
                       "errors": [],
                       "stdout": [
                         {
-                          "text": "Calculator modal not found - may require project selection\n"
+                          "text": "Calculator modal is visible\n"
                         }
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:06.305Z",
+                      "startTime": "2026-12-24T08:55:58.931Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1762,7 +1762,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-46df21ad51d06e67b098",
               "file": "full-workflow.spec.ts",
-              "line": 323,
+              "line": 309,
               "column": 3
             },
             {
@@ -1771,7 +1771,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1781,12 +1781,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5324,
+                      "duration": 4722,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:16.576Z",
+                      "startTime": "2026-12-24T08:56:08.939Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1796,7 +1796,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-d59292e40597c3bb26d9",
               "file": "full-workflow.spec.ts",
-              "line": 361,
+              "line": 347,
               "column": 3
             },
             {
@@ -1805,7 +1805,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1815,19 +1815,19 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 17131,
+                      "duration": 17277,
                       "errors": [],
                       "stdout": [
                         {
                           "text": "Found 110 UI elements on dashboard page\n"
                         },
                         {
-                          "text": "Found 204 UI elements on projects page\n"
+                          "text": "Found 240 UI elements on projects page\n"
                         }
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:21.909Z",
+                      "startTime": "2026-12-24T08:56:13.663Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1837,7 +1837,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-0d7c171be13b81b8e00c",
               "file": "full-workflow.spec.ts",
-              "line": 391,
+              "line": 377,
               "column": 3
             },
             {
@@ -1846,7 +1846,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1856,12 +1856,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 18,
+                      "duration": 3,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:39.054Z",
+                      "startTime": "2026-12-24T08:56:30.942Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1871,7 +1871,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-6d4c692daab87f8dc47f",
               "file": "full-workflow.spec.ts",
-              "line": 425,
+              "line": 411,
               "column": 3
             }
           ]
@@ -1879,7 +1879,7 @@
         {
           "title": "GHG Calculation Workflow",
           "file": "full-workflow.spec.ts",
-          "line": 453,
+          "line": 439,
           "column": 6,
           "specs": [
             {
@@ -1888,7 +1888,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1898,12 +1898,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9135,
+                      "duration": 3942,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:39.298Z",
+                      "startTime": "2026-12-24T08:56:30.990Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1913,7 +1913,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-f1c1d7ab77b6218b35ec",
               "file": "full-workflow.spec.ts",
-              "line": 459,
+              "line": 445,
               "column": 3
             },
             {
@@ -1922,7 +1922,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1932,12 +1932,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7507,
+                      "duration": 2683,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:48.444Z",
+                      "startTime": "2026-12-24T08:56:34.935Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1947,7 +1947,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-f840c7f9b5b5139084f4",
               "file": "full-workflow.spec.ts",
-              "line": 490,
+              "line": 476,
               "column": 3
             },
             {
@@ -1956,7 +1956,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -1966,12 +1966,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7548,
+                      "duration": 2631,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:52:55.962Z",
+                      "startTime": "2026-12-24T08:56:37.620Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -1981,7 +1981,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-b3bebc5347120d02ad85",
               "file": "full-workflow.spec.ts",
-              "line": 506,
+              "line": 492,
               "column": 3
             }
           ]
@@ -1989,7 +1989,7 @@
         {
           "title": "Reporting Standards Workflow",
           "file": "full-workflow.spec.ts",
-          "line": 523,
+          "line": 509,
           "column": 6,
           "specs": [
             {
@@ -1998,7 +1998,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2008,12 +2008,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7680,
+                      "duration": 2746,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:03.520Z",
+                      "startTime": "2026-12-24T08:56:40.253Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2023,7 +2023,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-f831af78515cf599f59f",
               "file": "full-workflow.spec.ts",
-              "line": 528,
+              "line": 514,
               "column": 3
             },
             {
@@ -2032,7 +2032,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2042,12 +2042,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7853,
+                      "duration": 2691,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:11.209Z",
+                      "startTime": "2026-12-24T08:56:43.001Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2057,7 +2057,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-98df435d87acc0b63eb2",
               "file": "full-workflow.spec.ts",
-              "line": 544,
+              "line": 530,
               "column": 3
             },
             {
@@ -2066,7 +2066,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2076,12 +2076,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7653,
+                      "duration": 2757,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:19.075Z",
+                      "startTime": "2026-12-24T08:56:45.694Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2091,7 +2091,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-18acbe1adda6f68079f5",
               "file": "full-workflow.spec.ts",
-              "line": 557,
+              "line": 543,
               "column": 3
             }
           ]
@@ -2099,7 +2099,7 @@
         {
           "title": "Data Export Workflow",
           "file": "full-workflow.spec.ts",
-          "line": 571,
+          "line": 557,
           "column": 6,
           "specs": [
             {
@@ -2108,7 +2108,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2118,12 +2118,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 17538,
+                      "duration": 12639,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:26.741Z",
+                      "startTime": "2026-12-24T08:56:48.453Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2133,7 +2133,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-e75b70fae3d4a16cee8d",
               "file": "full-workflow.spec.ts",
-              "line": 576,
+              "line": 562,
               "column": 3
             },
             {
@@ -2142,7 +2142,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2152,12 +2152,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7580,
+                      "duration": 2721,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:44.289Z",
+                      "startTime": "2026-12-24T08:57:01.095Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2167,7 +2167,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-0dd511dc6228950a84ee",
               "file": "full-workflow.spec.ts",
-              "line": 596,
+              "line": 582,
               "column": 3
             }
           ]
@@ -2175,7 +2175,7 @@
         {
           "title": "Error Handling",
           "file": "full-workflow.spec.ts",
-          "line": 615,
+          "line": 601,
           "column": 6,
           "specs": [
             {
@@ -2184,7 +2184,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2194,12 +2194,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5651,
+                      "duration": 3518,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:51.886Z",
+                      "startTime": "2026-12-24T08:57:03.818Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2209,7 +2209,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-a418b6f0bd3607f9aa60",
               "file": "full-workflow.spec.ts",
-              "line": 616,
+              "line": 602,
               "column": 3
             },
             {
@@ -2218,7 +2218,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2228,12 +2228,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9379,
+                      "duration": 4711,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:53:57.550Z",
+                      "startTime": "2026-12-24T08:57:07.338Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2243,7 +2243,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-d136a17e4710e4f40a58",
               "file": "full-workflow.spec.ts",
-              "line": 634,
+              "line": 619,
               "column": 3
             }
           ]
@@ -2251,7 +2251,7 @@
         {
           "title": "Performance",
           "file": "full-workflow.spec.ts",
-          "line": 660,
+          "line": 645,
           "column": 6,
           "specs": [
             {
@@ -2260,7 +2260,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2270,16 +2270,16 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6833,
+                      "duration": 1521,
                       "errors": [],
                       "stdout": [
                         {
-                          "text": "Dashboard load time: 1156ms\n"
+                          "text": "Dashboard load time: 944ms\n"
                         }
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:54:06.940Z",
+                      "startTime": "2026-12-24T08:57:12.051Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2289,7 +2289,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-0f53fea0002817376ddc",
               "file": "full-workflow.spec.ts",
-              "line": 661,
+              "line": 646,
               "column": 3
             },
             {
@@ -2298,7 +2298,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2308,16 +2308,16 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6734,
+                      "duration": 1049,
                       "errors": [],
                       "stdout": [
                         {
-                          "text": "Projects load time: 1224ms\n"
+                          "text": "Projects load time: 437ms\n"
                         }
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:54:13.804Z",
+                      "startTime": "2026-12-24T08:57:13.574Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2327,7 +2327,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-2308df60864580230e2a",
               "file": "full-workflow.spec.ts",
-              "line": 673,
+              "line": 658,
               "column": 3
             },
             {
@@ -2336,7 +2336,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2346,16 +2346,16 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6467,
+                      "duration": 1112,
                       "errors": [],
                       "stdout": [
                         {
-                          "text": "Activities load time: 1023ms\n"
+                          "text": "Activities load time: 451ms\n"
                         }
                       ],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:54:20.551Z",
+                      "startTime": "2026-12-24T08:57:14.625Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2365,7 +2365,7 @@
               ],
               "id": "e3dd53e1c8f35c7597d6-6ce8715581da84c37c69",
               "file": "full-workflow.spec.ts",
-              "line": 685,
+              "line": 670,
               "column": 3
             }
           ]
@@ -2401,12 +2401,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 143810,
+                      "duration": 64339,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:54:27.297Z",
+                      "startTime": "2026-12-24T08:57:15.777Z",
                       "annotations": [],
                       "attachments": [
                         {
@@ -2448,7 +2448,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2458,12 +2458,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4672,
+                      "duration": 2121,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:56:51.136Z",
+                      "startTime": "2026-12-24T08:58:20.126Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2471,7 +2471,7 @@
                   "status": "expected"
                 },
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "mobile",
@@ -2481,12 +2481,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5503,
+                      "duration": 2078,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:36.346Z",
+                      "startTime": "2026-12-24T09:03:12.685Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2505,7 +2505,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -2515,12 +2515,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4812,
+                      "duration": 3215,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:56:55.818Z",
+                      "startTime": "2026-12-24T08:58:22.249Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2528,7 +2528,7 @@
                   "status": "expected"
                 },
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "mobile",
@@ -2538,12 +2538,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4905,
+                      "duration": 3444,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:42.954Z",
+                      "startTime": "2026-12-24T09:03:14.991Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -2570,7 +2570,7 @@
         {
           "title": "UX/UI screenshot tour",
           "file": "screenshots.spec.ts",
-          "line": 73,
+          "line": 81,
           "column": 6,
           "specs": [
             {
@@ -2579,13 +2579,13 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
                         "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                        "line": 73,
+                        "line": 81,
                         "column": 6
                       }
                     }
@@ -2598,18 +2598,18 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3313,
+                      "duration": 8557,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:57:00.659Z",
+                      "startTime": "2026-12-24T08:58:25.470Z",
                       "annotations": [
                         {
                           "type": "serial",
                           "location": {
                             "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                            "line": 73,
+                            "line": 81,
                             "column": 6
                           }
                         }
@@ -2620,13 +2620,13 @@
                   "status": "expected"
                 },
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
                         "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                        "line": 73,
+                        "line": 81,
                         "column": 6
                       }
                     }
@@ -2639,18 +2639,18 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2354,
+                      "duration": 8399,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:47.886Z",
+                      "startTime": "2026-12-24T09:03:18.443Z",
                       "annotations": [
                         {
                           "type": "serial",
                           "location": {
                             "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                            "line": 73,
+                            "line": 81,
                             "column": 6
                           }
                         }
@@ -2663,7 +2663,7 @@
               ],
               "id": "677a4938ef65bfc6a6e5-4a214411ecd48f1bba91",
               "file": "screenshots.spec.ts",
-              "line": 76,
+              "line": 84,
               "column": 3
             },
             {
@@ -2678,7 +2678,7 @@
                       "type": "serial",
                       "location": {
                         "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                        "line": 73,
+                        "line": 81,
                         "column": 6
                       }
                     }
@@ -2691,7 +2691,7 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 44419,
+                      "duration": 26134,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
@@ -2699,116 +2699,116 @@
                       "steps": [
                         {
                           "title": "/dashboard (Home)",
-                          "duration": 2787
+                          "duration": 1568
                         },
                         {
                           "title": "/projects (Measure)",
-                          "duration": 1741
+                          "duration": 1115
                         },
                         {
                           "title": "/activities (Measure)",
-                          "duration": 1804
+                          "duration": 1021
                         },
                         {
                           "title": "/emission-factors (Measure)",
-                          "duration": 1563
+                          "duration": 935
                         },
                         {
                           "title": "/calculations (Calculate)",
-                          "duration": 2246
+                          "duration": 1058
                         },
                         {
                           "title": "/calculations/air-quality (Calculate)",
-                          "duration": 1595
+                          "duration": 966
                         },
                         {
                           "title": "/reports (Report)",
-                          "duration": 2328
+                          "duration": 1254
                         },
                         {
                           "title": "/goals (Report)",
-                          "duration": 1514
+                          "duration": 968
                         },
                         {
                           "title": "/signatures (Report)",
-                          "duration": 1412
+                          "duration": 928
                         },
                         {
                           "title": "/analytics (Insights)",
-                          "duration": 1655
+                          "duration": 1062
                         },
                         {
                           "title": "/connect (Connect)",
-                          "duration": 1420
+                          "duration": 941
                         },
                         {
                           "title": "/import (Connect)",
-                          "duration": 1317
+                          "duration": 930
                         },
                         {
                           "title": "/export (Connect)",
-                          "duration": 1541
+                          "duration": 955
                         },
                         {
                           "title": "/settings (Account)",
-                          "duration": 1469
+                          "duration": 931
                         },
                         {
                           "title": "/audit-log (Account)",
-                          "duration": 1263
+                          "duration": 695
                         },
                         {
                           "title": "/security (Account)",
-                          "duration": 1612
+                          "duration": 951
                         },
                         {
                           "title": "/help (Account)",
-                          "duration": 1394
+                          "duration": 682
                         },
                         {
                           "title": "/admin/overview (Account)",
-                          "duration": 1679
+                          "duration": 950
                         },
                         {
                           "title": "/admin/appearance (Account)",
-                          "duration": 1554
+                          "duration": 942
                         },
                         {
                           "title": "/admin/database (Account)",
-                          "duration": 1482
+                          "duration": 952
                         },
                         {
                           "title": "/admin/llm (Account)",
-                          "duration": 1396
+                          "duration": 932
                         },
                         {
                           "title": "/admin/cache (Account)",
-                          "duration": 1470
+                          "duration": 946
                         },
                         {
                           "title": "/admin/security (Account)",
-                          "duration": 1582
+                          "duration": 957
                         },
                         {
                           "title": "/admin/users (Account)",
-                          "duration": 1629
+                          "duration": 969
                         },
                         {
                           "title": "/admin/audit (Account)",
-                          "duration": 1607
+                          "duration": 972
                         },
                         {
                           "title": "/settings/appearance (Account)",
-                          "duration": 1560
+                          "duration": 945
                         }
                       ],
-                      "startTime": "2026-12-17T05:57:03.981Z",
+                      "startTime": "2026-12-24T08:58:34.029Z",
                       "annotations": [
                         {
                           "type": "serial",
                           "location": {
                             "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                            "line": 73,
+                            "line": 81,
                             "column": 6
                           }
                         }
@@ -2825,7 +2825,7 @@
                       "type": "serial",
                       "location": {
                         "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                        "line": 73,
+                        "line": 81,
                         "column": 6
                       }
                     }
@@ -2838,7 +2838,7 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 45908,
+                      "duration": 26808,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
@@ -2846,116 +2846,116 @@
                       "steps": [
                         {
                           "title": "/dashboard (Home)",
-                          "duration": 2625
+                          "duration": 1530
                         },
                         {
                           "title": "/projects (Measure)",
-                          "duration": 1855
+                          "duration": 1091
                         },
                         {
                           "title": "/activities (Measure)",
-                          "duration": 1992
+                          "duration": 1033
                         },
                         {
                           "title": "/emission-factors (Measure)",
-                          "duration": 1600
+                          "duration": 971
                         },
                         {
                           "title": "/calculations (Calculate)",
-                          "duration": 1832
+                          "duration": 1077
                         },
                         {
                           "title": "/calculations/air-quality (Calculate)",
-                          "duration": 1708
+                          "duration": 993
                         },
                         {
                           "title": "/reports (Report)",
-                          "duration": 1819
+                          "duration": 1165
                         },
                         {
                           "title": "/goals (Report)",
-                          "duration": 1740
+                          "duration": 1002
                         },
                         {
                           "title": "/signatures (Report)",
-                          "duration": 1604
+                          "duration": 718
                         },
                         {
                           "title": "/analytics (Insights)",
-                          "duration": 1807
+                          "duration": 1137
                         },
                         {
                           "title": "/connect (Connect)",
-                          "duration": 1554
+                          "duration": 724
                         },
                         {
                           "title": "/import (Connect)",
-                          "duration": 1520
+                          "duration": 958
                         },
                         {
                           "title": "/export (Connect)",
-                          "duration": 1827
+                          "duration": 1029
                         },
                         {
                           "title": "/settings (Account)",
-                          "duration": 1559
+                          "duration": 1003
                         },
                         {
                           "title": "/audit-log (Account)",
-                          "duration": 1490
+                          "duration": 979
                         },
                         {
                           "title": "/security (Account)",
-                          "duration": 1809
+                          "duration": 990
                         },
                         {
                           "title": "/help (Account)",
-                          "duration": 1532
+                          "duration": 966
                         },
                         {
                           "title": "/admin/overview (Account)",
-                          "duration": 1558
+                          "duration": 966
                         },
                         {
                           "title": "/admin/appearance (Account)",
-                          "duration": 1569
+                          "duration": 996
                         },
                         {
                           "title": "/admin/database (Account)",
-                          "duration": 1543
+                          "duration": 990
                         },
                         {
                           "title": "/admin/llm (Account)",
-                          "duration": 1531
+                          "duration": 970
                         },
                         {
                           "title": "/admin/cache (Account)",
-                          "duration": 1568
+                          "duration": 978
                         },
                         {
                           "title": "/admin/security (Account)",
-                          "duration": 1474
+                          "duration": 967
                         },
                         {
                           "title": "/admin/users (Account)",
-                          "duration": 1609
+                          "duration": 971
                         },
                         {
                           "title": "/admin/audit (Account)",
-                          "duration": 1664
+                          "duration": 986
                         },
                         {
                           "title": "/settings/appearance (Account)",
-                          "duration": 1700
+                          "duration": 970
                         }
                       ],
-                      "startTime": "2026-12-17T06:03:50.249Z",
+                      "startTime": "2026-12-24T09:03:26.845Z",
                       "annotations": [
                         {
                           "type": "serial",
                           "location": {
                             "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                            "line": 73,
+                            "line": 81,
                             "column": 6
                           }
                         }
@@ -2968,7 +2968,7 @@
               ],
               "id": "677a4938ef65bfc6a6e5-e57a54bbe1cc4c6c03a3",
               "file": "screenshots.spec.ts",
-              "line": 88,
+              "line": 96,
               "column": 3
             },
             {
@@ -2977,13 +2977,13 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 120000,
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
                         "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                        "line": 73,
+                        "line": 81,
                         "column": 6
                       }
                     }
@@ -2996,18 +2996,18 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5973,
+                      "duration": 11219,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:57:48.412Z",
+                      "startTime": "2026-12-24T08:59:00.166Z",
                       "annotations": [
                         {
                           "type": "serial",
                           "location": {
                             "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                            "line": 73,
+                            "line": 81,
                             "column": 6
                           }
                         }
@@ -3018,13 +3018,13 @@
                   "status": "expected"
                 },
                 {
-                  "timeout": 60000,
+                  "timeout": 120000,
                   "annotations": [
                     {
                       "type": "serial",
                       "location": {
                         "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                        "line": 73,
+                        "line": 81,
                         "column": 6
                       }
                     }
@@ -3037,18 +3037,18 @@
                       "workerIndex": 1,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6332,
+                      "duration": 11329,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:04:36.174Z",
+                      "startTime": "2026-12-24T09:03:53.656Z",
                       "annotations": [
                         {
                           "type": "serial",
                           "location": {
                             "file": "C:\\Users\\chira\\Documents\\visualstudiocode\\SideProjects\\ESG-Reporting-Programme\\esg-reporting-app\\e2e\\screenshots.spec.ts",
-                            "line": 73,
+                            "line": 81,
                             "column": 6
                           }
                         }
@@ -3061,7 +3061,7 @@
               ],
               "id": "677a4938ef65bfc6a6e5-131a77fffd74eb84802a",
               "file": "screenshots.spec.ts",
-              "line": 105,
+              "line": 113,
               "column": 3
             }
           ]
@@ -3087,7 +3087,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3097,12 +3097,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2914,
+                      "duration": 1156,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:57:54.421Z",
+                      "startTime": "2026-12-24T08:59:11.393Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3121,7 +3121,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3131,12 +3131,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4800,
+                      "duration": 3705,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:57:57.347Z",
+                      "startTime": "2026-12-24T08:59:12.552Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3155,7 +3155,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3165,12 +3165,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2392,
+                      "duration": 1557,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:02.158Z",
+                      "startTime": "2026-12-24T08:59:16.259Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3189,7 +3189,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3199,12 +3199,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2972,
+                      "duration": 1863,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:04.560Z",
+                      "startTime": "2026-12-24T08:59:17.818Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3231,7 +3231,7 @@
         {
           "title": "Sugar Factory — Authentication",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 64,
+          "line": 55,
           "column": 6,
           "specs": [
             {
@@ -3240,7 +3240,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3250,12 +3250,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4508,
+                      "duration": 836,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:07.589Z",
+                      "startTime": "2026-12-24T08:59:19.691Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3265,7 +3265,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-7c3ce2ba2f0c7c468078",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 65,
+              "line": 56,
               "column": 3
             },
             {
@@ -3274,7 +3274,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3284,12 +3284,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4540,
+                      "duration": 823,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:12.113Z",
+                      "startTime": "2026-12-24T08:59:20.530Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3299,7 +3299,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-860dc0bf43ec746518ef",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 70,
+              "line": 61,
               "column": 3
             },
             {
@@ -3308,7 +3308,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3318,12 +3318,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4442,
+                      "duration": 910,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:16.669Z",
+                      "startTime": "2026-12-24T08:59:21.355Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3333,7 +3333,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-e025c84ca18af4eab8b2",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 75,
+              "line": 66,
               "column": 3
             },
             {
@@ -3342,7 +3342,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3352,12 +3352,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5070,
+                      "duration": 40743,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:21.119Z",
+                      "startTime": "2026-12-24T08:59:22.267Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3367,7 +3367,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-f67b3b77d75cccffc2d0",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 80,
+              "line": 71,
               "column": 3
             }
           ]
@@ -3375,7 +3375,7 @@
         {
           "title": "Sugar Factory — Dashboard",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 89,
+          "line": 80,
           "column": 6,
           "specs": [
             {
@@ -3384,7 +3384,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3394,12 +3394,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5436,
+                      "duration": 1862,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:26.199Z",
+                      "startTime": "2026-12-24T09:00:03.014Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3409,7 +3409,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-18bebee4f1a8ec5cd072",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 94,
+              "line": 85,
               "column": 3
             },
             {
@@ -3418,7 +3418,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3428,12 +3428,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5355,
+                      "duration": 2006,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:31.644Z",
+                      "startTime": "2026-12-24T09:00:04.878Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3443,7 +3443,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-1a4b7c5cd5277a85534a",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 105,
+              "line": 96,
               "column": 3
             }
           ]
@@ -3451,7 +3451,7 @@
         {
           "title": "Sugar Factory — Projects",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 123,
+          "line": 114,
           "column": 6,
           "specs": [
             {
@@ -3460,7 +3460,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3470,12 +3470,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7595,
+                      "duration": 3798,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:37.009Z",
+                      "startTime": "2026-12-24T09:00:06.886Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3485,7 +3485,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-ac15211c63abab30e658",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 128,
+              "line": 119,
               "column": 3
             },
             {
@@ -3494,7 +3494,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3504,12 +3504,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7744,
+                      "duration": 3547,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:44.614Z",
+                      "startTime": "2026-12-24T09:00:10.687Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3519,7 +3519,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-69193035453f7523cb07",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 139,
+              "line": 130,
               "column": 3
             }
           ]
@@ -3527,7 +3527,7 @@
         {
           "title": "Sugar Factory — Activities",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 162,
+          "line": 153,
           "column": 6,
           "specs": [
             {
@@ -3536,7 +3536,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3546,12 +3546,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7700,
+                      "duration": 3791,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:58:52.369Z",
+                      "startTime": "2026-12-24T09:00:14.236Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3561,7 +3561,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-88dd71ad8182eb966f35",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 167,
+              "line": 158,
               "column": 3
             },
             {
@@ -3570,7 +3570,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3580,12 +3580,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8433,
+                      "duration": 4711,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:00.082Z",
+                      "startTime": "2026-12-24T09:00:18.029Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3595,7 +3595,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-0b349fedb15803bf5303",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 176,
+              "line": 167,
               "column": 3
             }
           ]
@@ -3603,7 +3603,7 @@
         {
           "title": "Sugar Factory — Calculations",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 192,
+          "line": 183,
           "column": 6,
           "specs": [
             {
@@ -3612,7 +3612,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3622,12 +3622,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7777,
+                      "duration": 3811,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:08.527Z",
+                      "startTime": "2026-12-24T09:00:22.742Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3637,7 +3637,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-37769bd8e812277527f4",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 197,
+              "line": 188,
               "column": 3
             },
             {
@@ -3646,7 +3646,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3656,12 +3656,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8916,
+                      "duration": 4787,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:16.314Z",
+                      "startTime": "2026-12-24T09:00:26.556Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3671,7 +3671,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-58d66f05a01207294fb7",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 206,
+              "line": 197,
               "column": 3
             }
           ]
@@ -3679,7 +3679,7 @@
         {
           "title": "Sugar Factory — Analytics",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 222,
+          "line": 213,
           "column": 6,
           "specs": [
             {
@@ -3688,7 +3688,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3698,12 +3698,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8341,
+                      "duration": 4826,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:25.261Z",
+                      "startTime": "2026-12-24T09:00:31.345Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3713,7 +3713,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-6e49e3890e0519acd939",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 227,
+              "line": 218,
               "column": 3
             },
             {
@@ -3722,7 +3722,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3732,12 +3732,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8509,
+                      "duration": 4799,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:33.614Z",
+                      "startTime": "2026-12-24T09:00:36.173Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3747,7 +3747,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-4fa5d1952ea0ced599cd",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 236,
+              "line": 227,
               "column": 3
             },
             {
@@ -3756,7 +3756,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3766,12 +3766,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 10892,
+                      "duration": 6853,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:42.135Z",
+                      "startTime": "2026-12-24T09:00:40.974Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3781,7 +3781,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-e202804e3f65b16ff379",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 250,
+              "line": 241,
               "column": 3
             },
             {
@@ -3790,7 +3790,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3800,12 +3800,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7251,
+                      "duration": 3858,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T05:59:53.038Z",
+                      "startTime": "2026-12-24T09:00:47.830Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3815,7 +3815,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-8bac33cbbe709db8094a",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 283,
+              "line": 274,
               "column": 3
             }
           ]
@@ -3823,7 +3823,7 @@
         {
           "title": "Sugar Factory — Reports",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 298,
+          "line": 289,
           "column": 6,
           "specs": [
             {
@@ -3832,7 +3832,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3842,12 +3842,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7516,
+                      "duration": 3703,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:00.299Z",
+                      "startTime": "2026-12-24T09:00:51.690Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3857,7 +3857,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-834d376b10011815d28b",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 303,
+              "line": 294,
               "column": 3
             },
             {
@@ -3866,7 +3866,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3876,12 +3876,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7274,
+                      "duration": 3747,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:07.827Z",
+                      "startTime": "2026-12-24T09:00:55.395Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3891,7 +3891,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-d723e7cde31b7f0c1fa6",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 312,
+              "line": 303,
               "column": 3
             },
             {
@@ -3900,7 +3900,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3910,12 +3910,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8295,
+                      "duration": 4797,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:15.115Z",
+                      "startTime": "2026-12-24T09:00:59.145Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3925,7 +3925,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-6baec82d725cba37f8f7",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 324,
+              "line": 315,
               "column": 3
             }
           ]
@@ -3933,7 +3933,7 @@
         {
           "title": "Sugar Factory — ESG Goals",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 340,
+          "line": 331,
           "column": 6,
           "specs": [
             {
@@ -3942,7 +3942,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3952,12 +3952,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7486,
+                      "duration": 3846,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:23.421Z",
+                      "startTime": "2026-12-24T09:01:03.944Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -3967,7 +3967,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-727c03eac111d59bcbfb",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 345,
+              "line": 336,
               "column": 3
             },
             {
@@ -3976,7 +3976,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -3986,12 +3986,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8679,
+                      "duration": 4861,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:30.916Z",
+                      "startTime": "2026-12-24T09:01:07.792Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4001,7 +4001,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-a51e1f9f6690687d428a",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 354,
+              "line": 345,
               "column": 3
             },
             {
@@ -4010,7 +4010,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4020,12 +4020,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8021,
+                      "duration": 4714,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:39.606Z",
+                      "startTime": "2026-12-24T09:01:12.655Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4035,7 +4035,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-dfd73bb29e32435788a6",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 366,
+              "line": 357,
               "column": 3
             },
             {
@@ -4044,7 +4044,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4054,12 +4054,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7349,
+                      "duration": 3732,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:47.651Z",
+                      "startTime": "2026-12-24T09:01:17.371Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4069,7 +4069,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-651ad509e5b17feb275c",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 379,
+              "line": 370,
               "column": 3
             }
           ]
@@ -4077,7 +4077,7 @@
         {
           "title": "Sugar Factory — Emission Factors",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 394,
+          "line": 385,
           "column": 6,
           "specs": [
             {
@@ -4086,7 +4086,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4096,12 +4096,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7205,
+                      "duration": 3665,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:00:55.013Z",
+                      "startTime": "2026-12-24T09:01:21.105Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4111,7 +4111,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-4ea50e9612d018974fa3",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 399,
+              "line": 390,
               "column": 3
             }
           ]
@@ -4119,7 +4119,7 @@
         {
           "title": "Sugar Factory — Audit Log",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 412,
+          "line": 403,
           "column": 6,
           "specs": [
             {
@@ -4128,7 +4128,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4138,12 +4138,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7067,
+                      "duration": 3731,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:01:02.228Z",
+                      "startTime": "2026-12-24T09:01:24.773Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4153,7 +4153,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-a9775ef1147133fb4dbb",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 417,
+              "line": 408,
               "column": 3
             },
             {
@@ -4162,7 +4162,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4172,12 +4172,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 8172,
+                      "duration": 4692,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:01:09.307Z",
+                      "startTime": "2026-12-24T09:01:28.507Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4187,7 +4187,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-88a5ea3110ec0417f0d7",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 426,
+              "line": 417,
               "column": 3
             }
           ]
@@ -4195,7 +4195,7 @@
         {
           "title": "Sugar Factory — Settings",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 442,
+          "line": 433,
           "column": 6,
           "specs": [
             {
@@ -4204,7 +4204,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4214,12 +4214,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7316,
+                      "duration": 3684,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:01:17.491Z",
+                      "startTime": "2026-12-24T09:01:33.201Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4229,7 +4229,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-ef6a3356fe75619756d6",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 447,
+              "line": 438,
               "column": 3
             }
           ]
@@ -4237,7 +4237,7 @@
         {
           "title": "Sugar Factory — Complete Workflow",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 460,
+          "line": 451,
           "column": 6,
           "specs": [
             {
@@ -4256,12 +4256,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 30840,
+                      "duration": 27999,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:01:24.818Z",
+                      "startTime": "2026-12-24T09:01:36.887Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4271,7 +4271,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-aacc8edfd08cd326a9d3",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 461,
+              "line": 452,
               "column": 3
             }
           ]
@@ -4279,7 +4279,7 @@
         {
           "title": "Sugar Factory — Responsive Design",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 535,
+          "line": 526,
           "column": 6,
           "specs": [
             {
@@ -4288,7 +4288,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4298,12 +4298,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7132,
+                      "duration": 3835,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:01:55.665Z",
+                      "startTime": "2026-12-24T09:02:04.889Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4313,7 +4313,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-de90a484b8d32c538182",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 540,
+              "line": 531,
               "column": 3
             },
             {
@@ -4322,7 +4322,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4332,12 +4332,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7143,
+                      "duration": 3837,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:02.806Z",
+                      "startTime": "2026-12-24T09:02:08.725Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4347,7 +4347,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-e1472ec92504be1c8617",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 550,
+              "line": 541,
               "column": 3
             }
           ]
@@ -4355,7 +4355,7 @@
         {
           "title": "Sugar Factory — Role-Based Access",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 564,
+          "line": 555,
           "column": 6,
           "specs": [
             {
@@ -4364,7 +4364,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4374,12 +4374,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7029,
+                      "duration": 3823,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:09.961Z",
+                      "startTime": "2026-12-24T09:02:12.564Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4389,7 +4389,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-0c3ef7cfb9d170ca6e32",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 565,
+              "line": 556,
               "column": 3
             },
             {
@@ -4398,7 +4398,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4408,12 +4408,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9856,
+                      "duration": 6591,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:16.998Z",
+                      "startTime": "2026-12-24T09:02:16.389Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4423,7 +4423,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-0c013745c2f38b85afeb",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 577,
+              "line": 568,
               "column": 3
             }
           ]
@@ -4431,7 +4431,7 @@
         {
           "title": "Sugar Factory — Data Integrity",
           "file": "sugar-factory-demo.spec.ts",
-          "line": 600,
+          "line": 591,
           "column": 6,
           "specs": [
             {
@@ -4440,7 +4440,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4450,12 +4450,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 12081,
+                      "duration": 8817,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:26.865Z",
+                      "startTime": "2026-12-24T09:02:22.982Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4465,7 +4465,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-d7f9734cc01a6f65dfeb",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 605,
+              "line": 596,
               "column": 3
             },
             {
@@ -4474,7 +4474,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4484,12 +4484,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 9801,
+                      "duration": 6893,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:38.956Z",
+                      "startTime": "2026-12-24T09:02:31.802Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4499,7 +4499,7 @@
               ],
               "id": "ffa310bc9a82c08a2f48-4e100d4633a1e4cc2607",
               "file": "sugar-factory-demo.spec.ts",
-              "line": 625,
+              "line": 616,
               "column": 3
             }
           ]
@@ -4525,7 +4525,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4535,12 +4535,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3797,
+                      "duration": 2731,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:48.803Z",
+                      "startTime": "2026-12-24T09:02:38.704Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4559,7 +4559,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4569,12 +4569,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3458,
+                      "duration": 2200,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:52.608Z",
+                      "startTime": "2026-12-24T09:02:41.437Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4593,7 +4593,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4603,12 +4603,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3664,
+                      "duration": 2614,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:56.076Z",
+                      "startTime": "2026-12-24T09:02:43.639Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4635,7 +4635,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4645,12 +4645,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3809,
+                      "duration": 2574,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:02:59.750Z",
+                      "startTime": "2026-12-24T09:02:46.255Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4669,7 +4669,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4679,12 +4679,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3798,
+                      "duration": 2610,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:03.568Z",
+                      "startTime": "2026-12-24T09:02:48.831Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4711,7 +4711,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4721,12 +4721,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4425,
+                      "duration": 2326,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:07.387Z",
+                      "startTime": "2026-12-24T09:02:51.443Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4745,7 +4745,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4755,12 +4755,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 14840,
+                      "duration": 12893,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:11.822Z",
+                      "startTime": "2026-12-24T09:02:53.771Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4779,7 +4779,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4789,12 +4789,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 4008,
+                      "duration": 2805,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:26.674Z",
+                      "startTime": "2026-12-24T09:03:06.666Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4813,7 +4813,7 @@
               "tags": [],
               "tests": [
                 {
-                  "timeout": 60000,
+                  "timeout": 90000,
                   "annotations": [],
                   "expectedStatus": "passed",
                   "projectId": "desktop",
@@ -4823,12 +4823,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3561,
+                      "duration": 2770,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-17T06:03:30.690Z",
+                      "startTime": "2026-12-24T09:03:09.473Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -4848,8 +4848,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-17T05:49:03.413Z",
-    "duration": 939549.204,
+    "startTime": "2026-12-24T08:54:00.950Z",
+    "duration": 604179.929,
     "expected": 117,
     "skipped": 0,
     "unexpected": 0,

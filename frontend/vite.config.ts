@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -23,10 +23,8 @@ export default defineConfig({
       'recharts',
       'lucide-react',
       'zustand',
-      'axios',
       'clsx',
       'date-fns',
-      '@tanstack/react-query',
     ],
   },
   server: {
@@ -44,7 +42,7 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true,
+    sourcemap: mode !== 'production',
   },
   test: {
     globals: true,
@@ -58,4 +56,4 @@ export default defineConfig({
       exclude: ['src/**/*.d.ts', 'src/__tests__/**', 'src/main.tsx'],
     },
   },
-});
+}));

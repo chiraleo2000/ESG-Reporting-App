@@ -8,6 +8,7 @@
 
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { logger } from '../utils/logger';
+import { assertAllowedOutboundUrl, assertRelativeEndpoint, assertSafeOutboundUrl } from '../utils/outboundUrl';
 import type { IDataConnector } from './types';
 
 export interface RestApiConfig {
@@ -50,24 +51,7 @@ export interface RestApiConfig {
  * Private/loopback hosts stay allowed because on-prem data sources are a supported use case.
  */
 export function assertAllowedBaseUrl(baseUrl: string): void {
-  let url: URL;
-  try {
-    url = new URL(baseUrl);
-  } catch {
-    throw new Error('Invalid base URL');
-  }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error('Base URL must use http or https');
-  }
-  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-  const blocked =
-    host.startsWith('169.254.') ||
-    host === 'metadata.google.internal' ||
-    host === 'fd00:ec2::254' || // NOSONAR - deliberate SSRF blocklist entry (AWS IPv6 metadata endpoint), not a configured address
-    host.startsWith('fe80:');
-  if (blocked) {
-    throw new Error('Base URL host is not allowed');
-  }
+  assertAllowedOutboundUrl(baseUrl);
 }
 
 export class RestApiConnector implements IDataConnector {
@@ -77,66 +61,11 @@ export class RestApiConnector implements IDataConnector {
   async connect(config: Record<string, any>): Promise<boolean> {
     try {
       this.config = config as RestApiConfig;
-      assertAllowedBaseUrl(this.config.baseUrl);
-      
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-        ...this.config.headers,
-      };
-
-      const axiosConfig: AxiosRequestConfig = {
-        baseURL: this.config.baseUrl,
-        timeout: this.config.timeout || 30000,
-      };
-
-      // Configure authentication
-      switch (this.config.authType) {
-        case 'bearer':
-          if (this.config.authToken) {
-            headers['Authorization'] = `Bearer ${this.config.authToken}`;
-          }
-          break;
-        case 'api_key':
-          if (this.config.apiKey) {
-            const headerName = this.config.apiKeyHeader || 'X-API-Key';
-            headers[headerName] = this.config.apiKey;
-          }
-          break;
-        case 'basic':
-          if (this.config.username && this.config.password) {
-            axiosConfig.auth = {
-              username: this.config.username,
-              password: this.config.password,
-            };
-          }
-          break;
-        case 'oauth2':
-          if (this.config.oauth2) {
-            const token = await this.getOAuth2Token(this.config.oauth2);
-            headers['Authorization'] = `Bearer ${token}`;
-          }
-          break;
+      await this.assertConnectTargets(this.config);
+      this.client = await this.createAuthenticatedClient(this.config);
+      if (!(await this.confirmHostReachable())) {
+        return false;
       }
-
-      axiosConfig.headers = headers;
-
-      this.client = axios.create(axiosConfig);
-
-      try {
-        await this.client.head('/');
-      } catch (healthError: any) {
-        const status = healthError.response?.status as number | undefined;
-        // 401/404/405 still prove the host answered. Network errors and 5xx do not.
-        const reachable = status !== undefined && status < 500;
-        if (!reachable) {
-          logger.error('REST API health check failed:', healthError.message);
-          this.client = null;
-          return false;
-        }
-        logger.info(`REST API reachable at ${this.config.baseUrl} (HEAD status ${status})`);
-      }
-
       logger.info(`REST API connected: ${this.config.baseUrl}`);
       return true;
     } catch (error: any) {
@@ -152,6 +81,7 @@ export class RestApiConnector implements IDataConnector {
     }
 
     const endpoint = config.endpoint || this.config.endpoints?.activities || '/data';
+    assertRelativeEndpoint(endpoint);
     const retryAttempts = this.config.retryAttempts || 3;
     const retryDelay = this.config.retryDelayMs || 1000;
 
@@ -248,13 +178,93 @@ export class RestApiConnector implements IDataConnector {
 
   // Private helpers
 
+  private async assertConnectTargets(config: RestApiConfig): Promise<void> {
+    await assertSafeOutboundUrl(config.baseUrl);
+    if (config.endpoints) {
+      for (const endpoint of Object.values(config.endpoints)) {
+        if (endpoint) assertRelativeEndpoint(endpoint);
+      }
+    }
+  }
+
+  private async applyAuth(
+    config: RestApiConfig,
+    headers: Record<string, string>,
+    axiosConfig: AxiosRequestConfig
+  ): Promise<void> {
+    switch (config.authType) {
+      case 'bearer':
+        if (config.authToken) {
+          headers['Authorization'] = `Bearer ${config.authToken}`;
+        }
+        break;
+      case 'api_key':
+        if (config.apiKey) {
+          const headerName = config.apiKeyHeader || 'X-API-Key';
+          headers[headerName] = config.apiKey;
+        }
+        break;
+      case 'basic':
+        if (config.username && config.password) {
+          axiosConfig.auth = {
+            username: config.username,
+            password: config.password,
+          };
+        }
+        break;
+      case 'oauth2':
+        if (config.oauth2) {
+          const token = await this.getOAuth2Token(config.oauth2);
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        break;
+    }
+  }
+
+  private async createAuthenticatedClient(config: RestApiConfig): Promise<AxiosInstance> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      ...config.headers,
+    };
+
+    const axiosConfig: AxiosRequestConfig = {
+      baseURL: config.baseUrl,
+      timeout: config.timeout || 30000,
+      maxRedirects: 0,
+    };
+
+    await this.applyAuth(config, headers, axiosConfig);
+    axiosConfig.headers = headers;
+    return axios.create(axiosConfig);
+  }
+
+  /** HEAD `/`; 401/404/405 still prove the host answered. Network errors and 5xx do not. */
+  private async confirmHostReachable(): Promise<boolean> {
+    try {
+      await this.client!.head('/');
+      return true;
+    } catch (healthError: any) {
+      const status = healthError.response?.status as number | undefined;
+      const reachable = status !== undefined && status < 500;
+      if (!reachable) {
+        logger.error('REST API health check failed:', healthError.message);
+        this.client = null;
+        return false;
+      }
+      logger.info(`REST API reachable at ${this.config!.baseUrl} (HEAD status ${status})`);
+      return true;
+    }
+  }
+
   private async getOAuth2Token(oauth2Config: NonNullable<RestApiConfig['oauth2']>): Promise<string> {
+    await assertSafeOutboundUrl(oauth2Config.tokenUrl);
     const response = await axios.post(oauth2Config.tokenUrl, {
       grant_type: 'client_credentials',
       client_id: oauth2Config.clientId,
       client_secret: oauth2Config.clientSecret,
       scope: oauth2Config.scope,
-    });
+    }, { timeout: 15000, maxRedirects: 0 });
     return response.data.access_token;
   }
 

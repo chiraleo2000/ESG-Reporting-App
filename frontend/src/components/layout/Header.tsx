@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Leaf, LogOut, Monitor, Moon, Search, Sun } from 'lucide-react';
-import { dataSourcesApi, projectsApi } from '@/lib/api';
+import { authApi, dataSourcesApi, projectsApi } from '@/lib/api';
 import { useAppStore } from '@/store/appStore';
 import { useThemeStore } from '@/store/themeStore';
 
@@ -205,8 +205,10 @@ export const Header: React.FC = () => {
                 type="button"
                 className="absolute right-0 z-20 mt-2 flex w-36 items-center gap-2 rounded-lg border border-earth-200 bg-white px-3 py-2 text-sm text-earth-700 shadow-lg hover:bg-earth-50 dark:border-earth-700 dark:bg-earth-900 dark:text-earth-100 dark:hover:bg-earth-800"
                 onClick={() => {
-                  logout();
-                  void navigate('/login');
+                  void authApi.logout().finally(() => {
+                    logout();
+                    void navigate('/login');
+                  });
                 }}
               >
                 <LogOut className="h-4 w-4" />

@@ -25,6 +25,7 @@ import { useAppStore } from '@/store/appStore';
 import { authApi, projectsApi, type ProjectMember } from '@/lib/api';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { downloadCsv, downloadJson } from '@/lib/download';
+import { isSafeOtpauthUrl } from '@/lib/utils';
 
 const container = {
   hidden: { opacity: 0 },
@@ -88,7 +89,7 @@ const MfaSecurityPanel: React.FC = () => {
       setError(res.error || 'Could not start MFA setup');
     } else {
       setSetupSecret(res.data.secret);
-      setSetupUrl(res.data.otpauthUrl);
+      setSetupUrl(isSafeOtpauthUrl(res.data.otpauthUrl) ? res.data.otpauthUrl : null);
       setBackupCodes(null);
     }
     setBusy(false);
@@ -171,8 +172,8 @@ const MfaSecurityPanel: React.FC = () => {
                 Scan this key in Google Authenticator, Microsoft Authenticator, or similar:
               </p>
               <code className="block text-xs break-all bg-earth-50 dark:bg-earth-800 p-2 rounded-lg">{setupSecret}</code>
-              {setupUrl && (
-                <a href={setupUrl} className="text-sm text-grass-600 hover:underline break-all" target="_blank" rel="noreferrer">
+              {isSafeOtpauthUrl(setupUrl) && (
+                <a href={setupUrl} className="text-sm text-grass-600 hover:underline break-all" target="_blank" rel="noopener noreferrer">
                   Open otpauth link
                 </a>
               )}

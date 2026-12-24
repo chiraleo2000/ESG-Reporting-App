@@ -164,6 +164,21 @@ export function contrastRatio(foreground: string, background: string = '#ffffff'
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/** Allow only authenticator otpauth:// links; reject javascript: and other schemes. */
+export function isSafeOtpauthUrl(value: string | null | undefined): value is string {
+  if (!value) return false;
+  try {
+    return new URL(value).protocol === 'otpauth:';
+  } catch {
+    return false;
+  }
+}
+
+/** Encode a single URL path segment so IDs cannot break out of the intended route. */
+export function encodePathSegment(value: string): string {
+  return encodeURIComponent(value);
+}
+
 /** "2d 4h", "35m", "12s" style uptime text. */
 export function formatDuration(totalSeconds: number): string {
   const seconds = Math.max(0, Math.round(totalSeconds));

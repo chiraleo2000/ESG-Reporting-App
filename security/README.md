@@ -2,6 +2,42 @@
 
 Local Docker-based security scanning for the ESG Reporting App compose stack.
 
+## Latest verification (2026-12-24)
+
+| Check | Result |
+|-------|--------|
+| `npm audit` (app root, backend, frontend, `tests/e2e`) | 0 vulnerabilities |
+| Backend unit tests | 50/50 suites, 1094/1094 passed; statements 83.37%, branches 69.55%, functions 82.29%, lines 83.90% |
+| Frontend unit tests | 195/195 passed; statements 63.54%, branches 55.13%, functions 51.77%, lines 66.39% |
+| Live API Jest (`tests/e2e`) | 6/6 suites, 161/161 passed against http://localhost:2047 |
+| Playwright UI | 117/117 passed |
+| Backend typecheck / lint | passed / 0 errors |
+| Frontend lint / production build | 0 errors / succeeded |
+
+Re-run audits and coverage:
+
+```bash
+npm audit
+cd backend && npm audit && npm test && npm run typecheck && npm run lint
+cd ../frontend && npm audit && npm run test:coverage && npm run lint
+cd ../tests/e2e && npm audit
+```
+
+Live API tests (stack up at http://localhost:2047; PowerShell: `$env:BACKEND_URL = "http://localhost:2047"`):
+
+```bash
+cd tests/e2e && npm test
+```
+
+Security notes from this pass:
+
+- Auth tokens live in browser `localStorage`. SessionSync re-validates the session with `/auth/me`, and route guards require a stored access token, but XSS remains a residual risk.
+- REST/SFTP connectors still allow private and loopback destinations so on-prem systems can be reached. Cloud metadata-service addresses are refused.
+- Frontend page-level unit coverage is modest; Playwright covers the main UI flows.
+- Local `npm run dev` reads `backend/.env`. That file's `DATABASE_URL` must match the Postgres password of the running container. Do not commit `.env` files.
+
+ZAP / SonarQube scans below are optional and separate from the npm audit + test pass above.
+
 | Target | URL (host) | Compose DNS |
 |--------|------------|-------------|
 | Frontend | http://localhost:2048 | `http://frontend:2048` |

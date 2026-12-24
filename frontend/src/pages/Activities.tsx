@@ -1302,9 +1302,7 @@ export const Activities: React.FC = () => {
         size="xl"
       >
         <EmissionCalculator
-          onCalculate={(result) => {
-            console.log('Calculation result:', result);
-          }}
+          onCalculate={() => undefined}
         />
       </Modal>
     </motion.div>

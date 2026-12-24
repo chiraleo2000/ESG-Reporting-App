@@ -615,7 +615,7 @@ describe('File Controller', () => {
       const req = mockRequest({ params: { format: 'pdf' } });
       const res = mockResponse();
 
-      await expect(downloadTemplate(req, res)).rejects.toThrow(/Invalid format/i);
+      expect(() => downloadTemplate(req, res)).toThrow(/Invalid format/i);
     });
   });
 

@@ -1,7 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { loginViaUi, setColorMode } from './helpers';
+import { loginViaUi, setColorMode, waitForPageReady } from './helpers';
 
 /**
  * Whole-app health audit. Every routed page is opened as the demo owner and must:
@@ -78,7 +78,7 @@ test.describe('whole-app health audit', () => {
     const auditRoute = async (mode: string, route: string) => {
       const before = findings.length;
       await page.goto(route);
-      await page.waitForLoadState('networkidle').catch(() => undefined);
+      await waitForPageReady(page);
       await expect(page.locator('main, [role="main"]').first()).toBeVisible({ timeout: 15000 });
       const issues: string[] = findings.slice(before);
 

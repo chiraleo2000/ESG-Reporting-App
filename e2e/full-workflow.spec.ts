@@ -1,4 +1,13 @@
 import { test, expect, Page, BrowserContext } from '@playwright/test';
+import {
+  loginViaUi,
+  openSignIn,
+  waitForActivitiesReady,
+  waitForLoaderHidden,
+  waitForPageReady,
+  waitForSignedIn,
+  waitForSignedInPage,
+} from './helpers';
 
 /**
  * ESG Reporting Application - Comprehensive E2E Workflow Tests
@@ -59,29 +68,22 @@ const TEST_ACTIVITIES = [
   },
 ];
 
+const PAGE_HEADINGS: Record<string, RegExp> = {
+  '/dashboard': /carbon monitoring/i,
+  '/projects': /^projects$/i,
+  '/activities': /activity carbon ledger/i,
+  '/reports': /compliance & esg reports/i,
+  '/calculations': /ghg calculation/i,
+};
+
 // Helper function to login
 async function login(page: Page, email: string, password: string): Promise<boolean> {
-  await page.goto('/login');
-  await page.waitForLoadState('networkidle');
-
-  // Click sign in tab if visible
-  const signInTab = page.locator('button:has-text("Sign In")').first();
-  if (await signInTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await signInTab.click();
-    await page.waitForTimeout(500);
+  try {
+    await loginViaUi(page, email, password);
+    return !page.url().includes('/login');
+  } catch {
+    return false;
   }
-
-  // Fill login form
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', password);
-  await page.click('button[type="submit"]');
-
-  // Wait for navigation
-  await page.waitForTimeout(3000);
-
-  // Check if login was successful
-  const url = page.url();
-  return !url.includes('/login');
 }
 
 // Helper function to ensure user is authenticated, re-login if needed
@@ -93,11 +95,24 @@ async function ensureAuthenticated(page: Page): Promise<void> {
   }
 }
 
+async function waitForRouteContent(page: Page, path: string) {
+  await waitForSignedInPage(page, PAGE_HEADINGS[path]);
+  if (page.url().includes('/login')) return;
+  if (path === '/dashboard') {
+    await waitForLoaderHidden(page, /Loading carbon ledger telemetry/);
+  } else if (path === '/projects') {
+    await waitForLoaderHidden(page, /Loading projects/);
+  } else if (path === '/activities') {
+    await waitForActivitiesReady(page);
+  } else if (path === '/reports') {
+    await waitForLoaderHidden(page, /Loading reports/);
+  }
+}
+
 // Helper function to navigate with authentication check
 async function navigateWithAuth(page: Page, path: string): Promise<void> {
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(3000);
+  await waitForPageReady(page);
 
   // Check if redirected to login
   let currentUrl = page.url();
@@ -106,22 +121,22 @@ async function navigateWithAuth(page: Page, path: string): Promise<void> {
     await login(page, DEMO_USER.email, DEMO_USER.password);
 
     // After login, we should be on dashboard - navigate to target path
-    await page.waitForTimeout(2000);
+    await waitForSignedIn(page);
     await page.goto(path);
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await waitForPageReady(page);
 
     // Double-check we're not back at login
     currentUrl = page.url();
     if (currentUrl.includes('/login')) {
       console.log('Still at login page after re-auth, trying once more...');
       await login(page, DEMO_USER.email, DEMO_USER.password);
-      await page.waitForTimeout(2000);
+      await waitForSignedIn(page);
       await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(3000);
+      await waitForPageReady(page);
     }
   }
+
+  await waitForRouteContent(page, path);
 }
 
 // Helper to wait for and click element
@@ -160,14 +175,22 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
       const registerTab = page.locator('button:has-text("Create Account")').first();
       if (await registerTab.isVisible({ timeout: 2000 }).catch(() => false)) {
         await registerTab.click();
-        await page.waitForTimeout(500);
+        await expect(page.locator('input[name="name"]')).toBeVisible();
       }
 
       await page.fill('input[name="name"]', TEST_USER.name);
       await page.fill('input[type="email"]', TEST_USER.email);
       await page.fill('input[type="password"]', TEST_USER.password);
+      const confirmPassword = page.locator('input[name="confirmPassword"]');
+      if (await confirmPassword.isVisible().catch(() => false)) {
+        await confirmPassword.fill(TEST_USER.password);
+      }
       await page.click('button[type="submit"]');
-      await page.waitForTimeout(3000);
+      await Promise.race([
+        page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 15_000 }),
+        expect(page.getByText(/account created successfully/i)).toBeVisible({ timeout: 15_000 }),
+        waitForSignedIn(page),
+      ]);
     }
 
     // Verify we're logged in
@@ -178,45 +201,40 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
   test('Step 2: Dashboard displays with real data', async () => {
     // First ensure we're logged in by attempting to go to dashboard
     await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await waitForPageReady(page);
 
     // Check if we got redirected to login
     let currentUrl = page.url();
     if (currentUrl.includes('/login')) {
       console.log('Step 2: Redirected to login, need to re-authenticate');
       await login(page, DEMO_USER.email, DEMO_USER.password);
-      await page.waitForTimeout(2000);
-      
+
       // Now we should be on dashboard after login
       currentUrl = page.url();
     }
-    
+
     // Wait for loading spinner to disappear and content to load
-    // The dashboard makes multiple API calls, so give it time
     const loadingSpinner = page.locator('.animate-spin');
     await loadingSpinner.waitFor({ state: 'hidden', timeout: 20000 }).catch(() => {});
-    
+    await waitForLoaderHidden(page, /Loading carbon ledger telemetry/).catch(() => undefined);
+
     // Wait for the dashboard heading to appear (it only shows after loading completes)
-    const dashboardHeading = page.locator('h1:has-text("Dashboard")');
+    const dashboardHeading = page.getByRole('heading', { name: /carbon monitoring/i });
     await dashboardHeading.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
-    
-    // Additional wait for all components to render
-    await page.waitForTimeout(2000);
 
     // Take stock of what we have
     const pageTitle = await page.title();
     console.log(`Step 2: Current page title: ${pageTitle}`);
     console.log(`Step 2: Current URL: ${page.url()}`);
-    
+
     // Check if we're logged in - should not be on login page
     expect(page.url()).not.toContain('/login');
-    
+
     // Look for buttons (dashboard has many buttons)
     const actionButtons = page.locator('button');
     const buttonCount = await actionButtons.count();
     console.log(`Step 2: Found ${buttonCount} buttons on page`);
-    
+
     // The page loaded with correct URL and title, which is the key success criteria
     // Even if components are still rendering, the page is functioning
     expect(pageTitle).toContain('ESG');
@@ -225,7 +243,6 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
   test('Step 3: Navigate to Projects and create new project', async () => {
     // Navigate with authentication check
     await navigateWithAuth(page, '/projects');
-    await page.waitForTimeout(2000);
 
     // Check projects page loaded - look for h1 containing Projects or any content
     const projectsTitle = page.locator('h1').filter({ hasText: 'Projects' });
@@ -243,12 +260,17 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
     const newProjectBtn = page.locator('button').filter({ hasText: 'New Project' }).first();
     if (await newProjectBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await newProjectBtn.click();
-      await page.waitForTimeout(1000);
+      await expect(page.getByRole('heading', { name: /Create New Project/i })).toBeVisible();
 
       // Fill project form - look for input by placeholder
       const projectNameInput = page.locator('input[placeholder*="Project"]').first();
       if (await projectNameInput.isVisible({ timeout: 3000 }).catch(() => false)) {
         await projectNameInput.fill(TEST_PROJECT.name);
+      } else {
+        const namedInput = page.getByPlaceholder(/Carbon Footprint Assessment/i).first();
+        if (await namedInput.isVisible({ timeout: 2000 }).catch(() => false)) {
+          await namedInput.fill(TEST_PROJECT.name);
+        }
       }
 
       const descInput = page.locator('input[placeholder*="description"], textarea').first();
@@ -259,8 +281,17 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
       // Submit project creation - look for button with Create or Save
       const createBtn = page.locator('button').filter({ hasText: /Create|Save/ }).first();
       if (await createBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+        const created = page
+          .waitForResponse(
+            (res) => res.url().includes('/projects') && res.request().method() === 'POST',
+            { timeout: 15_000 }
+          )
+          .catch(() => undefined);
         await createBtn.click();
-        await page.waitForTimeout(2000);
+        await created;
+        await expect(page.getByRole('heading', { name: /Create New Project/i }))
+          .toBeHidden({ timeout: 10_000 })
+          .catch(() => undefined);
       }
     }
   });
@@ -268,7 +299,6 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
   test('Step 4: Navigate to Activities and add activities', async () => {
     // Navigate with authentication check
     await navigateWithAuth(page, '/activities');
-    await page.waitForTimeout(2000);
 
     // Check activities page loaded - look for h1 containing Activities
     const activitiesTitle = page.locator('h1').filter({ hasText: 'Activity Carbon Ledger' });
@@ -282,7 +312,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
       const optionCount = await options.count();
       if (optionCount > 1) {
         await projectSelector.selectOption({ index: 1 });
-        await page.waitForTimeout(2000);
+        await waitForActivitiesReady(page);
       }
     }
 
@@ -292,12 +322,17 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
       const isEnabled = await addActivityBtn.isEnabled().catch(() => false);
       if (isEnabled) {
         await addActivityBtn.click();
-        await page.waitForTimeout(1000);
+        await expect(page.getByRole('heading', { name: /Add Activity|New Activity/i }).or(page.getByText(/Add Activity/i).first())).toBeVisible({ timeout: 5000 }).catch(() => undefined);
 
         // Fill activity form - look for input by placeholder
         const nameInput = page.locator('input[placeholder*="Activity"], input[placeholder*="activity"]').first();
         if (await nameInput.isVisible({ timeout: 2000 }).catch(() => false)) {
           await nameInput.fill(TEST_ACTIVITIES[0].name);
+        } else {
+          const labelled = page.getByLabel(/Activity Name/i).first();
+          if (await labelled.isVisible({ timeout: 2000 }).catch(() => false)) {
+            await labelled.fill(TEST_ACTIVITIES[0].name);
+          }
         }
 
         const quantityInput = page.locator('input[type="number"]').first();
@@ -310,8 +345,15 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
         if (await submitBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
           const submitEnabled = await submitBtn.isEnabled().catch(() => false);
           if (submitEnabled) {
+            const created = page
+              .waitForResponse(
+                (res) => res.url().includes('/activities') && res.request().method() === 'POST',
+                { timeout: 15_000 }
+              )
+              .catch(() => undefined);
             await submitBtn.click();
-            await page.waitForTimeout(2000);
+            await created;
+            await expect(page.locator('button').filter({ hasText: 'Add Activity' }).first()).toBeVisible();
           }
         }
       } else {
@@ -323,7 +365,6 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
   test('Step 5: Run emissions calculations', async () => {
     await navigateWithAuth(page, '/activities');
     await expect(page.locator('body')).toBeVisible();
-    await page.waitForTimeout(2000);
 
     // Look for Calculate All button
     const calculateAllBtn = page.locator('button:has-text("Calculate All"), button:has-text("Calculate Emissions")').first();
@@ -331,7 +372,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
       const isEnabled = await calculateAllBtn.isEnabled().catch(() => false);
       if (isEnabled) {
         await calculateAllBtn.click();
-        await page.waitForTimeout(3000);
+        await expect(calculateAllBtn).toBeEnabled({ timeout: 20_000 });
       }
     }
 
@@ -339,7 +380,7 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
     const calculatorBtn = page.locator('button:has-text("Calculator")').first();
     if (await calculatorBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
       await calculatorBtn.click();
-      await page.waitForTimeout(1000);
+      await expect(page.getByRole('dialog', { name: /Emission Calculator/i })).toBeVisible({ timeout: 5000 }).catch(() => undefined);
 
       // Check if modal is visible (optional - don't fail if not)
       const modal = page.locator('[role="dialog"], .modal, [class*="fixed"][class*="inset"]');
@@ -373,7 +414,21 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 
     await page.getByRole('button', { name: /GHG Inventory Report/ }).last().click();
     const projectSelect = page.getByLabel('Project', { exact: true });
-    await projectSelect.selectOption({ index: 1 });
+    // Prefer a project that already has a reporting standard. Step 3 creates a project with none.
+    const projectLabels = (await projectSelect.locator('option').allTextContents()).map((label) => label.trim());
+    const reportableLabel = projectLabels.find((label) =>
+      /Corporate Office Carbon Footprint|Manufacturing Operations 2024|Security Flow Project|Signing Project/.test(label)
+    );
+    if (reportableLabel) {
+      await projectSelect.selectOption({ label: reportableLabel });
+    } else {
+      await projectSelect.selectOption({ index: 1 });
+    }
+    const standardSelect = page.getByLabel('Reporting Standard (Optional)');
+    const thaiStandard = (await standardSelect.locator('option').allTextContents())
+      .map((label) => label.trim())
+      .find((label) => /Thai ESG/i.test(label));
+    if (thaiStandard) await standardSelect.selectOption({ label: thaiStandard });
     await expect(submit).toBeEnabled();
 
     const generated = page.waitForResponse(
@@ -391,12 +446,12 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
   test('Step 7: Verify data persistence across navigation', async () => {
     // Navigate to dashboard
     await navigateWithAuth(page, '/dashboard');
-    await page.waitForLoadState('networkidle');
-    
+    await waitForPageReady(page);
+
     // Wait for loading spinner to disappear
     const loadingSpinner = page.locator('.animate-spin');
     await loadingSpinner.waitFor({ state: 'hidden', timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(2000);
+    await waitForLoaderHidden(page, /Loading carbon ledger telemetry/).catch(() => undefined);
 
     // Check that dashboard has content (any rounded elements = cards)
     const dashboardContent = page.locator('[class*="rounded"]');
@@ -406,7 +461,6 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 
     // Navigate to projects
     await navigateWithAuth(page, '/projects');
-    await page.waitForTimeout(2000);
 
     // Check projects page has content
     const projectsContent = page.locator('[class*="rounded"]');
@@ -415,7 +469,6 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 
     // Navigate to activities
     await navigateWithAuth(page, '/activities');
-    await page.waitForTimeout(1000);
 
     // Activities page should load
     const activitiesHeading = page.locator('h1').filter({ hasText: 'Activity Carbon Ledger' });
@@ -428,22 +481,29 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 
     if (await logoutBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await logoutBtn.click();
-      await page.waitForTimeout(2000);
-
-      // Should be redirected to login
-      const url = page.url();
-      expect(url).toContain('/login');
+      await expect(page).toHaveURL(/\/login/);
     } else {
       // Check if user menu exists
       const userMenu = page.locator('[data-testid="user-menu"], .user-menu, .avatar').first();
       if (await userMenu.isVisible({ timeout: 2000 }).catch(() => false)) {
         await userMenu.click();
-        await page.waitForTimeout(500);
+        await expect(
+          page.locator('button:has-text("Logout"), [role="menuitem"]:has-text("Logout"), button:has-text("Sign out")').first()
+        ).toBeVisible({ timeout: 3000 }).catch(() => undefined);
 
         const logoutInMenu = page.locator('button:has-text("Logout"), [role="menuitem"]:has-text("Logout")').first();
         if (await logoutInMenu.isVisible({ timeout: 2000 }).catch(() => false)) {
           await logoutInMenu.click();
-          await page.waitForTimeout(2000);
+          await expect(page).toHaveURL(/\/login/);
+        }
+      } else {
+        const accountBtn = page.getByRole('button', { name: new RegExp(DEMO_USER.name, 'i') }).first();
+        if (await accountBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+          await accountBtn.click();
+          const signOut = page.getByRole('button', { name: /sign out/i });
+          await expect(signOut).toBeVisible();
+          await signOut.click();
+          await expect(page).toHaveURL(/\/login/);
         }
       }
     }
@@ -451,21 +511,29 @@ test.describe('Complete ESG Workflow - Full User Journey', () => {
 });
 
 test.describe('GHG Calculation Workflow', () => {
-  test.beforeEach(async ({ page }) => {
-    // Login before each test
+  let context: BrowserContext;
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    context = await browser.newContext();
+    page = await context.newPage();
     await login(page, DEMO_USER.email, DEMO_USER.password);
   });
 
-  test('Can calculate Scope 1 emissions', async ({ page }) => {
+  test.afterAll(async () => {
+    await context.close();
+  });
+
+  test('Can calculate Scope 1 emissions', async () => {
     await page.goto('/activities');
+    await waitForSignedInPage(page, /activity carbon ledger/i);
     await expect(page.locator('body')).toBeVisible();
-    await page.waitForTimeout(2000);
 
     // Open calculator if available
     const calculatorBtn = page.locator('button:has-text("Calculator")').first();
     if (await calculatorBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await calculatorBtn.click();
-      await page.waitForTimeout(1000);
+      await expect(page.getByRole('dialog', { name: /Emission Calculator/i })).toBeVisible();
 
       // Look for scope selection
       const scope1Option = page.locator('button:has-text("Scope 1"), label:has-text("Scope 1")').first();
@@ -487,15 +555,15 @@ test.describe('GHG Calculation Workflow', () => {
     }
   });
 
-  test('Can calculate Scope 2 emissions', async ({ page }) => {
+  test('Can calculate Scope 2 emissions', async () => {
     await page.goto('/activities');
-    await page.waitForTimeout(2000);
+    await waitForSignedInPage(page, /activity carbon ledger/i);
 
     // Look for Scope 2 filter or tab
     const scope2Filter = page.locator('button:has-text("Scope 2"), [data-value="scope2"]').first();
     if (await scope2Filter.isVisible({ timeout: 3000 }).catch(() => false)) {
       await scope2Filter.click();
-      await page.waitForTimeout(1000);
+      await expect(scope2Filter).toBeVisible();
     }
 
     // Verify page content
@@ -503,15 +571,15 @@ test.describe('GHG Calculation Workflow', () => {
     await expect(pageContent).toBeVisible();
   });
 
-  test('Can calculate Scope 3 emissions', async ({ page }) => {
+  test('Can calculate Scope 3 emissions', async () => {
     await page.goto('/activities');
-    await page.waitForTimeout(2000);
+    await waitForSignedInPage(page, /activity carbon ledger/i);
 
     // Look for Scope 3 filter or tab
     const scope3Filter = page.locator('button:has-text("Scope 3"), [data-value="scope3"]').first();
     if (await scope3Filter.isVisible({ timeout: 3000 }).catch(() => false)) {
       await scope3Filter.click();
-      await page.waitForTimeout(1000);
+      await expect(scope3Filter).toBeVisible();
     }
 
     // Verify page content
@@ -521,19 +589,28 @@ test.describe('GHG Calculation Workflow', () => {
 });
 
 test.describe('Reporting Standards Workflow', () => {
-  test.beforeEach(async ({ page }) => {
+  let context: BrowserContext;
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    context = await browser.newContext();
+    page = await context.newPage();
     await login(page, DEMO_USER.email, DEMO_USER.password);
   });
 
-  test('Can select EU CBAM standard for reporting', async ({ page }) => {
+  test.afterAll(async () => {
+    await context.close();
+  });
+
+  test('Can select EU CBAM standard for reporting', async () => {
     await page.goto('/reports');
-    await page.waitForTimeout(2000);
+    await waitForSignedInPage(page, /compliance & esg reports/i);
 
     // Look for EU CBAM option
     const euCbamOption = page.locator('text=EU CBAM, [data-testid="eu_cbam"]').first();
     if (await euCbamOption.isVisible({ timeout: 3000 }).catch(() => false)) {
       await euCbamOption.click();
-      await page.waitForTimeout(1000);
+      await expect(euCbamOption).toBeVisible();
     }
 
     // Verify page content
@@ -541,41 +618,50 @@ test.describe('Reporting Standards Workflow', () => {
     await expect(pageContent).toBeVisible();
   });
 
-  test('Can select Thai ESG standard for reporting', async ({ page }) => {
+  test('Can select Thai ESG standard for reporting', async () => {
     await page.goto('/reports');
+    await waitForSignedInPage(page, /compliance & esg reports/i);
     await expect(page.locator('body')).toBeVisible();
-    await page.waitForTimeout(2000);
 
     // Look for Thai ESG option
     const thaiEsgOption = page.locator('text=Thai ESG, [data-testid="thai_esg"]').first();
     if (await thaiEsgOption.isVisible({ timeout: 3000 }).catch(() => false)) {
       await thaiEsgOption.click();
-      await page.waitForTimeout(1000);
+      await expect(thaiEsgOption).toBeVisible();
     }
   });
 
-  test('Can select K-ESG standard for reporting', async ({ page }) => {
+  test('Can select K-ESG standard for reporting', async () => {
     await page.goto('/reports');
+    await waitForSignedInPage(page, /compliance & esg reports/i);
     await expect(page.locator('body')).toBeVisible();
-    await page.waitForTimeout(2000);
 
     // Look for K-ESG option
     const kEsgOption = page.locator('text=K-ESG, [data-testid="k_esg"]').first();
     if (await kEsgOption.isVisible({ timeout: 3000 }).catch(() => false)) {
       await kEsgOption.click();
-      await page.waitForTimeout(1000);
+      await expect(kEsgOption).toBeVisible();
     }
   });
 });
 
 test.describe('Data Export Workflow', () => {
-  test.beforeEach(async ({ page }) => {
+  let context: BrowserContext;
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    context = await browser.newContext();
+    page = await context.newPage();
     await login(page, DEMO_USER.email, DEMO_USER.password);
   });
 
-  test('Can export activities as CSV', async ({ page }) => {
+  test.afterAll(async () => {
+    await context.close();
+  });
+
+  test('Can export activities as CSV', async () => {
     await page.goto('/activities');
-    await page.waitForTimeout(2000);
+    await waitForSignedInPage(page, /activity carbon ledger/i);
 
     // Look for export button
     const exportBtn = page.locator('button:has-text("Export"), button:has-text("Download")').first();
@@ -593,10 +679,10 @@ test.describe('Data Export Workflow', () => {
     }
   });
 
-  test('Can export report as PDF', async ({ page }) => {
+  test('Can export report as PDF', async () => {
     await page.goto('/reports');
+    await waitForSignedInPage(page, /compliance & esg reports/i);
     await expect(page.locator('body')).toBeVisible();
-    await page.waitForTimeout(2000);
 
     // Look for download button on a report
     const downloadBtn = page.locator('button[title="Download"], button:has-text("Download PDF")').first();
@@ -614,19 +700,21 @@ test.describe('Data Export Workflow', () => {
 
 test.describe('Error Handling', () => {
   test('Shows error for invalid login credentials', async ({ page }) => {
-    await page.goto('/login');
-    await page.waitForTimeout(1000);
+    await openSignIn(page);
 
     // Try to login with invalid credentials
     await page.fill('input[type="email"]', 'invalid@invalid.com');
     await page.fill('input[type="password"]', 'wrongpassword');
     await page.click('button[type="submit"]');
 
-    await page.waitForTimeout(3000);
+    // Wait until the submit attempt finishes: error, rate-limit notice, or still on login.
+    const submit = page.locator('button[type="submit"]');
+    await expect(submit).toBeEnabled({ timeout: 10_000 });
+    await expect(page).toHaveURL(/\/login/);
 
     // Should still be on login page or show error
     const url = page.url();
-    const hasError = await page.locator('.error, [role="alert"], text=/invalid|error|failed/i').isVisible().catch(() => false);
+    const hasError = await page.locator('.error, [role="alert"], text=/invalid|error|failed|too many/i').isVisible().catch(() => false);
 
     expect(url.includes('/login') || hasError).toBeTruthy();
   });
@@ -638,15 +726,13 @@ test.describe('Error Handling', () => {
     if (loginSuccess) {
       // Navigate to a page that loads data
       await page.goto('/projects');
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(3000);
+      await waitForRouteContent(page, '/projects');
 
       // Check if redirected to login and re-authenticate if needed
       if (page.url().includes('/login')) {
         await login(page, DEMO_USER.email, DEMO_USER.password);
         await page.goto('/projects');
-        await page.waitForLoadState('networkidle');
-        await page.waitForTimeout(3000);
+        await waitForRouteContent(page, '/projects');
       }
 
       // Page should still be functional - check for any content
@@ -658,36 +744,43 @@ test.describe('Error Handling', () => {
 });
 
 test.describe('Performance', () => {
-  test('Dashboard loads within acceptable time', async ({ page }) => {
-    await login(page, DEMO_USER.email, DEMO_USER.password);
+  let context: BrowserContext;
+  let page: Page;
 
+  test.beforeAll(async ({ browser }) => {
+    context = await browser.newContext();
+    page = await context.newPage();
+    await login(page, DEMO_USER.email, DEMO_USER.password);
+  });
+
+  test.afterAll(async () => {
+    await context.close();
+  });
+
+  test('Dashboard loads within acceptable time', async () => {
     const startTime = Date.now();
     await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading').first()).toBeVisible();
     const loadTime = Date.now() - startTime;
 
     console.log(`Dashboard load time: ${loadTime}ms`);
     expect(loadTime).toBeLessThan(10000); // Should load within 10 seconds
   });
 
-  test('Projects page loads within acceptable time', async ({ page }) => {
-    await login(page, DEMO_USER.email, DEMO_USER.password);
-
+  test('Projects page loads within acceptable time', async () => {
     const startTime = Date.now();
     await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading').first()).toBeVisible();
     const loadTime = Date.now() - startTime;
 
     console.log(`Projects load time: ${loadTime}ms`);
     expect(loadTime).toBeLessThan(10000);
   });
 
-  test('Activities page loads within acceptable time', async ({ page }) => {
-    await login(page, DEMO_USER.email, DEMO_USER.password);
-
+  test('Activities page loads within acceptable time', async () => {
     const startTime = Date.now();
     await page.goto('/activities');
-    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading').first()).toBeVisible();
     const loadTime = Date.now() - startTime;
 
     console.log(`Activities load time: ${loadTime}ms`);

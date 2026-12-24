@@ -14,6 +14,8 @@ import {
   calculateChange,
   getScopeLabel,
   getScopeColor,
+  isSafeOtpauthUrl,
+  encodePathSegment,
 } from '@/lib/utils';
 import { useAppStore, type Project, type Activity, type Report } from '@/store/appStore';
 import { useAuthStore, useUser, useToken, useIsAuthenticated } from '@/store/authStore';
@@ -78,6 +80,16 @@ describe('utils.ts complete coverage', () => {
     expect(getScopeColor('scope1')).toBe('#16a34a');
     expect(getScopeColor('scope2')).toBe('#22c55e');
     expect(getScopeColor('scope3')).toBe('#86efac');
+
+    expect(isSafeOtpauthUrl('otpauth://totp/ESG:user?secret=ABC')).toBe(true);
+    expect(isSafeOtpauthUrl('javascript:alert(1)')).toBe(false);
+    expect(isSafeOtpauthUrl('https://example.com')).toBe(false);
+    expect(isSafeOtpauthUrl(null)).toBe(false);
+    expect(isSafeOtpauthUrl(undefined)).toBe(false);
+    expect(isSafeOtpauthUrl('')).toBe(false);
+    expect(isSafeOtpauthUrl('not a url')).toBe(false);
+    expect(encodePathSegment('a/b?x=1')).toBe('a%2Fb%3Fx%3D1');
+    expect(encodePathSegment('../admin')).toBe('..%2Fadmin');
   });
 });
 
@@ -240,5 +252,31 @@ describe('appStore, authStore, and themeStore actions', () => {
 
     t.setTheme('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
+  });
+
+  it('does not restore a forged authenticated flag without a token and user', async () => {
+    const memory: Record<string, string> = {
+      'esg-app-storage': JSON.stringify({
+        state: {
+          isAuthenticated: true,
+          token: null,
+          user: { id: 'u1', email: 'a@b.c', name: 'A', role: 'owner' },
+          refreshToken: 12,
+        },
+        version: 0,
+      }),
+    };
+    (window.localStorage.getItem as ReturnType<typeof vi.fn>).mockImplementation((key: string) => memory[key] ?? null);
+    (window.localStorage.setItem as ReturnType<typeof vi.fn>).mockImplementation((key: string, value: string) => {
+      memory[key] = value;
+    });
+
+    await useAppStore.persist.rehydrate();
+    expect(useAppStore.getState().isAuthenticated).toBe(false);
+    expect(useAppStore.getState().token).toBeNull();
+    expect(useAppStore.getState().refreshToken).toBeNull();
+
+    (window.localStorage.getItem as ReturnType<typeof vi.fn>).mockReset();
+    (window.localStorage.setItem as ReturnType<typeof vi.fn>).mockReset();
   });
 });

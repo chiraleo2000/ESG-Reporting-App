@@ -5,7 +5,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-26+-green.svg)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/Tests-994_passing-brightgreen.svg)](#-testing)
+[![Tests](https://img.shields.io/badge/Tests-1289_unit_%2B_161_live_API_%2B_117_e2e-brightgreen.svg)](#-testing)
 
 ---
 
@@ -25,6 +25,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 - **🔌 External Data Integration** - REST API, SSH/SFTP, and manual file upload with scheduled sync
 - **🔍 Vector Search** - AI-powered document similarity (pgvector)
 - **✍️ Digital Signatures** - Report approval workflow with cryptographic signatures
+- **🤖 Agent / LLM (TBD)** - Planned chat, summaries, and suggestions via MCP, hosted APIs, and local runtimes (Ollama, LM Studio, OpenCode, custom)
 
 ---
 
@@ -129,43 +130,100 @@ esg-reporting-app/
 
 ## 🧪 Testing
 
-**1,540 automated tests, all passing** - 1,073 backend unit tests (48 suites), 189 frontend tests (15 files), 161 live API tests against the running stack (6 suites) and 117 Playwright UI tests (112 desktop + 5 mobile, including a whole-app accessibility/health audit in light and dark mode). Latest results, coverage and UX/UI screenshots: [test-reports/SUMMARY.md](test-reports/SUMMARY.md).
+Scan / verification date: **2026-12-24**.
+
+| Suite | Result |
+|-------|--------|
+| Backend unit (Jest) | 50/50 suites, **1094/1094** passed |
+| Frontend (Vitest) | **195/195** passed |
+| Live API Jest (`tests/e2e`) | 6/6 suites, **161/161** passed |
+| Playwright UI | **117/117** passed (112 desktop + 5 mobile) |
+
+Playwright refreshes the UX/UI screenshot tour in [test-reports/screenshots/](test-reports/screenshots/) (desktop + mobile: login, dashboard, projects, activities, reports, goals, security, settings, admin). A live walkthrough of the same flows was also exercised after the suite.
+
+Live API tests ran on 2026-12-24 against `http://localhost:2047` (`cd tests/e2e && npm test`).
 
 ### Quick Test Commands
 
 ```bash
-# Backend tests (1,073 tests, 48 suites) with coverage
-cd backend && npx jest --forceExit --coverage
+# Dependency audit (repeat in root, backend, frontend, tests/e2e)
+npm audit
 
-# Frontend tests (189 tests, 15 files) with coverage
-cd frontend && npx vitest run --coverage
+# Backend tests with coverage, typecheck, lint
+cd backend && npm test
+cd backend && npm run typecheck && npm run lint
 
-# Live API tests + Playwright UI tests. They need the stack with relaxed rate limits (TEST ONLY - never leave this override running):
+# Frontend tests with coverage, lint, production build
+cd frontend && npm run test:coverage
+cd frontend && npm run lint && npm run build
+
+# Live API tests (backend must be reachable at http://localhost:2047; frontend at :2048 for the proxy upload check)
+# PowerShell: $env:BACKEND_URL = "http://localhost:2047"; cd tests/e2e; npm test
+cd tests/e2e && npm test
+
+# Playwright UI tests. Start Postgres/Redis first (`docker compose up -d postgres redis`).
+# Local `npm run dev` servers are enough; Playwright reuses http://localhost:2047 and :2048.
+# Repeated logins can hit AUTH_RATE_LIMIT_MAX (default 20 / 15 min). For a full UI run only:
+#   set RATE_LIMIT_MAX / AUTH_RATE_LIMIT_MAX / MFA_RATE_LIMIT_MAX high, or use
 #   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build
-# and afterwards restore the default, rate-limited stack:  docker compose up -d --build
-cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest
-cd ../.. && npx playwright test        # desktop + mobile, also refreshes test-reports/screenshots
-node scripts/generate-test-summary.js   # rebuilds test-reports/SUMMARY.md
+# Restore the default rate-limited stack afterwards. Never leave the test override running.
+npx playwright install chromium    # first run, or after a Playwright upgrade
+npm run test:e2e                   # desktop + mobile; refreshes test-reports/screenshots
 ```
 
 ### Coverage Summary
 
 | Package | Statements | Branches | Functions | Lines |
 |---------|-----------:|---------:|----------:|------:|
-| **Backend** (Jest) | 82.67% | 69.28% | 80.98% | 83.14% |
-| **Frontend** (Vitest) | 61.62% | 53.58% | 50.00% | 64.54% |
+| **Backend** (Jest) | 83.37% | 69.55% | 82.29% | 83.90% |
+| **Frontend** (Vitest) | 63.54% | 55.13% | 51.77% | 66.39% |
+
+Frontend page coverage is modest: many screens are exercised by Playwright, while Vitest statement coverage remains in the mid-60% range.
 
 ### Security hardening (current release)
 
 - Report signing requires an auditor-or-higher role *and* membership of the report's project; batch/report/file/data-source routes check project membership.
 - Changing a password revokes every other refresh-token session; MFA/refresh tokens are rejected as access tokens.
-- Admin LLM / data-source test-connections and the embeddings-cache cleanup (owner only) are validated and authorised server side; REST connectors refuse cloud metadata-service addresses (private/on-prem hosts remain allowed by design).
-- Rate limits are on by default (only `docker-compose.test.yml` relaxes them for test runs).
-- PostgreSQL (5434) and Redis (6379) are published on `127.0.0.1` only; they are no longer reachable from other machines.
-- `k8s/secrets.yaml` was removed from the repository and is git-ignored; use `k8s/secrets.example.yaml` as a template. **The credentials that were in the old file remain in git history and must be treated as compromised - rotate them anywhere they were used.**
-- Dependencies: `npm audit` reports 0 vulnerabilities in the root, backend, frontend and `tests/e2e` packages.
+- Session restore re-checks `/auth/me`; protected routes require both the authenticated flag and a stored access token.
+- MFA setup only renders `otpauth://` links; other URL schemes are dropped.
+- API path segments are encoded before they are interpolated into request URLs.
+- Admin LLM / data-source test-connections and the embeddings-cache cleanup (owner only) are validated and authorised server side; REST connectors refuse cloud metadata-service addresses (private/loopback hosts remain allowed by design for on-prem connectors).
+- Rate limits are on by default (only `docker-compose.test.yml` or explicit test env vars relax them).
+- PostgreSQL (5434) and Redis (6379) are published on `127.0.0.1` only.
+- `k8s/secrets.yaml` is git-ignored; use `k8s/secrets.example.yaml` as a template. **Any credentials that previously lived in git history must be treated as compromised and rotated.**
+- Dependencies: `npm audit` on 2026-12-24 reported 0 vulnerabilities in the app root, backend, frontend and `tests/e2e` packages.
 
-> See [DEVELOPER-SETUP.md](docs/DEVELOPER-SETUP.md) for detailed test running instructions.
+### Residual risks
+
+- Access and refresh tokens are stored in browser `localStorage` (`esg-app-storage`). XSS would expose them; keep the CSP tight and treat token theft as a residual SPA risk.
+- Private and loopback outbound URLs stay allowed so on-prem REST/SFTP connectors can reach internal hosts.
+- Frontend unit coverage of pages is modest compared with backend coverage.
+
+> See [DEVELOPER-SETUP.md](docs/DEVELOPER-SETUP.md) and [security/README.md](security/README.md) for setup, audit, and scan instructions.
+
+---
+
+## 🤖 Agent / LLM integration (TBD)
+
+Status: **TBD**. Admin LLM settings and embeddings already support OpenAI, Azure OpenAI, Ollama, and a custom OpenAI-compatible endpoint. The AI Assistant page still uses local demo answers. A live Agent is not wired yet.
+
+Planned capabilities:
+
+- **Chat** grounded in the signed-in user's projects, activities, and reports
+- **Summaries** for dashboards, reports, imports, and audit trails
+- **Suggestions** for emission factors, missing data, and next compliance actions
+- **MCP + API tools** with the same role and project-membership checks as the REST API
+- **Connections**: hosted APIs, Ollama, LM Studio, OpenCode, and other custom OpenAI-compatible servers
+
+Probe a local or custom provider before saving it in Admin → AI model:
+
+```powershell
+.\scripts\llm\probe-providers.ps1
+.\scripts\llm\probe-providers.ps1 -Provider ollama
+.\scripts\llm\probe-providers.ps1 -Provider lmstudio
+```
+
+Full plan, security rules, API sketch, and implementation checklist: [docs/AGENT-LLM-INTEGRATION.md](docs/AGENT-LLM-INTEGRATION.md). Probe scripts: [scripts/llm/README.md](scripts/llm/README.md).
 
 ---
 
@@ -201,6 +259,7 @@ node scripts/generate-test-summary.js   # rebuilds test-reports/SUMMARY.md
 | [GHG Calculations](docs/GHG-CALCULATIONS.md) | Emission calculation methods |
 | [Standards](docs/STANDARDS-COMPLIANCE.md) | Compliance requirements |
 | [Developer Setup](docs/DEVELOPER-SETUP.md) | Development environment |
+| [Agent / LLM plan (TBD)](docs/AGENT-LLM-INTEGRATION.md) | Planned chat, summaries, suggestions, MCP, and provider connections |
 
 ---
 
@@ -237,6 +296,13 @@ docker compose up -d
 ---
 
 ## Changelog
+
+### Unreleased (2026-12-24)
+
+- Security hardening for outbound connectors, SSH validation, file-path handling, session restore, and dependency audits (`npm audit` reports 0 vulnerabilities)
+- Full verification: backend 1094, frontend 195, live API 161, Playwright 117 tests passing
+- SonarLint clean-up for unused `async` handlers, REST connector complexity, test DB credentials, and Playwright fixed waits
+- **TBD:** Agent / LLM plan for chat, summaries, suggestions, MCP, API, and custom connections (Ollama, LM Studio, OpenCode). See [docs/AGENT-LLM-INTEGRATION.md](docs/AGENT-LLM-INTEGRATION.md)
 
 ### v0.6.0 (2026-11-30)
 

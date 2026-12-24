@@ -2,8 +2,24 @@
 // Full-featured API client for all backend endpoints
 
 import { useAppStore } from '../store/appStore';
+import { encodePathSegment } from './utils';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:2047/api/v1';
+const FALLBACK_API_URL = 'http://localhost:2047/api/v1';
+
+/** Only http(s) API bases are accepted; VITE_* values are public build-time config. */
+function resolveApiBaseUrl(raw: string | undefined): string {
+  const candidate = raw?.trim() || FALLBACK_API_URL;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return FALLBACK_API_URL;
+    return candidate.replace(/\/$/, '');
+  } catch {
+    return FALLBACK_API_URL;
+  }
+}
+
+const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
+const apiId = encodePathSegment;
 
 // Types
 
@@ -246,6 +262,7 @@ async function refreshAccessToken(): Promise<string | null> {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
+        credentials: 'omit',
         signal: controller.signal,
       });
       const data = await response.json().catch(() => ({}));
@@ -340,6 +357,7 @@ async function apiFetch<T = any>(
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers,
+      credentials: 'omit',
       signal: controller.signal,
     });
     const data = await readResponseBody(response);
@@ -371,7 +389,7 @@ async function apiRawFetch(endpoint: string, options: RequestInit = {}): Promise
   if (token) {
     (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
   }
-  return fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
+  return fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers, credentials: 'omit' });
 }
 
 // Auth API
@@ -443,36 +461,36 @@ export const authApi = {
 // Projects API
 export const projectsApi = {
   getAll: async () => apiFetch('/projects'),
-  getById: async (id: string) => apiFetch(`/projects/${id}`),
+  getById: async (id: string) => apiFetch(`/projects/${apiId(id)}`),
   create: async (data: any) => apiFetch('/projects', {
     method: 'POST',
     body: JSON.stringify(data),
   }),
-  update: async (id: string, data: any) => apiFetch(`/projects/${id}`, {
+  update: async (id: string, data: any) => apiFetch(`/projects/${apiId(id)}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   }),
-  delete: async (id: string) => apiFetch(`/projects/${id}`, {
+  delete: async (id: string) => apiFetch(`/projects/${apiId(id)}`, {
     method: 'DELETE',
   }),
 
   getMembers: async (projectId: string): Promise<ApiResponse<ProjectMember[]>> =>
-    apiFetch<ProjectMember[]>(`/projects/${projectId}/members`),
+    apiFetch<ProjectMember[]>(`/projects/${apiId(projectId)}/members`),
 
   addMember: async (projectId: string, body: { email: string; role: string }) =>
-    apiFetch(`/projects/${projectId}/members`, {
+    apiFetch(`/projects/${apiId(projectId)}/members`, {
       method: 'POST',
       body: JSON.stringify(body),
     }),
 
   updateMember: async (projectId: string, memberId: string, body: { role: string }) =>
-    apiFetch(`/projects/${projectId}/members/${memberId}`, {
+    apiFetch(`/projects/${apiId(projectId)}/members/${apiId(memberId)}`, {
       method: 'PATCH',
       body: JSON.stringify(body),
     }),
 
   removeMember: async (projectId: string, memberId: string) =>
-    apiFetch(`/projects/${projectId}/members/${memberId}`, { method: 'DELETE' }),
+    apiFetch(`/projects/${apiId(projectId)}/members/${apiId(memberId)}`, { method: 'DELETE' }),
 };
 
 export const securityApi = {
@@ -489,32 +507,33 @@ export const securityApi = {
   getSummary: async (): Promise<ApiResponse<SecuritySummary>> => apiFetch<SecuritySummary>('/security/summary'),
 
   resolveAlert: async (id: string) =>
-    apiFetch(`/security/alerts/${id}/resolve`, { method: 'POST' }),
+    apiFetch(`/security/alerts/${apiId(id)}/resolve`, { method: 'POST' }),
 };
 
 // Activities API
 export const activitiesApi = {
-  getByProject: async (projectId: string) => apiFetch(`/activities/project/${projectId}`),
+  getByProject: async (projectId: string) => apiFetch(`/activities/project/${apiId(projectId)}`),
   create: async (data: any) => apiFetch('/activities', {
     method: 'POST',
     body: JSON.stringify(data),
   }),
-  createForProject: async (projectId: string, data: any) => apiFetch(`/activities/project/${projectId}`, {
+  createForProject: async (projectId: string, data: any) => apiFetch(`/activities/project/${apiId(projectId)}`, {
     method: 'POST',
     body: JSON.stringify(data),
   }),
-  update: async (id: string, data: any) => apiFetch(`/activities/${id}`, {
+  update: async (id: string, data: any) => apiFetch(`/activities/${apiId(id)}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   }),
-  delete: async (id: string) => apiFetch(`/activities/${id}`, {
+  delete: async (id: string) => apiFetch(`/activities/${apiId(id)}`, {
     method: 'DELETE',
   }),
-  getSummary: async (projectId: string) => apiFetch(`/activities/project/${projectId}/summary`),
+  getSummary: async (projectId: string) => apiFetch(`/activities/project/${apiId(projectId)}/summary`),
   export: async (projectId: string, format: string = 'csv') => {
     const token = getAuthToken();
-    const response = await fetch(`${API_BASE_URL}/activities/project/${projectId}/export?format=${format}`, {
+    const response = await fetch(`${API_BASE_URL}/activities/project/${apiId(projectId)}/export?format=${apiId(format)}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'omit',
     });
     return response;
   },
@@ -523,39 +542,39 @@ export const activitiesApi = {
 // Calculations API
 export const calculationsApi = {
   // Calculate all activities for a project
-  calculateAll: async (projectId: string) => apiFetch(`/calculate/project/${projectId}/all`, {
+  calculateAll: async (projectId: string) => apiFetch(`/calculate/project/${apiId(projectId)}/all`, {
     method: 'POST',
   }),
   // Calculate a specific activity
-  calculateActivity: async (projectId: string, activityId: string) => apiFetch(`/calculate/activity/${projectId}/${activityId}`, {
+  calculateActivity: async (projectId: string, activityId: string) => apiFetch(`/calculate/activity/${apiId(projectId)}/${apiId(activityId)}`, {
     method: 'POST',
   }),
   // Get project totals (scope 1/2/3 breakdown)
-  getTotals: async (projectId: string) => apiFetch(`/calculate/project/${projectId}/totals`),
+  getTotals: async (projectId: string) => apiFetch(`/calculate/project/${apiId(projectId)}/totals`),
   // Calculate CFP for project
-  calculateCFP: async (projectId: string, options?: any) => apiFetch(`/calculate/project/${projectId}/cfp`, {
+  calculateCFP: async (projectId: string, options?: any) => apiFetch(`/calculate/project/${apiId(projectId)}/cfp`, {
     method: 'POST',
     body: JSON.stringify(options || {}),
   }),
   // Calculate CFO for project
-  calculateCFO: async (projectId: string, options?: any) => apiFetch(`/calculate/project/${projectId}/cfo`, {
+  calculateCFO: async (projectId: string, options?: any) => apiFetch(`/calculate/project/${apiId(projectId)}/cfo`, {
     method: 'POST',
     body: JSON.stringify(options || {}),
   }),
   // Legacy: calculate (alias for calculateAll)
-  calculate: async (projectId: string) => apiFetch(`/calculate/project/${projectId}/all`, {
+  calculate: async (projectId: string) => apiFetch(`/calculate/project/${apiId(projectId)}/all`, {
     method: 'POST',
   }),
-  getHistory: async (projectId: string) => apiFetch(`/projects/${projectId}/calculations`),
+  getHistory: async (projectId: string) => apiFetch(`/projects/${apiId(projectId)}/calculations`),
 };
 
 // Reports API
 export const reportsApi = {
   // Get all reports for a project
-  getByProject: async (projectId: string) => apiFetch(`/reports/project/${projectId}`),
+  getByProject: async (projectId: string) => apiFetch(`/reports/project/${apiId(projectId)}`),
 
   // Get a single report
-  getById: async (id: string) => apiFetch(`/reports/${id}`),
+  getById: async (id: string) => apiFetch(`/reports/${apiId(id)}`),
 
   // Generate a new report
   generate: async (data: ReportGenerateOptions) => apiFetch('/reports/generate', {
@@ -564,13 +583,13 @@ export const reportsApi = {
   }),
 
   // Delete a report
-  delete: async (id: string) => apiFetch(`/reports/${id}`, {
+  delete: async (id: string) => apiFetch(`/reports/${apiId(id)}`, {
     method: 'DELETE',
   }),
 
   // Download a report
   download: async (id: string, format: string) => {
-    return apiRawFetch(`/reports/${id}/download?format=${format}`);
+    return apiRawFetch(`/reports/${apiId(id)}/download?format=${apiId(format)}`);
   },
 };
 
@@ -589,10 +608,10 @@ export const emissionFactorsApi = {
   },
 
   // Get by ID
-  getById: async (id: string) => apiFetch(`/emission-factors/${id}`),
+  getById: async (id: string) => apiFetch(`/emission-factors/${apiId(id)}`),
 
   // Get by scope
-  getByScope: async (scope: string) => apiFetch(`/emission-factors/scope/${scope}`),
+  getByScope: async (scope: string) => apiFetch(`/emission-factors/scope/${apiId(scope)}`),
 
   // Create custom emission factor
   create: async (data: any) => apiFetch('/emission-factors', {
@@ -601,13 +620,13 @@ export const emissionFactorsApi = {
   }),
 
   // Update emission factor
-  update: async (id: string, data: any) => apiFetch(`/emission-factors/${id}`, {
+  update: async (id: string, data: any) => apiFetch(`/emission-factors/${apiId(id)}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   }),
 
   // Delete emission factor
-  delete: async (id: string) => apiFetch(`/emission-factors/${id}`, {
+  delete: async (id: string) => apiFetch(`/emission-factors/${apiId(id)}`, {
     method: 'DELETE',
   }),
 
@@ -635,31 +654,31 @@ export const filesApi = {
     return apiFetch('/files/upload', { method: 'POST', body: formData });
   },
 
-  listByProject: async (projectId: string) => apiFetch(`/files/project/${projectId}`),
+  listByProject: async (projectId: string) => apiFetch(`/files/project/${apiId(projectId)}`),
 
-  downloadTemplate: async (format: string) => apiRawFetch(`/files/template/${format}`),
+  downloadTemplate: async (format: string) => apiRawFetch(`/files/template/${apiId(format)}`),
 
   // Get file info
-  getById: async (id: string) => apiFetch(`/files/${id}`),
+  getById: async (id: string) => apiFetch(`/files/${apiId(id)}`),
 
   // Download a file
-  download: async (id: string) => apiRawFetch(`/files/${id}/download`),
+  download: async (id: string) => apiRawFetch(`/files/${apiId(id)}/download`),
 
   // Parse uploaded file (CSV/Excel)
   parse: async (id: string, options?: { headerRow?: number; sheetName?: string }) =>
-    apiFetch(`/files/${id}/parse`, {
+    apiFetch(`/files/${apiId(id)}/parse`, {
       method: 'POST',
       body: JSON.stringify(options || {}),
     }),
 
   // Delete a file
-  delete: async (id: string) => apiFetch(`/files/${id}`, {
+  delete: async (id: string) => apiFetch(`/files/${apiId(id)}`, {
     method: 'DELETE',
   }),
 
   // Import parsed data as activities
   importAsActivities: async (id: string, projectId: string, mappings: Record<string, string>) =>
-    apiFetch(`/files/${id}/import`, {
+    apiFetch(`/files/${apiId(id)}/import`, {
       method: 'POST',
       body: JSON.stringify({ projectId, mappings }),
     }),
@@ -676,10 +695,10 @@ export const auditLogsApi = {
     if (params.action) queryParams.append('action', params.action);
     if (params.limit) queryParams.append('limit', params.limit.toString());
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return apiFetch(`/audit-logs/project/${params.projectId}${query}`);
+    return apiFetch(`/audit-logs/project/${apiId(params.projectId)}${query}`);
   },
 
-  getByProject: async (projectId: string) => apiFetch(`/audit-logs/project/${projectId}`),
+  getByProject: async (projectId: string) => apiFetch(`/audit-logs/project/${apiId(projectId)}`),
 };
 
 // Signatures API
@@ -693,9 +712,9 @@ export const signaturesApi = {
       body: JSON.stringify({ reportId, signatureType: data.signatureType || 'approval', ...data }),
     }),
 
-  getByProject: async (projectId: string) => apiFetch(`/signatures/project/${projectId}`),
+  getByProject: async (projectId: string) => apiFetch(`/signatures/project/${apiId(projectId)}`),
 
-  verify: async (reportId: string) => apiFetch(`/signatures/${reportId}/verify`),
+  verify: async (reportId: string) => apiFetch(`/signatures/${apiId(reportId)}/verify`),
 };
 
 // Standards API
@@ -704,7 +723,7 @@ export const standardsApi = {
   getAll: async () => apiFetch('/standards'),
 
   // Get standard details
-  getById: async (standardId: string) => apiFetch(`/standards/${standardId}`),
+  getById: async (standardId: string) => apiFetch(`/standards/${apiId(standardId)}`),
 };
 
 // ESG Goals API
@@ -716,54 +735,54 @@ export const goalsApi = {
     if (params?.category) queryParams.append('category', params.category);
     if (params?.scope) queryParams.append('scope', params.scope);
     const query = queryParams.toString() ? `?${queryParams.toString()}` : '';
-    return apiFetch(`/goals/project/${projectId}${query}`);
+    return apiFetch(`/goals/project/${apiId(projectId)}${query}`);
   },
 
   // Get goals summary
-  getSummary: async (projectId: string) => apiFetch(`/goals/project/${projectId}/summary`),
+  getSummary: async (projectId: string) => apiFetch(`/goals/project/${apiId(projectId)}/summary`),
 
   // Get single goal
-  getById: async (projectId: string, goalId: string) => apiFetch(`/goals/project/${projectId}/${goalId}`),
+  getById: async (projectId: string, goalId: string) => apiFetch(`/goals/project/${apiId(projectId)}/${apiId(goalId)}`),
 
   // Create a goal
-  create: async (projectId: string, data: any) => apiFetch(`/goals/project/${projectId}`, {
+  create: async (projectId: string, data: any) => apiFetch(`/goals/project/${apiId(projectId)}`, {
     method: 'POST',
     body: JSON.stringify(data),
   }),
 
   // Update a goal
-  update: async (projectId: string, goalId: string, data: any) => apiFetch(`/goals/project/${projectId}/${goalId}`, {
+  update: async (projectId: string, goalId: string, data: any) => apiFetch(`/goals/project/${apiId(projectId)}/${apiId(goalId)}`, {
     method: 'PUT',
     body: JSON.stringify(data),
   }),
 
   // Update goal progress from emissions
-  updateProgress: async (projectId: string, goalId: string) => apiFetch(`/goals/project/${projectId}/${goalId}/progress`, {
+  updateProgress: async (projectId: string, goalId: string) => apiFetch(`/goals/project/${apiId(projectId)}/${apiId(goalId)}/progress`, {
     method: 'POST',
   }),
 
   // Bulk update all goals progress
-  bulkUpdateProgress: async (projectId: string) => apiFetch(`/goals/project/${projectId}/bulk-progress`, {
+  bulkUpdateProgress: async (projectId: string) => apiFetch(`/goals/project/${apiId(projectId)}/bulk-progress`, {
     method: 'POST',
   }),
 
   // Delete a goal
-  delete: async (projectId: string, goalId: string) => apiFetch(`/goals/project/${projectId}/${goalId}`, {
+  delete: async (projectId: string, goalId: string) => apiFetch(`/goals/project/${apiId(projectId)}/${apiId(goalId)}`, {
     method: 'DELETE',
   }),
 };
 
 export const dataSourcesApi = {
-  list: async (projectId: string) => apiFetch(`/data-sources/${projectId}`),
-  get: async (projectId: string, id: string) => apiFetch(`/data-sources/${projectId}/${id}`),
+  list: async (projectId: string) => apiFetch(`/data-sources/${apiId(projectId)}`),
+  get: async (projectId: string, id: string) => apiFetch(`/data-sources/${apiId(projectId)}/${apiId(id)}`),
   create: async (projectId: string, data: Record<string, unknown>) =>
-    apiFetch(`/data-sources/${projectId}`, { method: 'POST', body: JSON.stringify(data) }),
+    apiFetch(`/data-sources/${apiId(projectId)}`, { method: 'POST', body: JSON.stringify(data) }),
   update: async (projectId: string, id: string, data: Record<string, unknown>) =>
-    apiFetch(`/data-sources/${projectId}/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    apiFetch(`/data-sources/${apiId(projectId)}/${apiId(id)}`, { method: 'PUT', body: JSON.stringify(data) }),
   remove: async (projectId: string, id: string) =>
-    apiFetch(`/data-sources/${projectId}/${id}`, { method: 'DELETE' }),
+    apiFetch(`/data-sources/${apiId(projectId)}/${apiId(id)}`, { method: 'DELETE' }),
   sync: async (projectId: string, id: string) =>
-    apiFetch(`/data-sources/${projectId}/${id}/sync`, { method: 'POST' }),
+    apiFetch(`/data-sources/${apiId(projectId)}/${apiId(id)}/sync`, { method: 'POST' }),
   testConnection: async (type: string, config: Record<string, unknown>) =>
     apiFetch('/data-sources/test-connection', {
       method: 'POST',
@@ -780,26 +799,26 @@ export const particulatesApi = {
       body: JSON.stringify(payload),
     }),
   getProjectSummary: async (projectId: string) =>
-    apiFetch(`/particulates/project/${projectId}/summary`),
+    apiFetch(`/particulates/project/${apiId(projectId)}/summary`),
   calculateProjectAll: async (projectId: string, controlTechnology?: string) =>
-    apiFetch(`/particulates/project/${projectId}/calculate-all`, {
+    apiFetch(`/particulates/project/${apiId(projectId)}/calculate-all`, {
       method: 'POST',
       body: JSON.stringify(controlTechnology ? { controlTechnology } : {}),
     }),
   listMeasurements: async (projectId: string) =>
-    apiFetch(`/particulates/project/${projectId}/measurements`),
+    apiFetch(`/particulates/project/${apiId(projectId)}/measurements`),
   createMeasurement: async (projectId: string, data: Record<string, unknown>) =>
-    apiFetch(`/particulates/project/${projectId}/measurements`, {
+    apiFetch(`/particulates/project/${apiId(projectId)}/measurements`, {
       method: 'POST',
       body: JSON.stringify(data),
     }),
   importMeasurements: async (projectId: string, measurements: Array<Record<string, unknown>>) =>
-    apiFetch(`/particulates/project/${projectId}/measurements/import`, {
+    apiFetch(`/particulates/project/${apiId(projectId)}/measurements/import`, {
       method: 'POST',
       body: JSON.stringify({ measurements }),
     }),
   deleteMeasurement: async (projectId: string, measurementId: string) =>
-    apiFetch(`/particulates/project/${projectId}/measurements/${measurementId}`, {
+    apiFetch(`/particulates/project/${apiId(projectId)}/measurements/${apiId(measurementId)}`, {
       method: 'DELETE',
     }),
 };
@@ -1029,12 +1048,12 @@ export const adminApi = {
 
   getSettings: async (): Promise<ApiResponse<SettingsSections>> => apiFetch<SettingsSections>('/admin/settings'),
   getSection: async <K extends SettingsSectionName>(section: K): Promise<ApiResponse<SettingsSections[K]>> =>
-    apiFetch<SettingsSections[K]>(`/admin/settings/${section}`),
+    apiFetch<SettingsSections[K]>(`/admin/settings/${apiId(section)}`),
   updateSection: async <K extends SettingsSectionName>(
     section: K,
     patch: Record<string, unknown>
   ): Promise<ApiResponse<SettingsSections[K]>> =>
-    apiFetch<SettingsSections[K]>(`/admin/settings/${section}`, { method: 'PUT', body: JSON.stringify(patch) }),
+    apiFetch<SettingsSections[K]>(`/admin/settings/${apiId(section)}`, { method: 'PUT', body: JSON.stringify(patch) }),
 
   database: async (): Promise<ApiResponse<DatabaseStatus>> => apiFetch<DatabaseStatus>('/admin/database'),
   testDatabase: async (): Promise<ApiResponse<TestResult>> =>
@@ -1061,15 +1080,15 @@ export const adminApi = {
       body: JSON.stringify(body),
     }),
   updateUser: async (id: string, patch: { role?: string; isActive?: boolean }) =>
-    apiFetch<AdminUser>(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+    apiFetch<AdminUser>(`/admin/users/${apiId(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }),
   resetPassword: async (id: string) =>
-    apiFetch<{ temporaryPassword: string }>(`/admin/users/${id}/reset-password`, { method: 'POST' }),
+    apiFetch<{ temporaryPassword: string }>(`/admin/users/${apiId(id)}/reset-password`, { method: 'POST' }),
 };
 // Health check
 export const healthCheck = async (): Promise<boolean> => {
   try {
     const baseUrl = API_BASE_URL.replace(/\/api\/v1$/, '');
-    const response = await fetch(`${baseUrl}/health`);
+    const response = await fetch(`${baseUrl}/health`, { credentials: 'omit' });
     return response.ok;
   } catch {
     return false;

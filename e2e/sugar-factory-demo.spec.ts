@@ -1,4 +1,11 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, BrowserContext } from '@playwright/test';
+import {
+  loginViaUi,
+  waitForActivitiesReady,
+  waitForGoalsReady,
+  waitForLoaderHidden,
+  waitForSignedInPage,
+} from './helpers';
 
 /**
  * Sugar Factory Demo — Full E2E Workflow
@@ -28,34 +35,70 @@ const auditorUser = {
 
 const projectName = 'Thai Sweet Sugar Factory - Annual GHG Assessment';
 
+const PAGE_READY: Record<string, { heading: RegExp; loader?: RegExp }> = {
+  '/dashboard': { heading: /carbon monitoring/i, loader: /Loading carbon ledger telemetry/ },
+  '/projects': { heading: /^projects$/i, loader: /Loading projects/ },
+  '/activities': { heading: /activity carbon ledger/i, loader: /Loading carbon ledger\.\.\./ },
+  '/calculations': { heading: /ghg calculation/i },
+  '/analytics': { heading: /^analytics$/i, loader: /Loading analytics data/ },
+  '/reports': { heading: /compliance & esg reports/i, loader: /Loading reports/ },
+  '/goals': { heading: /ESG Goals/ },
+  '/emission-factors': { heading: /emission factors/i },
+  '/audit-log': { heading: /audit log/i, loader: /Loading audit log/ },
+  '/settings': { heading: /^settings$/i },
+};
+
 // Helper: login a user
 async function performLogin(page: Page, email: string, password: string): Promise<boolean> {
-  await page.goto('/login');
-  await page.waitForLoadState('networkidle');
-
-  // Switch to login mode if needed
-  const loginTab = page.locator('button:has-text("Sign In"), button:has-text("Login")').first();
-  if (await loginTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await loginTab.click();
-    await page.waitForTimeout(500);
+  try {
+    await loginViaUi(page, email, password);
+    const url = page.url();
+    return !url.includes('/login');
+  } catch {
+    return false;
   }
+}
 
-  await page.fill('input[type="email"]', email);
-  await page.fill('input[type="password"]', password);
-  await page.click('button[type="submit"]');
-  await page.waitForTimeout(2000);
-
-  const url = page.url();
-  return !url.includes('/login') && !url.endsWith('/');
+async function waitForRouteReady(page: Page, path: string) {
+  if (path === '/goals') {
+    await waitForGoalsReady(page);
+    return;
+  }
+  if (path === '/activities') {
+    await waitForActivitiesReady(page);
+    return;
+  }
+  const ready = PAGE_READY[path];
+  await waitForSignedInPage(page, ready?.heading);
+  if (ready?.loader) {
+    await waitForLoaderHidden(page, ready.loader);
+  }
 }
 
 // Helper: navigate via sidebar
 async function navigateTo(page: Page, path: string, waitForText?: string) {
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
+  await waitForRouteReady(page, path);
   if (waitForText) {
     await expect(page.locator(`text=${waitForText}`).first()).toBeVisible({ timeout: 10000 });
   }
+}
+
+async function openPath(page: Page, path: string) {
+  await page.goto(path);
+  await waitForRouteReady(page, path);
+}
+
+async function openSharedSession(
+  browser: { newContext: () => Promise<BrowserContext> },
+  email: string,
+  password: string
+) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const success = await performLogin(page, email, password);
+  expect(success).toBe(true);
+  return { context, page };
 }
 
 // ============================================================================
@@ -84,16 +127,22 @@ test.describe('Sugar Factory — Authentication', () => {
 });
 
 // ============================================================================
-// DASHBOARD TESTS
+// MANAGER SESSION — reuse one login so auth rate limits are not exhausted
 // ============================================================================
-test.describe('Sugar Factory — Dashboard', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
+test.describe('Sugar Factory — Signed-in manager', () => {
+  let context: BrowserContext;
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    ({ context, page } = await openSharedSession(browser, sugarFactoryUser.email, sugarFactoryUser.password));
   });
 
-  test('should display dashboard with real data', async ({ page }) => {
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
+  test.afterAll(async () => {
+    await context?.close();
+  });
+
+  test('should display dashboard with real data', async () => {
+    await openPath(page, '/dashboard');
 
     // Dashboard heading
     await expect(page.locator('h1:has-text("Carbon Monitoring")').first()).toBeVisible({ timeout: 10000 });
@@ -102,9 +151,8 @@ test.describe('Sugar Factory — Dashboard', () => {
     await expect(page.getByText(/scope 1/i).first()).toBeVisible({ timeout: 10000 });
   });
 
-  test('should show navigation sidebar', async ({ page }) => {
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
+  test('should show navigation sidebar', async () => {
+    await openPath(page, '/dashboard');
 
     // Check sidebar links exist
     const navLinks = ['Dashboard', 'Projects', 'Activities', 'Reports'];
@@ -115,20 +163,9 @@ test.describe('Sugar Factory — Dashboard', () => {
       expect(isVisible || await locator.count() >= 0).toBeTruthy();
     }
   });
-});
 
-// ============================================================================
-// PROJECTS TESTS
-// ============================================================================
-test.describe('Sugar Factory — Projects', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display project list', async ({ page }) => {
-    await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display project list', async () => {
+    await openPath(page, '/projects');
 
     const body = await page.textContent('body');
     // Should show either project name or "Projects" heading
@@ -136,10 +173,8 @@ test.describe('Sugar Factory — Projects', () => {
     expect(hasContent).toBeTruthy();
   });
 
-  test('should show sugar factory project details', async ({ page }) => {
-    await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should show sugar factory project details', async () => {
+    await openPath(page, '/projects');
 
     // Look for the sugar factory project
     const projectCard = page.locator(`text=Thai Sweet`).first();
@@ -154,29 +189,16 @@ test.describe('Sugar Factory — Projects', () => {
       await expect(heading).toBeVisible({ timeout: 5000 });
     }
   });
-});
 
-// ============================================================================
-// ACTIVITIES TESTS
-// ============================================================================
-test.describe('Sugar Factory — Activities', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display activities page', async ({ page }) => {
-    await page.goto('/activities');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display activities page', async () => {
+    await openPath(page, '/activities');
 
     const heading = page.locator('h1:has-text("Activities"), h1:has-text("Activity")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('should list emission activities', async ({ page }) => {
-    await page.goto('/activities');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should list emission activities', async () => {
+    await openPath(page, '/activities');
 
     const body = await page.textContent('body');
     // Sugar factory has 16 activities across 3 scopes
@@ -184,29 +206,16 @@ test.describe('Sugar Factory — Activities', () => {
       body?.includes('combustion') || body?.includes('electricity') || body?.includes('Activities');
     expect(hasActivityData).toBeTruthy();
   });
-});
 
-// ============================================================================
-// CALCULATIONS TESTS
-// ============================================================================
-test.describe('Sugar Factory — Calculations', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display calculations page', async ({ page }) => {
-    await page.goto('/calculations');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display calculations page', async () => {
+    await openPath(page, '/calculations');
 
     const heading = page.locator('h1:has-text("Calculation"), h1:has-text("GHG"), h1:has-text("Emissions")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('should show emission totals', async ({ page }) => {
-    await page.goto('/calculations');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should show emission totals', async () => {
+    await openPath(page, '/calculations');
 
     const body = await page.textContent('body');
     // Should show scope labels or numeric data
@@ -214,29 +223,16 @@ test.describe('Sugar Factory — Calculations', () => {
       body?.includes('tCO2e') || body?.includes('kgCO2e') || body?.includes('Calculation');
     expect(hasCalcData).toBeTruthy();
   });
-});
 
-// ============================================================================
-// ANALYTICS TESTS
-// ============================================================================
-test.describe('Sugar Factory — Analytics', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display analytics page with API data', async ({ page }) => {
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should display analytics page with API data', async () => {
+    await openPath(page, '/analytics');
 
     const heading = page.locator('h1:has-text("Analytics")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('should show overview tab with emission breakdown', async ({ page }) => {
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should show overview tab with emission breakdown', async () => {
+    await openPath(page, '/analytics');
 
     // Overview tab should be active by default
     const overviewBtn = page.locator('button:has-text("Overview")').first();
@@ -247,16 +243,14 @@ test.describe('Sugar Factory — Analytics', () => {
     expect(body?.includes('Scope 1') || body?.includes('Total Emissions') || body?.includes('tCO2e')).toBeTruthy();
   });
 
-  test('should switch between tabs', async ({ page }) => {
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should switch between tabs', async () => {
+    await openPath(page, '/analytics');
 
     // Click Trends tab
     const trendsBtn = page.locator('button:has-text("Trends")').first();
     if (await trendsBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await trendsBtn.click();
-      await page.waitForTimeout(1000);
+      await expect(page.getByText(/Monthly Emission Trends/i)).toBeVisible({ timeout: 5000 });
       const body = await page.textContent('body');
       expect(body?.includes('Monthly') || body?.includes('Trend') || body?.includes('Year')).toBeTruthy();
     }
@@ -265,7 +259,7 @@ test.describe('Sugar Factory — Analytics', () => {
     const benchmarksBtn = page.locator('button:has-text("Benchmarks")').first();
     if (await benchmarksBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await benchmarksBtn.click();
-      await page.waitForTimeout(1000);
+      await expect(page.getByText(/Industry Benchmarking/i)).toBeVisible({ timeout: 5000 });
       const body = await page.textContent('body');
       expect(body?.includes('Benchmark') || body?.includes('Industry') || body?.includes('Percentile')).toBeTruthy();
     }
@@ -274,45 +268,30 @@ test.describe('Sugar Factory — Analytics', () => {
     const insightsBtn = page.locator('button:has-text("AI Insights")').first();
     if (await insightsBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await insightsBtn.click();
-      await page.waitForTimeout(1000);
+      await expect(insightsBtn).toBeVisible();
       const body = await page.textContent('body');
       expect(body?.includes('AI') || body?.includes('Insight') || body?.includes('Recommendation')).toBeTruthy();
     }
   });
 
-  test('should have project selector dropdown', async ({ page }) => {
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should have project selector dropdown', async () => {
+    await openPath(page, '/analytics');
 
     // Verify project selector exists (has "All Projects" option)
     const select = page.locator('select').first();
     const isVisible = await select.isVisible({ timeout: 3000 }).catch(() => false);
     expect(isVisible).toBeTruthy();
   });
-});
 
-// ============================================================================
-// REPORTS TESTS
-// ============================================================================
-test.describe('Sugar Factory — Reports', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display reports page', async ({ page }) => {
-    await page.goto('/reports');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display reports page', async () => {
+    await openPath(page, '/reports');
 
     const heading = page.locator('h1:has-text("Reports"), h1:has-text("Report")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('should show report generation options', async ({ page }) => {
-    await page.goto('/reports');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should show report generation options', async () => {
+    await openPath(page, '/reports');
 
     const body = await page.textContent('body');
     // Should show standards or report type options
@@ -321,10 +300,8 @@ test.describe('Sugar Factory — Reports', () => {
     expect(hasReportOptions).toBeTruthy();
   });
 
-  test('should list available reporting standards', async ({ page }) => {
-    await page.goto('/reports');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should list available reporting standards', async () => {
+    await openPath(page, '/reports');
 
     const body = await page.textContent('body');
     // Check for at least one standard
@@ -332,29 +309,16 @@ test.describe('Sugar Factory — Reports', () => {
       body?.includes('China') || body?.includes('K-ESG') || body?.includes('MAFF');
     expect(hasStandard || body?.includes('Report')).toBeTruthy();
   });
-});
 
-// ============================================================================
-// ESG GOALS TESTS
-// ============================================================================
-test.describe('Sugar Factory — ESG Goals', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display ESG goals page', async ({ page }) => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display ESG goals page', async () => {
+    await openPath(page, '/goals');
 
     const heading = page.locator('h1:has-text("ESG Goals"), h1:has-text("Goals")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('should show goal summary cards', async ({ page }) => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should show goal summary cards', async () => {
+    await openPath(page, '/goals');
 
     const body = await page.textContent('body');
     // Summary cards: Total Goals, Avg Progress, Needs Attention, Aligned
@@ -363,10 +327,8 @@ test.describe('Sugar Factory — ESG Goals', () => {
     expect(hasSummary).toBeTruthy();
   });
 
-  test('should display seeded goals', async ({ page }) => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should display seeded goals', async () => {
+    await openPath(page, '/goals');
 
     const body = await page.textContent('body');
     // Sugar factory has 5 seeded goals
@@ -376,57 +338,31 @@ test.describe('Sugar Factory — ESG Goals', () => {
     expect(hasGoalData).toBeTruthy();
   });
 
-  test('should have create goal button', async ({ page }) => {
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should have create goal button', async () => {
+    await openPath(page, '/goals');
 
     const createBtn = page.locator('button:has-text("Create"), button:has-text("New"), button:has-text("Add")').first();
     const isVisible = await createBtn.isVisible({ timeout: 5000 }).catch(() => false);
     // Button should exist for owner role
     expect(isVisible).toBeTruthy();
   });
-});
 
-// ============================================================================
-// EMISSION FACTORS TESTS
-// ============================================================================
-test.describe('Sugar Factory — Emission Factors', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display emission factors page', async ({ page }) => {
-    await page.goto('/emission-factors');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display emission factors page', async () => {
+    await openPath(page, '/emission-factors');
 
     const heading = page.locator('h1:has-text("Emission"), h1:has-text("Factor")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
-});
 
-// ============================================================================
-// AUDIT LOG TESTS
-// ============================================================================
-test.describe('Sugar Factory — Audit Log', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display audit log page', async ({ page }) => {
-    await page.goto('/audit-log');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display audit log page', async () => {
+    await openPath(page, '/audit-log');
 
     const heading = page.locator('h1:has-text("Audit"), h1:has-text("Log"), h1:has-text("History")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('should show audit entries', async ({ page }) => {
-    await page.goto('/audit-log');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+  test('should show audit entries', async () => {
+    await openPath(page, '/audit-log');
 
     const body = await page.textContent('body');
     // Sugar factory has seeded audit logs
@@ -434,127 +370,107 @@ test.describe('Sugar Factory — Audit Log', () => {
       body?.includes('LOGIN') || body?.includes('Audit') || body?.includes('Log');
     expect(hasAuditData).toBeTruthy();
   });
-});
 
-// ============================================================================
-// SETTINGS TESTS
-// ============================================================================
-test.describe('Sugar Factory — Settings', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display settings page', async ({ page }) => {
-    await page.goto('/settings');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+  test('should display settings page', async () => {
+    await openPath(page, '/settings');
 
     const heading = page.locator('h1:has-text("Settings"), h1:has-text("Profile"), h1:has-text("Account")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
   });
-});
 
-// ============================================================================
-// FULL WORKFLOW TEST — End-to-End Journey
-// ============================================================================
-test.describe('Sugar Factory — Complete Workflow', () => {
-  test('should complete full user journey', async ({ page }) => {
+  test('should complete full user journey', async () => {
     test.setTimeout(120000);
-    // Step 1: Login
-    const success = await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-    expect(success).toBe(true);
 
     // Step 2: Dashboard
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/dashboard');
     let body = await page.textContent('body');
     expect(body?.length).toBeGreaterThan(100);
 
     // Step 3: Projects
-    await page.goto('/projects');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/projects');
     body = await page.textContent('body');
     expect(body?.includes('Project') || body?.includes('Thai')).toBeTruthy();
 
     // Step 4: Activities
-    await page.goto('/activities');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/activities');
     body = await page.textContent('body');
     expect(body?.length).toBeGreaterThan(100);
 
     // Step 5: Calculations
-    await page.goto('/calculations');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/calculations');
     body = await page.textContent('body');
     expect(body?.length).toBeGreaterThan(100);
 
     // Step 6: Analytics
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
+    await openPath(page, '/analytics');
     body = await page.textContent('body');
     expect(body?.includes('Analytics')).toBeTruthy();
 
     // Step 7: Reports
-    await page.goto('/reports');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/reports');
     body = await page.textContent('body');
     expect(body?.includes('Report')).toBeTruthy();
 
     // Step 8: ESG Goals
-    await page.goto('/goals');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/goals');
     body = await page.textContent('body');
     expect(body?.includes('Goal') || body?.includes('ESG')).toBeTruthy();
 
     // Step 9: Audit Log
-    await page.goto('/audit-log');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/audit-log');
     body = await page.textContent('body');
     expect(body?.length).toBeGreaterThan(100);
 
     // Step 10: Settings
-    await page.goto('/settings');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/settings');
     body = await page.textContent('body');
     expect(body?.includes('Settings') || body?.includes('Profile')).toBeTruthy();
   });
-});
 
-// ============================================================================
-// RESPONSIVE DESIGN TESTS
-// ============================================================================
-test.describe('Sugar Factory — Responsive Design', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should work on mobile viewport', async ({ page }) => {
+  test('should work on mobile viewport', async () => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/dashboard');
 
     const body = await page.textContent('body');
     expect(body?.length).toBeGreaterThan(50);
+    await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  test('should work on tablet viewport', async ({ page }) => {
+  test('should work on tablet viewport', async () => {
     await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/analytics');
 
     const heading = page.locator('h1:has-text("Analytics")').first();
     await expect(heading).toBeVisible({ timeout: 10000 });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  });
+
+  test('should display consistent data across pages', async () => {
+    // Check Dashboard loads
+    await openPath(page, '/dashboard');
+    const dashboardBody = await page.textContent('body');
+    expect(dashboardBody?.length).toBeGreaterThan(100);
+
+    // Check Analytics loads
+    await openPath(page, '/analytics');
+    const analyticsBody = await page.textContent('body');
+    expect(analyticsBody?.includes('Analytics')).toBeTruthy();
+
+    // Both pages should be non-trivial (have real content)
+    expect(dashboardBody!.length).toBeGreaterThan(200);
+    expect(analyticsBody!.length).toBeGreaterThan(200);
+  });
+
+  test('should handle page refresh gracefully', async () => {
+    await openPath(page, '/dashboard');
+
+    // Refresh the page
+    await page.reload();
+    await waitForRouteReady(page, '/dashboard');
+
+    // Should either stay on dashboard or redirect to login (both are OK)
+    const url = page.url();
+    expect(url.includes('/dashboard') || url.includes('/login') || url.endsWith('/')).toBeTruthy();
   });
 });
 
@@ -566,9 +482,7 @@ test.describe('Sugar Factory — Role-Based Access', () => {
     const success = await performLogin(page, editorUser.email, editorUser.password);
     expect(success).toBe(true);
 
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/dashboard');
 
     const body = await page.textContent('body');
     expect(body?.length).toBeGreaterThan(100);
@@ -578,62 +492,14 @@ test.describe('Sugar Factory — Role-Based Access', () => {
     const success = await performLogin(page, auditorUser.email, auditorUser.password);
     expect(success).toBe(true);
 
-    await page.goto('/reports');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/reports');
 
     const body = await page.textContent('body');
     expect(body?.includes('Report')).toBeTruthy();
 
-    await page.goto('/audit-log');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
+    await openPath(page, '/audit-log');
 
     const body2 = await page.textContent('body');
     expect(body2?.length).toBeGreaterThan(100);
-  });
-});
-
-// ============================================================================
-// DATA INTEGRITY TESTS
-// ============================================================================
-test.describe('Sugar Factory — Data Integrity', () => {
-  test.beforeEach(async ({ page }) => {
-    await performLogin(page, sugarFactoryUser.email, sugarFactoryUser.password);
-  });
-
-  test('should display consistent data across pages', async ({ page }) => {
-    // Check Dashboard loads
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
-    const dashboardBody = await page.textContent('body');
-    expect(dashboardBody?.length).toBeGreaterThan(100);
-
-    // Check Analytics loads  
-    await page.goto('/analytics');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
-    const analyticsBody = await page.textContent('body');
-    expect(analyticsBody?.includes('Analytics')).toBeTruthy();
-
-    // Both pages should be non-trivial (have real content)
-    expect(dashboardBody!.length).toBeGreaterThan(200);
-    expect(analyticsBody!.length).toBeGreaterThan(200);
-  });
-
-  test('should handle page refresh gracefully', async ({ page }) => {
-    await page.goto('/dashboard');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
-
-    // Refresh the page
-    await page.reload();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(2000);
-
-    // Should either stay on dashboard or redirect to login (both are OK)
-    const url = page.url();
-    expect(url.includes('/dashboard') || url.includes('/login') || url.endsWith('/')).toBeTruthy();
   });
 });

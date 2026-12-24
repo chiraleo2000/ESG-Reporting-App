@@ -5,6 +5,27 @@ import path from 'node:path';
 // Load environment variables
 dotenv.config({ path: path.resolve(__dirname, '../../.env'), quiet: true });
 
+/** Kubernetes injects host/user/password separately; compose a URL when needed. */
+function assembleConnectionUrls(): void {
+  if (!process.env.DATABASE_URL && process.env.DATABASE_HOST) {
+    const user = encodeURIComponent(process.env.DATABASE_USER || 'postgres');
+    const password = encodeURIComponent(process.env.DATABASE_PASSWORD || '');
+    const host = process.env.DATABASE_HOST;
+    const port = process.env.DATABASE_PORT || '5432';
+    const name = process.env.DATABASE_NAME || 'esg_reporting';
+    process.env.DATABASE_URL = `postgresql://${user}:${password}@${host}:${port}/${name}`;
+  }
+  if (!process.env.REDIS_URL && process.env.REDIS_HOST) {
+    const port = process.env.REDIS_PORT || '6379';
+    const auth = process.env.REDIS_PASSWORD
+      ? `:${encodeURIComponent(process.env.REDIS_PASSWORD)}@`
+      : '';
+    process.env.REDIS_URL = `redis://${auth}${process.env.REDIS_HOST}:${port}`;
+  }
+}
+
+assembleConnectionUrls();
+
 // Environment schema validation
 const envSchema = z.object({
   // Server
@@ -83,6 +104,15 @@ const parseEnv = () => {
 };
 
 const env = parseEnv();
+
+if (env.NODE_ENV === 'production') {
+  if (!env.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_REFRESH_SECRET is required in production');
+  }
+  if (!env.MFA_ENCRYPTION_KEY) {
+    throw new Error('MFA_ENCRYPTION_KEY is required in production');
+  }
+}
 
 /** Requests per window per IP when RATE_LIMIT_MAX is not set. */
 function defaultRateLimitMax(nodeEnv: string | undefined): number {

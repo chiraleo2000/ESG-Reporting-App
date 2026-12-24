@@ -8,6 +8,7 @@ import { PageSkeleton } from '@/components/ui/Skeleton';
 import { useThemeSync } from '@/lib/hooks/useThemeSync';
 import { useThemeStore } from '@/store/themeStore';
 import { useAppStore } from '@/store/appStore';
+import { authApi } from '@/lib/api';
 
 const Dashboard = lazy(() => import('@/pages/Dashboard').then((module) => ({ default: module.Dashboard })));
 const Projects = lazy(() => import('@/pages/Projects').then((module) => ({ default: module.Projects })));
@@ -29,35 +30,76 @@ const SecurityAlerts = lazy(() => import('@/pages/SecurityAlerts').then((module)
 const Admin = lazy(() => import('@/pages/Admin').then((module) => ({ default: module.Admin })));
 const AirQualityPM = lazy(() => import('@/pages/AirQualityPM').then((module) => ({ default: module.AirQualityPM })));
 
+const hasSession = (isAuthenticated: boolean, token: string | null) => Boolean(isAuthenticated && token);
+
 // Protected Route wrapper
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAppStore();
-  
-  if (!isAuthenticated) {
+  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const token = useAppStore((state) => state.token);
+
+  if (!hasSession(isAuthenticated, token)) {
     return <Navigate to="/login" replace />;
   }
-  
+
   return <>{children}</>;
 };
 
 // Public Route wrapper (redirects to dashboard if already authenticated)
 const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAppStore();
-  
-  if (isAuthenticated) {
+  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const token = useAppStore((state) => state.token);
+
+  if (hasSession(isAuthenticated, token)) {
     return <Navigate to="/dashboard" replace />;
   }
-  
+
   return <>{children}</>;
 };
 
 const OwnerRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const user = useAppStore((state) => state.user);
+  const isAuthenticated = useAppStore((state) => state.isAuthenticated);
+  const token = useAppStore((state) => state.token);
   const role = user?.role?.toLowerCase();
-  if (role !== 'owner' && role !== 'admin') {
+  if (!hasSession(isAuthenticated, token) || (role !== 'owner' && role !== 'admin')) {
     return <Navigate to="/dashboard" replace />;
   }
   return <>{children}</>;
+};
+
+/** Re-check the persisted session against /auth/me so a forged localStorage flag cannot keep a stale role. */
+const SessionSync: React.FC = () => {
+  const token = useAppStore((state) => state.token);
+
+  useEffect(() => {
+    if (!token) {
+      if (useAppStore.getState().isAuthenticated) useAppStore.getState().logout();
+      return;
+    }
+
+    let cancelled = false;
+    void authApi.getCurrentUser().then((response) => {
+      if (cancelled) return;
+      if (response.success && response.data && typeof response.data.id === 'string' && typeof response.data.role === 'string') {
+        const profile = response.data;
+        useAppStore.getState().setUser({
+          id: profile.id,
+          email: profile.email,
+          name: profile.name,
+          role: profile.role,
+          organization: profile.company || undefined,
+        });
+        return;
+      }
+      if (response.status === 401) useAppStore.getState().logout();
+    }).catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  return null;
 };
 
 const App: React.FC = () => {
@@ -92,6 +134,7 @@ const App: React.FC = () => {
     <ToastProvider>
       <ConfirmProvider>
       <Router>
+        <SessionSync />
         <Suspense fallback={<PageSkeleton />}>
         <Routes>
           {/* Public Routes */}

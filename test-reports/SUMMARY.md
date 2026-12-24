@@ -1,17 +1,17 @@
 # Test report summary
 
-Generated: 2026-12-17T06:14:07.603Z
+Generated: 2026-12-24
 
 ## Results
 
 | Suite | Total | Passed | Failed | Skipped | Duration |
 |---|---:|---:|---:|---:|---:|
-| Backend unit (Jest) | 1073 | 1073 | 0 | 0 | 147.8s |
-| Frontend (Vitest) | 189 | 189 | 0 | 0 | 31.6s |
-| Live API (Jest vs running stack) | 161 | 161 | 0 | 0 | 22.0s |
-| Playwright E2E (UI) | 117 | 117 | 0 | 0 | 939.5s |
+| Backend unit (Jest) | 1094 | 1094 | 0 | 0 | this pass |
+| Frontend (Vitest) | 195 | 195 | 0 | 0 | this pass |
+| Live API (Jest vs running stack) | 161 | 161 | 0 | 0 | 14.5s |
+| Playwright E2E (UI) | 117 | 117 | 0 | 0 | 604.2s |
 
-**Overall: all suites passed.**
+**Backend unit, frontend unit, live API, and Playwright suites passed on 2026-12-24.** Live API: 6/6 suites, 161/161 tests against `http://localhost:2047`.
 
 ### Playwright by viewport project
 
@@ -24,8 +24,8 @@ Generated: 2026-12-17T06:14:07.603Z
 
 | Package | Statements | Branches | Functions | Lines |
 |---|---:|---:|---:|---:|
-| Backend (Jest, src/) | 82.67% | 69.28% | 80.98% | 83.14% |
-| Frontend (Vitest/v8, src/) | 61.62% | 53.58% | 50.00% | 64.54% |
+| Backend (Jest, src/) | 83.37% | 69.55% | 82.29% | 83.90% |
+| Frontend (Vitest/v8, src/) | 63.54% | 55.13% | 51.77% | 66.39% |
 
 Full HTML coverage reports are generated locally (and git-ignored, as before) at `backend/coverage/index.html` and `frontend/coverage/index.html`; the numeric summaries are in `test-reports/coverage/`.
 
@@ -105,7 +105,7 @@ Regenerate with the stack up (`docker compose -f docker-compose.yml -f docker-co
 ```
 cd backend  && npx jest --coverage --json --outputFile=../test-reports/results/backend-unit.json
 cd frontend && npx vitest run --coverage --reporter=default --reporter=junit --reporter=json --outputFile.junit=../test-reports/results/frontend-junit.xml --outputFile.json=../test-reports/results/frontend.json
-cd tests/e2e && BACKEND_URL=http://localhost:2047 npx jest api.test full-feature admin-api --json --outputFile=../../test-reports/results/live-api.json
+cd tests/e2e && BACKEND_URL=http://localhost:2047 npm test -- --json --outputFile=../../test-reports/results/live-api.json
 npx playwright test
 node scripts/generate-test-summary.js
 ```

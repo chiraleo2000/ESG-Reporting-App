@@ -3,7 +3,11 @@ import { RestApiConnector } from '../../src/integrations/restApiConnector';
 
 jest.mock('axios', () => ({
   __esModule: true,
-  default: { create: jest.fn() },
+  default: { create: jest.fn(), post: jest.fn() },
+}));
+
+jest.mock('node:dns/promises', () => ({
+  lookup: jest.fn().mockResolvedValue([{ address: '203.0.113.10', family: 4 }]),
 }));
 
 jest.mock('../../src/utils/logger', () => ({
@@ -34,5 +38,11 @@ describe('RestApiConnector health check', () => {
     mockedAxios.create.mockReturnValue({ head } as any);
     const connector = new RestApiConnector();
     await expect(connector.connect(config)).resolves.toBe(true);
+  });
+
+  it('refuses cloud metadata base URLs', async () => {
+    const connector = new RestApiConnector();
+    await expect(connector.connect({ ...config, baseUrl: 'http://169.254.169.254/' })).resolves.toBe(false);
+    expect(mockedAxios.create).not.toHaveBeenCalled();
   });
 });

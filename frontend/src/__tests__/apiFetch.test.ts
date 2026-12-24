@@ -178,4 +178,21 @@ describe('apiFetch', () => {
     expect(failed.success).toBe(false);
     expect(failed.error).toBe('Network error occurred');
   });
+
+  it('omits cookies and encodes identifier path segments', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { success: true, data: { id: 'ok' } }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { projectsApi, goalsApi, reportsApi } = await import('../lib/api');
+
+    await projectsApi.getById('proj/../admin');
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/projects/proj%2F..%2Fadmin');
+    expect((fetchMock.mock.calls[0][1] as RequestInit).credentials).toBe('omit');
+
+    await goalsApi.getById('p/1', 'g/2');
+    expect(String(fetchMock.mock.calls[1][0])).toContain('/goals/project/p%2F1/g%2F2');
+
+    await reportsApi.download('r/1', 'pdf&x=1');
+    expect(String(fetchMock.mock.calls[2][0])).toContain('/reports/r%2F1/download?format=pdf%26x%3D1');
+    expect((fetchMock.mock.calls[2][1] as RequestInit).credentials).toBe('omit');
+  });
 });

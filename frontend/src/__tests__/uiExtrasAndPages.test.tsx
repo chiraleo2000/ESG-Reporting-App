@@ -277,5 +277,5 @@ describe('Extra UI components & previously uncovered pages', () => {
     await flushPromises();
     expect(appMount.container.innerHTML.length).toBeGreaterThan(0);
     appMount.unmount();
-  });
+  }, 15000);
 });

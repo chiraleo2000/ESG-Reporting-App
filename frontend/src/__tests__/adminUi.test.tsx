@@ -305,7 +305,7 @@ describe('loading and error states', () => {
   });
 });
 
-const cacheStats: CacheStats = {
+const cacheStats = {
   connected: true,
   version: '8.0.0',
   totalKeys: 12,
@@ -317,7 +317,7 @@ const cacheStats: CacheStats = {
   connectedClients: 2,
   namespaces: { grid: 7, calculations: 5 },
   clearableScopes: ['all', 'grid'],
-} as CacheStats;
+} as unknown as CacheStats;
 
 describe('CacheSection', () => {
   const cacheSettings = { enabled: true, defaultTtlSeconds: 3600 };

@@ -301,41 +301,41 @@ describe('GHG Service — Exported Functions', () => {
   // calculateScope2MarketBased
   // ==========================================================================
   describe('calculateScope2MarketBased', () => {
-    it('should calculate with single PPA covering all kwh', async () => {
+    it('should calculate with single PPA covering all kwh', () => {
       const instruments = [{ type: 'ppa' as const, quantityKwh: 1000, emissionFactor: 0.05, supplier: 'Solar' }];
-      const result = await calculateScope2MarketBased(1000, instruments);
+      const result = calculateScope2MarketBased(1000, instruments);
       expect(result).toEqual({ emissions: 50, source: 'market_based' });
     });
 
-    it('should use residual mix for uncovered electricity', async () => {
+    it('should use residual mix for uncovered electricity', () => {
       const instruments = [{ type: 'rec' as const, quantityKwh: 500, emissionFactor: 0 }];
-      const result = await calculateScope2MarketBased(1000, instruments);
+      const result = calculateScope2MarketBased(1000, instruments);
       expect(result).toEqual({ emissions: 210, source: 'market_based' });
     });
 
-    it('should handle multiple instruments', async () => {
+    it('should handle multiple instruments', () => {
       const instruments = [
         { type: 'ppa' as const, quantityKwh: 300, emissionFactor: 0.02 },
         { type: 'rec' as const, quantityKwh: 400, emissionFactor: 0 },
       ];
-      const result = await calculateScope2MarketBased(1000, instruments);
+      const result = calculateScope2MarketBased(1000, instruments);
       // 300*0.02 + 400*0 + 300*0.42 = 6 + 0 + 126 = 132
       expect(result).toEqual({ emissions: 132, source: 'market_based' });
     });
 
-    it('should handle empty instruments list', async () => {
-      const result = await calculateScope2MarketBased(1000, []);
+    it('should handle empty instruments list', () => {
+      const result = calculateScope2MarketBased(1000, []);
       expect(result).toEqual({ emissions: 420, source: 'market_based' });
     });
 
-    it('should handle zero electricity', async () => {
-      const result = await calculateScope2MarketBased(0, []);
+    it('should handle zero electricity', () => {
+      const result = calculateScope2MarketBased(0, []);
       expect(result).toEqual({ emissions: 0, source: 'market_based' });
     });
 
-    it('should cap at total kwh when instrument exceeds', async () => {
+    it('should cap at total kwh when instrument exceeds', () => {
       const instruments = [{ type: 'ppa' as const, quantityKwh: 5000, emissionFactor: 0.05 }];
-      const result = await calculateScope2MarketBased(1000, instruments);
+      const result = calculateScope2MarketBased(1000, instruments);
       expect(result).toEqual({ emissions: 50, source: 'market_based' });
     });
   });

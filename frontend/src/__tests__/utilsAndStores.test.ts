@@ -99,7 +99,7 @@ describe('appStore, authStore, and themeStore actions', () => {
     useAppStore.setState({ projects: [], reports: [], error: null, successMessage: null, isLoading: false });
     useThemeStore.setState({
       theme: 'light',
-      accentColor: 'grass',
+      accentColor: 'teal',
       sidebarCollapsed: false,
       compactMode: false,
       animationsEnabled: true,
@@ -220,7 +220,7 @@ describe('appStore, authStore, and themeStore actions', () => {
       snapshot?.setToken('jwt-token');
     });
     expect(authed).toBe(true);
-    expect(u?.email).toBe('u@test.com');
+    expect(u).toMatchObject({ email: 'u@test.com' });
     expect(tok).toBe('jwt-token');
 
     act(() => {

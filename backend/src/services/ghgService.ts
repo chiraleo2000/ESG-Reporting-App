@@ -632,10 +632,10 @@ export async function calculatePrecursors(
 /**
  * Calculate Scope 2 market-based emissions
  */
-export async function calculateScope2MarketBased(
+export function calculateScope2MarketBased(
   electricityKwh: number,
   contractualInstruments: ContractualInstrument[]
-): Promise<{ emissions: number; source: string }> {
+): { emissions: number; source: string } {
   let totalEmissions = 0;
   let remainingKwh = electricityKwh;
 

@@ -61,7 +61,7 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     expect(ok).toBe(true);
     let fetchedProject: Awaited<ReturnType<UseProjectsResult['getProject']>> = null;
     await act(async () => { fetchedProject = await hook.getProject('p-1'); });
-    expect(fetchedProject?.name).toBe('Refinery');
+    expect(fetchedProject).toMatchObject({ name: 'Refinery' });
 
     vi.spyOn(projectsApi, 'getAll').mockRejectedValueOnce(new Error('network down'));
     await act(async () => {
@@ -278,7 +278,7 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     await act(async () => {
       generated = await hook.generateReport({ projectId: 'p-1', type: 'cbam', format: 'pdf' });
     });
-    expect(generated?.id).toBe('rep-1');
+    expect(generated).toMatchObject({ id: 'rep-1' });
 
     await act(async () => {
       await hook.downloadReport('rep-1', 'pdf');

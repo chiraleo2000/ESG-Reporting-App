@@ -82,8 +82,8 @@ describe('UI primitives & interactive features', () => {
       user: { id: 'u-1', name: 'Engineer', email: 'eng@esg.local', role: 'owner' },
       token: 'tok',
       isAuthenticated: true,
-      projects: [{ id: 'p-1', name: 'Biomass Plant', baselineYear: 2023, reportingYear: 2026, status: 'active', standards: [], createdAt: '' }],
-      currentProject: { id: 'p-1', name: 'Biomass Plant', baselineYear: 2023, reportingYear: 2026, status: 'active', standards: [], createdAt: '' },
+      projects: [{ id: 'p-1', name: 'Biomass Plant', baselineYear: 2023, reportingYear: 2026, status: 'active', standards: [], createdAt: '', updatedAt: '' }],
+      currentProject: { id: 'p-1', name: 'Biomass Plant', baselineYear: 2023, reportingYear: 2026, status: 'active', standards: [], createdAt: '', updatedAt: '' },
     });
   });
 
@@ -265,8 +265,8 @@ describe('Layout & feature page data flows', () => {
       user: { id: 'u-1', name: 'Scientist', email: 'sci@esg.local', role: 'owner' },
       token: 'tok',
       isAuthenticated: true,
-      projects: [{ id: 'p-1', name: 'Refinery A', baselineYear: 2024, reportingYear: 2026, status: 'active', standards: [], createdAt: '' }],
-      currentProject: { id: 'p-1', name: 'Refinery A', baselineYear: 2024, reportingYear: 2026, status: 'active', standards: [], createdAt: '' },
+      projects: [{ id: 'p-1', name: 'Refinery A', baselineYear: 2024, reportingYear: 2026, status: 'active', standards: [], createdAt: '', updatedAt: '' }],
+      currentProject: { id: 'p-1', name: 'Refinery A', baselineYear: 2024, reportingYear: 2026, status: 'active', standards: [], createdAt: '', updatedAt: '' },
     });
   });
 

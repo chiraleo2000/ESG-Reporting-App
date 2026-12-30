@@ -49,10 +49,10 @@ const apiDocumentation = {
   ],
 
   demoAccounts: [
-    { email: 'admin@esgdemo.com', password: 'Demo@123', role: 'Admin - Full access' },
-    { email: 'manager@esgdemo.com', password: 'Demo@123', role: 'Editor - Manage projects' },
-    { email: 'viewer@esgdemo.com', password: 'Demo@123', role: 'Viewer - Read only' },
-    { email: 'auditor@esgdemo.com', password: 'Demo@123', role: 'Auditor - Review access' },
+    { email: 'admin@esgdemo.com', password: process.env.DEMO_ACCOUNT_PASSWORD || '<set DEMO_ACCOUNT_PASSWORD in dev .env>', role: 'Admin - Full access' },
+    { email: 'manager@esgdemo.com', password: process.env.DEMO_ACCOUNT_PASSWORD || '<set DEMO_ACCOUNT_PASSWORD in dev .env>', role: 'Editor - Manage projects' },
+    { email: 'viewer@esgdemo.com', password: process.env.DEMO_ACCOUNT_PASSWORD || '<set DEMO_ACCOUNT_PASSWORD in dev .env>', role: 'Viewer - Read only' },
+    { email: 'auditor@esgdemo.com', password: process.env.DEMO_ACCOUNT_PASSWORD || '<set DEMO_ACCOUNT_PASSWORD in dev .env>', role: 'Auditor - Review access' },
   ],
 
   quickStart: {
@@ -65,8 +65,8 @@ const apiDocumentation = {
 
   endpoints: {
     auth: [
-      { method: 'POST', path: '/auth/register', description: 'Create new account', auth: false, body: { email: 'user@company.com', password: 'securePass123', name: 'John Doe', company: 'Acme Corp' } },
-      { method: 'POST', path: '/auth/login', description: 'Login and get JWT token', auth: false, demo: 'Use admin@esgdemo.com / Demo@123', body: { email: 'admin@esgdemo.com', password: 'Demo@123' } },
+      { method: 'POST', path: '/auth/register', description: 'Create new account', auth: false, body: { email: 'user@company.com', password: '<your-password>', name: 'John Doe', company: 'Acme Corp' } },
+      { method: 'POST', path: '/auth/login', description: 'Login and get JWT token', auth: false, demo: 'Use your configured account credentials', body: { email: 'admin@esgdemo.com', password: '<your-password>' } },
       { method: 'POST', path: '/auth/logout', description: 'Invalidate current session', auth: true },
       { method: 'GET', path: '/auth/me', description: 'Get current user profile', auth: true },
     ],
@@ -205,7 +205,7 @@ router.get('/help/demo', (req: Request, res: Response) => {
           title: 'Login',
           method: 'POST',
           url: '/api/v1/auth/login',
-          body: { email: 'admin@esgdemo.com', password: 'Demo@123' },
+          body: { email: 'admin@esgdemo.com', password: '<your-password>' },
           note: 'Save the token from response for subsequent requests',
         },
         {
@@ -240,7 +240,7 @@ router.get('/help/demo', (req: Request, res: Response) => {
         },
       ],
       curlExamples: {
-        login: `curl -X POST http://localhost:2047/api/v1/auth/login -H "Content-Type: application/json" -d '{"email":"admin@esgdemo.com","password":"Demo@123"}'`,
+        login: `curl -X POST http://localhost:2047/api/v1/auth/login -H "Content-Type: application/json" -d '{"email":"admin@esgdemo.com","password":"<your-password>"}'`,
         listProjects: `curl http://localhost:2047/api/v1/projects -H "Authorization: Bearer <token>"`,
         createActivity: `curl -X POST http://localhost:2047/api/v1/projects/<id>/activities -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d '{"name":"Electricity","scope":"scope2","activityType":"purchased_electricity","quantity":10000,"unit":"kWh"}'`,
       },

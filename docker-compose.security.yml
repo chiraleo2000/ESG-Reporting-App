@@ -24,6 +24,8 @@ services:
     restart: unless-stopped
     environment:
       SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "9000:9000"
     volumes:

@@ -179,6 +179,26 @@ describe('apiFetch', () => {
     expect(failed.error).toBe('Network error occurred');
   });
 
+  it('accepts root-relative VITE_API_URL and rejects protocol-relative URLs', async () => {
+    vi.stubEnv('VITE_API_URL', '/api/v1/');
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { success: true, data: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { projectsApi, healthCheck } = await import('../lib/api');
+
+    await projectsApi.getAll();
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/projects');
+
+    await healthCheck();
+    expect(fetchMock.mock.calls[1][0]).toBe('/health');
+
+    vi.resetModules();
+    vi.stubEnv('VITE_API_URL', '//evil.example/api/v1');
+    const apiFallback = await import('../lib/api');
+    await apiFallback.projectsApi.getAll();
+    expect(fetchMock.mock.calls[2][0]).toBe('http://localhost:2047/api/v1/projects');
+    vi.unstubAllEnvs();
+  });
+
   it('omits cookies and encodes identifier path segments', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { success: true, data: { id: 'ok' } }));
     vi.stubGlobal('fetch', fetchMock);

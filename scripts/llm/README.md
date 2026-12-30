@@ -1,6 +1,6 @@
-# LLM provider probe scripts (TBD integration)
+# LLM provider probe scripts
 
-These scripts support the Agent / LLM plan in [`docs/AGENT-LLM-INTEGRATION.md`](../../docs/AGENT-LLM-INTEGRATION.md). They only probe model-list endpoints. They do not start the Agent and they do not send project data.
+These scripts support the in-app LLM runtime documented in [`docs/AGENT-LLM-INTEGRATION.md`](../../docs/AGENT-LLM-INTEGRATION.md). They only probe model-list endpoints. They do not send project data.
 
 ## Probe local or custom providers
 
@@ -33,4 +33,4 @@ Optional environment variables:
 | `LMSTUDIO_BASE_URL` | Override `http://127.0.0.1:1234/v1` |
 | `OPENCODE_BASE_URL` | Override OpenCode / gateway URL |
 
-After a probe succeeds, save the same provider, base URL, and model in **Settings → Administration → AI model**. Chat, summaries, suggestions, and MCP remain TBD.
+After a probe succeeds, save the same provider, base URL, and model in **Settings → Administration → AI model**. Chat, trend analysis, data-quality analysis, and custom narrative reports then use that connection. Full MCP transport remains TBD.

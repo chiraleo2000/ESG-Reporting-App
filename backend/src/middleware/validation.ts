@@ -365,3 +365,45 @@ export const storeConversationSchema = z.object({
   completionTokens: z.coerce.number().int().nonnegative().optional(),
   responseTimeMs: z.coerce.number().int().nonnegative().optional(),
 });
+
+const agentHistoryTurn = z.object({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().min(1).max(8000),
+});
+
+/** Seed data uses UUID-shaped ids that are not RFC version/variant compliant. */
+const projectIdSchema = z
+  .string()
+  .regex(
+    /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/,
+    'Invalid project ID'
+  );
+
+export const agentChatSchema = z.object({
+  message: z.string().trim().min(1).max(8000),
+  projectId: projectIdSchema.optional(),
+  sessionId: uuidSchema.optional(),
+  history: z.array(agentHistoryTurn).max(20).optional(),
+});
+
+export const agentTrendsSchema = z.object({
+  projectId: projectIdSchema,
+  question: z.string().max(4000).optional(),
+});
+
+export const agentAnalyzeSchema = z.object({
+  projectId: projectIdSchema,
+  question: z.string().max(4000).optional(),
+});
+
+export const agentReportSchema = z.object({
+  projectId: projectIdSchema,
+  tone: z.enum(['executive', 'auditor', 'operations', 'technical']).optional(),
+  language: z.string().max(80).optional(),
+  wording: z.string().max(2000).optional(),
+  format: z.enum(['markdown', 'text', 'json', 'csv', 'pdf', 'excel']).optional(),
+});
+
+export const agentToolInvokeSchema = z.object({
+  projectId: projectIdSchema,
+});

@@ -308,9 +308,9 @@ docker compose down
 
 ---
 
-## Agent / LLM providers (TBD)
+## Agent / LLM providers
 
-The live Agent is not implemented yet. To prepare a local runtime, start Ollama, LM Studio, or another OpenAI-compatible server, then probe it:
+Start Ollama, LM Studio, or another OpenAI-compatible server, then probe it. After saving the provider in admin settings, AI Assistant, Analytics, and Reports can call the live chat/completions runtime:
 
 ```powershell
 .\scripts\llm\probe-providers.ps1 -Provider ollama

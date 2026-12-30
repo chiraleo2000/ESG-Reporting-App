@@ -229,7 +229,7 @@ const ROUTE_PURPOSES: ReadonlyArray<readonly [string, string]> = [
   ['/audit-log', 'See who changed this project and when.'],
   ['/help', 'A short guide to the seven main tabs.'],
   ['/settings', 'Update your profile and password.'],
-  ['/ai-assistant', 'Demo replies only. This assistant is not connected to a model.'],
+  ['/ai-assistant', 'Chat, analyze project data, and draft custom narrative reports.'],
 ];
 
 export function routePurpose(pathname: string): string {

@@ -635,6 +635,107 @@ Authorization: Bearer <token>
 
 ---
 
+## Agent / LLM
+
+All `/agent` routes require `Authorization: Bearer <token>`. Project-scoped calls also require project membership. API keys are never returned.
+
+Responses include `meta.llmUsed`, `meta.source` (`llm` or `fallback`), and `meta.advisory: true`. Generated narratives set `meta.signed` and `meta.submitted` to `false`. Official calculated totals are returned in `metrics` and must be treated as authoritative.
+
+### Provider status
+
+```http
+GET /agent/status
+```
+
+```json
+{
+  "success": true,
+  "data": {
+    "configured": true,
+    "provider": "ollama",
+    "model": "llama3.2",
+    "source": "database"
+  }
+}
+```
+
+### Chat
+
+```http
+POST /agent/chat
+```
+
+```json
+{
+  "message": "Summarize this project's emissions.",
+  "projectId": "0b8fa5d5-0c4e-4b8e-a6f0-3b8e9a1c2d3e",
+  "sessionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "history": [{ "role": "user", "content": "What is the official total?" }]
+}
+```
+
+### Trend analysis
+
+```http
+POST /agent/trends
+```
+
+```json
+{
+  "projectId": "0b8fa5d5-0c4e-4b8e-a6f0-3b8e9a1c2d3e",
+  "question": "Which scope grew the most year over year?"
+}
+```
+
+### Data analysis
+
+```http
+POST /agent/analyze
+```
+
+```json
+{
+  "projectId": "0b8fa5d5-0c4e-4b8e-a6f0-3b8e9a1c2d3e"
+}
+```
+
+The payload includes missing factors, uncalculated activities, outliers, and data-quality gaps from stored rows.
+
+### Custom narrative report
+
+```http
+POST /agent/reports/generate
+```
+
+```json
+{
+  "projectId": "0b8fa5d5-0c4e-4b8e-a6f0-3b8e9a1c2d3e",
+  "tone": "auditor",
+  "language": "English",
+  "wording": "Use short sentences and cite official totals.",
+  "format": "markdown"
+}
+```
+
+`format` may be `markdown`, `text`, `json`, `csv`, `pdf`, or `excel`. PDF and Excel payloads are base64 in `formatted.content`. This endpoint does not sign or submit a compliance report.
+
+### Read-only tools
+
+```http
+GET /agent/tools
+POST /agent/tools/get_project_summary
+```
+
+```json
+{ "projectId": "0b8fa5d5-0c4e-4b8e-a6f0-3b8e9a1c2d3e" }
+```
+
+Allow-listed tools: `get_project_summary`, `list_activities`, `get_data_quality`, `get_trend_metrics`. Full MCP transport remains TBD.
+
+If no provider is configured or the provider is unavailable, project-scoped endpoints return a deterministic non-LLM summary labeled in `meta.reason`.
+
+---
+
 ## Error Responses
 
 All errors follow this format:
@@ -882,4 +983,4 @@ GET /goals/project/:projectId/summary
 
 ---
 
-*Last updated: June 2025*
+*Last updated: December 2026*

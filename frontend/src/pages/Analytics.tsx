@@ -26,8 +26,9 @@ import { Card, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Input';
-import { projectsApi, calculationsApi, goalsApi, activitiesApi } from '@/lib/api';
+import { projectsApi, calculationsApi, goalsApi, activitiesApi, agentApi, type AgentAnswer } from '@/lib/api';
 import { downloadCsv } from '@/lib/download';
+import { LlmResultPanel } from '@/components/llm/LlmResultPanel';
 
 const container = {
   hidden: { opacity: 0 },
@@ -81,6 +82,7 @@ const scopeLabel = (scope: string) => {
 function initialAnalyticsTab(pathname: string): 'overview' | 'trends' | 'benchmarks' | 'insights' {
   if (pathname.includes('/trends')) return 'trends';
   if (pathname.includes('/benchmarks')) return 'benchmarks';
+  if (pathname.includes('/ai')) return 'insights';
   return 'overview';
 }
 
@@ -374,11 +376,14 @@ export const Analytics: React.FC = () => {
   const [yearlyComparison, setYearlyComparison] = useState<Array<{
     year: number; scope1: number; scope2: number; scope3: number; total: number;
   }>>([]);
+  const [llmResult, setLlmResult] = useState<AgentAnswer | null>(null);
+  const [llmLoading, setLlmLoading] = useState(false);
+  const [llmError, setLlmError] = useState<string | null>(null);
 
   const loadAnalyticsData = useCallback(async () => {
     setLoading(true);
     try {
-      const projectsRes = await projectsApi.getAll();
+      const projectsRes = await projectsApi.getAll({ limit: 100 });
       const projectList = projectsRes.data?.projects || projectsRes.data || [];
       const safeProjects = Array.isArray(projectList) ? projectList : [];
       setProjects(safeProjects);
@@ -418,6 +423,7 @@ export const Analytics: React.FC = () => {
   useEffect(() => {
     if (location.pathname.includes('/trends')) setActiveTab('trends');
     else if (location.pathname.includes('/benchmarks')) setActiveTab('benchmarks');
+    else if (location.pathname.includes('/ai')) setActiveTab('insights');
     else if (location.pathname.endsWith('/analytics')) setActiveTab('overview');
   }, [location.pathname]);
 
@@ -441,6 +447,26 @@ export const Analytics: React.FC = () => {
 
   const totalEmissions = Object.values(emissionsByScope).reduce((sum, s) => sum + s.value, 0);
   const maxMonthlyTotal = Math.max(...monthlyTrend.map((m) => m.total), 1);
+
+  const runLlmAnalysis = async (kind: 'trends' | 'analyze') => {
+    if (selectedProject === 'all') {
+      setLlmError('Select a single project to run grounded LLM analysis.');
+      setLlmResult(null);
+      return;
+    }
+    setLlmLoading(true);
+    setLlmError(null);
+    const res = kind === 'trends'
+      ? await agentApi.trends({ projectId: selectedProject })
+      : await agentApi.analyze({ projectId: selectedProject });
+    setLlmLoading(false);
+    if (!res.success || !res.data) {
+      setLlmError(res.error || 'Analysis failed.');
+      setLlmResult(null);
+      return;
+    }
+    setLlmResult(res.data);
+  };
 
   return (
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
@@ -917,6 +943,28 @@ export const Analytics: React.FC = () => {
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Refresh Analysis
               </Button>
+            </div>
+          </Card>
+
+          <Card variant="default">
+            <CardHeader
+              title="Grounded trend and data analysis"
+              subtitle="Uses official calculated totals for the selected project"
+            />
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" loading={llmLoading} onClick={() => void runLlmAnalysis('trends')}>
+                Analyze trends
+              </Button>
+              <Button variant="outline" size="sm" loading={llmLoading} onClick={() => void runLlmAnalysis('analyze')}>
+                Analyze data quality
+              </Button>
+            </div>
+            {llmError && <p className="text-sm text-red-600 mt-3">{llmError}</p>}
+            <div className="mt-4">
+              <LlmResultPanel
+                result={llmResult}
+                emptyText="Select one project, then analyze trends or data quality. If no LLM is configured, a non-LLM summary is shown."
+              />
             </div>
           </Card>
 

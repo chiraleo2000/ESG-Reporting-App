@@ -24,10 +24,12 @@ import { Button, IconButton } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Modal, ModalFooter } from '@/components/ui/Modal';
 import { EmptyReports } from '@/components/ui/EmptyState';
-import { Input, Select, Checkbox } from '@/components/ui/Input';
+import { Input, Select, Checkbox, Textarea } from '@/components/ui/Input';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/Tabs';
 import { Progress } from '@/components/ui/Progress';
-import { projectsApi, reportsApi } from '@/lib/api';
+import { projectsApi, reportsApi, agentApi, type AgentAnswer } from '@/lib/api';
+import { LlmResultPanel } from '@/components/llm/LlmResultPanel';
+import { downloadBlob } from '@/lib/download';
 
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 
@@ -127,6 +129,14 @@ export const Reports: React.FC = () => {
       dataTables: false,
     },
   });
+  const [narrativeProjectId, setNarrativeProjectId] = useState('');
+  const [narrativeTone, setNarrativeTone] = useState<'executive' | 'auditor' | 'operations' | 'technical'>('executive');
+  const [narrativeLanguage, setNarrativeLanguage] = useState('English');
+  const [narrativeWording, setNarrativeWording] = useState('');
+  const [narrativeFormat, setNarrativeFormat] = useState<'markdown' | 'text' | 'json' | 'csv' | 'pdf' | 'excel'>('markdown');
+  const [narrativeLoading, setNarrativeLoading] = useState(false);
+  const [narrativeError, setNarrativeError] = useState<string | null>(null);
+  const [narrative, setNarrative] = useState<AgentAnswer | null>(null);
 
   // Load data on mount
   useEffect(() => {
@@ -161,7 +171,7 @@ export const Reports: React.FC = () => {
 
     try {
       // Load projects
-      const projectsResponse = await projectsApi.getAll();
+      const projectsResponse = await projectsApi.getAll({ limit: 100 });
       if (projectsResponse.success && projectsResponse.data) {
         const projectList = projectsResponse.data as Project[];
         setProjects(projectList);
@@ -414,6 +424,122 @@ export const Reports: React.FC = () => {
             Generate Report
           </Button>
         </div>
+      </motion.div>
+
+      <motion.div variants={item}>
+        <Card variant="default">
+          <CardHeader
+            title="Custom narrative report"
+            subtitle="Advisory wording from official calculated metrics. Does not sign or submit a report."
+          />
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <Select
+              label="Project"
+              value={narrativeProjectId}
+              onChange={(e) => setNarrativeProjectId(e.target.value)}
+              options={[
+                { value: '', label: 'Select project...' },
+                ...projects.map((p) => ({ value: p.id, label: p.name })),
+              ]}
+            />
+            <Select
+              label="Tone"
+              value={narrativeTone}
+              onChange={(e) => setNarrativeTone(e.target.value as typeof narrativeTone)}
+              options={[
+                { value: 'executive', label: 'Executive' },
+                { value: 'auditor', label: 'Auditor' },
+                { value: 'operations', label: 'Operations' },
+                { value: 'technical', label: 'Technical' },
+              ]}
+            />
+            <Input
+              label="Language"
+              value={narrativeLanguage}
+              onChange={(e) => setNarrativeLanguage(e.target.value)}
+            />
+            <Select
+              label="Format"
+              value={narrativeFormat}
+              onChange={(e) => setNarrativeFormat(e.target.value as typeof narrativeFormat)}
+              options={[
+                { value: 'markdown', label: 'Markdown' },
+                { value: 'text', label: 'Text' },
+                { value: 'json', label: 'JSON' },
+                { value: 'csv', label: 'CSV' },
+                { value: 'pdf', label: 'PDF' },
+                { value: 'excel', label: 'Excel' },
+              ]}
+            />
+          </div>
+          <div className="mt-3">
+            <Textarea
+              label="Wording instructions"
+              value={narrativeWording}
+              onChange={(e) => setNarrativeWording(e.target.value)}
+              placeholder="Optional custom wording, audience notes, or language instructions"
+            />
+          </div>
+          <div className="mt-3 flex gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              loading={narrativeLoading}
+              onClick={() => {
+                void (async () => {
+                  if (!narrativeProjectId) {
+                    setNarrativeError('Select a project to generate a narrative.');
+                    return;
+                  }
+                  setNarrativeLoading(true);
+                  setNarrativeError(null);
+                  const res = await agentApi.generateReport({
+                    projectId: narrativeProjectId,
+                    tone: narrativeTone,
+                    language: narrativeLanguage,
+                    wording: narrativeWording,
+                    format: narrativeFormat,
+                  });
+                  setNarrativeLoading(false);
+                  if (!res.success || !res.data) {
+                    setNarrativeError(res.error || 'Narrative generation failed.');
+                    setNarrative(null);
+                    return;
+                  }
+                  setNarrative(res.data);
+                })();
+              }}
+            >
+              Generate narrative
+            </Button>
+            {narrative?.formatted && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const formatted = narrative.formatted!;
+                  if (formatted.encoding === 'base64') {
+                    const binary = atob(formatted.content);
+                    const bytes = new Uint8Array(binary.length);
+                    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.codePointAt(i) ?? 0;
+                    downloadBlob(formatted.filename, new Blob([bytes], { type: formatted.mimeType }));
+                    return;
+                  }
+                  downloadBlob(formatted.filename, new Blob([formatted.content], { type: formatted.mimeType }));
+                }}
+              >
+                Download narrative
+              </Button>
+            )}
+          </div>
+          {narrativeError && <p className="text-sm text-red-600 mt-3">{narrativeError}</p>}
+          <div className="mt-4">
+            <LlmResultPanel
+              result={narrative}
+              emptyText="Choose a project and generate a custom narrative. Existing PDF/Excel/CSV/JSON report exports are unchanged."
+            />
+          </div>
+        </Card>
       </motion.div>
 
       {/* Error Alert */}

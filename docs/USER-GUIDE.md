@@ -237,7 +237,7 @@ The Analytics page provides insights into your emission data.
 
 ### AI Insights Tab
 
-AI-powered recommendations:
+Rule-based recommendations from the current charts:
 - **High Priority** - Critical emission reduction opportunities
 - **Medium Priority** - Efficiency improvements
 - **Low Priority** - Long-term optimization
@@ -247,6 +247,15 @@ Each insight includes:
 - Estimated impact
 - Confidence score
 - Implementation difficulty
+
+### Grounded trend and data analysis
+
+Select a single project, open **AI Insights**, then:
+
+1. Click **Analyze trends** to review emissions over time, scopes, and categories
+2. Click **Analyze data quality** to inspect missing factors, outliers, and gaps
+
+Results include the official calculated total. If no LLM provider is configured, the page shows a **Non-LLM summary** built from stored project data.
 
 ---
 
@@ -302,6 +311,18 @@ Generate compliance reports for stakeholders and regulators.
 | **CBAM Report** | EU Carbon Border Adjustment | EU CBAM |
 | **Annual Disclosure** | Yearly ESG summary | Multiple |
 | **Custom Report** | Configurable report | Any |
+
+### Custom narrative report
+
+On the Reports page, use **Custom narrative report** to draft advisory wording from a project's official calculated metrics:
+
+1. Select the project
+2. Choose tone (executive, auditor, operations, technical)
+3. Set language and optional wording instructions
+4. Choose markdown, text, JSON, CSV, PDF, or Excel
+5. Generate and download the narrative
+
+This flow does not sign or submit a report. Existing compliance report exports are unchanged.
 
 ### Generating a Report
 
@@ -410,16 +431,18 @@ Export your data:
 
 ### AI Assistant
 
-Ask questions about:
-- ESG terminology
-- Calculation methods
-- Compliance requirements
-- Best practices
+The AI Assistant chats against the configured LLM provider. Select a project to ground answers in that project's calculated totals.
+
+You can also:
+- Analyze trends and data quality for the selected project
+- Generate a custom narrative report with tone, language, wording, and format
+
+If an administrator has not configured a provider, the assistant still returns a labeled non-LLM summary when a project is selected. Configure the provider in **Settings → Administration → AI model**.
 
 Example questions:
 - "What is Scope 3 Category 4?"
-- "How do I calculate fleet emissions?"
-- "What standards apply to my industry?"
+- "Summarize emissions trends for the selected project."
+- "Which activities are missing emission factors?"
 
 ---
 

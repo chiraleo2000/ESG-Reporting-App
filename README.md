@@ -25,7 +25,7 @@ A comprehensive **Environmental, Social, and Governance (ESG)** reporting platfo
 - **🔌 External Data Integration** - REST API, SSH/SFTP, and manual file upload with scheduled sync
 - **🔍 Vector Search** - AI-powered document similarity (pgvector)
 - **✍️ Digital Signatures** - Report approval workflow with cryptographic signatures
-- **🤖 Agent / LLM (TBD)** - Planned chat, summaries, and suggestions via MCP, hosted APIs, and local runtimes (Ollama, LM Studio, OpenCode, custom)
+- **🤖 Agent / LLM** - In-app chat, project trend and data-quality analysis, and custom narrative reports via OpenAI, Azure OpenAI, Ollama, LM Studio, or a custom OpenAI-compatible endpoint. Full MCP transport remains TBD.
 
 ---
 
@@ -203,17 +203,18 @@ Frontend page coverage is modest: many screens are exercised by Playwright, whil
 
 ---
 
-## 🤖 Agent / LLM integration (TBD)
+## 🤖 Agent / LLM integration
 
-Status: **TBD**. Admin LLM settings and embeddings already support OpenAI, Azure OpenAI, Ollama, and a custom OpenAI-compatible endpoint. The AI Assistant page still uses local demo answers. A live Agent is not wired yet.
+Status: **implemented** for chat, project-scoped trends/analysis, and custom narrative reports. Admin LLM settings select OpenAI, Azure OpenAI, Ollama, or a custom OpenAI-compatible endpoint (LM Studio uses `custom`). If no provider is configured or the provider is down, project analysis still returns a labeled **non-LLM** summary from calculated data. GHG totals, signatures, and report approval stay deterministic.
 
-Planned capabilities:
+Capabilities:
 
-- **Chat** grounded in the signed-in user's projects, activities, and reports
-- **Summaries** for dashboards, reports, imports, and audit trails
-- **Suggestions** for emission factors, missing data, and next compliance actions
-- **MCP + API tools** with the same role and project-membership checks as the REST API
-- **Connections**: hosted APIs, Ollama, LM Studio, OpenCode, and other custom OpenAI-compatible servers
+- **Chat** grounded in the selected project's calculated activities and totals
+- **Trend analysis** over time, scopes, and categories
+- **Data analysis** for missing factors, outliers, and data-quality gaps
+- **Custom narrative reports** with tone, language, wording, and markdown/text/JSON/CSV/PDF/Excel output
+- **Connections**: hosted APIs, Ollama, LM Studio, OpenCode-compatible gateways, and other custom OpenAI-compatible servers
+- **Read-only tools** at `/api/v1/agent/tools`; full MCP transport remains TBD
 
 Probe a local or custom provider before saving it in Admin → AI model:
 
@@ -259,7 +260,7 @@ Full plan, security rules, API sketch, and implementation checklist: [docs/AGENT
 | [GHG Calculations](docs/GHG-CALCULATIONS.md) | Emission calculation methods |
 | [Standards](docs/STANDARDS-COMPLIANCE.md) | Compliance requirements |
 | [Developer Setup](docs/DEVELOPER-SETUP.md) | Development environment |
-| [Agent / LLM plan (TBD)](docs/AGENT-LLM-INTEGRATION.md) | Planned chat, summaries, suggestions, MCP, and provider connections |
+| [Agent / LLM integration](docs/AGENT-LLM-INTEGRATION.md) | Chat, trends, analysis, custom narrative reports, providers; MCP remaining TBD |
 
 ---
 
@@ -302,7 +303,7 @@ docker compose up -d
 - Security hardening for outbound connectors, SSH validation, file-path handling, session restore, and dependency audits (`npm audit` reports 0 vulnerabilities)
 - Full verification: backend 1094, frontend 195, live API 161, Playwright 117 tests passing
 - SonarLint clean-up for unused `async` handlers, REST connector complexity, test DB credentials, and Playwright fixed waits
-- **TBD:** Agent / LLM plan for chat, summaries, suggestions, MCP, API, and custom connections (Ollama, LM Studio, OpenCode). See [docs/AGENT-LLM-INTEGRATION.md](docs/AGENT-LLM-INTEGRATION.md)
+- In-app LLM chat, project trend/data analysis, and custom narrative reports. Full MCP transport remains TBD. See [docs/AGENT-LLM-INTEGRATION.md](docs/AGENT-LLM-INTEGRATION.md)
 
 ### v0.6.0 (2026-11-30)
 

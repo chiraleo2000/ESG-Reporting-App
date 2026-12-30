@@ -26,6 +26,7 @@ import App from '@/App';
 import { useAppStore } from '@/store/appStore';
 import { useThemeStore } from '@/store/themeStore';
 import {
+  agentApi,
   authApi,
   calculationsApi,
   filesApi,
@@ -169,6 +170,10 @@ describe('Extra UI components & previously uncovered pages', () => {
 
   it('exercises AIAssistant, SecurityAlerts, Signatures, DataImport, Projects, Settings, Login, and App', async () => {
     vi.spyOn(apiModule, 'healthCheck').mockResolvedValue(true);
+    vi.spyOn(agentApi, 'status').mockResolvedValue({
+      success: true,
+      data: { configured: false, provider: 'none', model: null, source: 'none' },
+    });
     vi.spyOn(securityApi, 'getSummary').mockResolvedValue({
       success: true,
       data: { total: 2, unresolved: 1, bySeverity: { high: 1 }, recentLast24h: 1 },

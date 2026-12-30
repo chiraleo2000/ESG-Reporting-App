@@ -20,8 +20,8 @@ export const HelpGuide: React.FC = () => (
     </div>
     <Card>
       <h2 className="text-lg font-medium">AI Assistant</h2>
-      <p className="mt-1 text-sm text-earth-500">The assistant answers from a fixed list of phrases. It is not connected to a model.</p>
-      <Link className="mt-3 inline-block text-sm font-semibold text-azure-600" to="/ai-assistant">Open the demo assistant</Link>
+      <p className="mt-1 text-sm text-earth-500">Chat with the configured model, analyze a project's calculated data, and draft custom narrative reports. Output is advisory.</p>
+      <Link className="mt-3 inline-block text-sm font-semibold text-azure-600" to="/ai-assistant">Open the AI assistant</Link>
     </Card>
   </div>
 );

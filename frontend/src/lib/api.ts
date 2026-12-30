@@ -6,9 +6,12 @@ import { encodePathSegment } from './utils';
 
 const FALLBACK_API_URL = 'http://localhost:2047/api/v1';
 
-/** Only http(s) API bases are accepted; VITE_* values are public build-time config. */
+/** Only http(s) or safe root-relative same-origin API bases are accepted; VITE_* values are public build-time config. */
 function resolveApiBaseUrl(raw: string | undefined): string {
   const candidate = raw?.trim() || FALLBACK_API_URL;
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) {
+    return candidate.replace(/\/$/, '');
+  }
   try {
     const parsed = new URL(candidate);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return FALLBACK_API_URL;
@@ -329,14 +332,17 @@ async function httpFailure<T>(
 }
 
 // Base fetch wrapper with auth, timeout, one GET retry, and one 401 refresh
+type ApiFetchOptions = RequestInit & { timeoutMs?: number };
+
 async function apiFetch<T = any>(
   endpoint: string,
-  options: RequestInit = {},
+  options: ApiFetchOptions = {},
   attempt = 0
 ): Promise<ApiResponse<T>> {
   const method = (options.method || 'GET').toUpperCase();
   const isGet = method === 'GET';
   const token = getAuthToken();
+  const { timeoutMs, ...fetchOptions } = options;
 
   // JSON by default; FormData bodies need the browser to set the multipart boundary itself.
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -350,12 +356,12 @@ async function apiFetch<T = any>(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-  linkAbortSignal(controller, options.signal);
+  const timer = setTimeout(() => controller.abort(), timeoutMs ?? REQUEST_TIMEOUT_MS);
+  linkAbortSignal(controller, fetchOptions.signal);
 
   try {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
+      ...fetchOptions,
       headers,
       credentials: 'omit',
       signal: controller.signal,
@@ -363,11 +369,11 @@ async function apiFetch<T = any>(
     const data = await readResponseBody(response);
 
     if (response.status === 401 && attempt === 0 && !endpoint.startsWith('/auth/')) {
-      return unauthorizedResponse<T>(endpoint, options);
+      return unauthorizedResponse<T>(endpoint, fetchOptions);
     }
 
     if (!response.ok) {
-      return httpFailure<T>(response, data, isGet, endpoint, options, attempt);
+      return httpFailure<T>(response, data, isGet, endpoint, fetchOptions, attempt);
     }
 
     // Every endpoint answers with the common envelope; wrap anything that does not.
@@ -460,7 +466,8 @@ export const authApi = {
 
 // Projects API
 export const projectsApi = {
-  getAll: async () => apiFetch('/projects'),
+  getAll: async (params?: { page?: number; limit?: number; status?: string; search?: string }) =>
+    apiFetch(`/projects${params ? toQuery(params) : ''}`),
   getById: async (id: string) => apiFetch(`/projects/${apiId(id)}`),
   create: async (data: any) => apiFetch('/projects', {
     method: 'POST',
@@ -1084,6 +1091,77 @@ export const adminApi = {
   resetPassword: async (id: string) =>
     apiFetch<{ temporaryPassword: string }>(`/admin/users/${apiId(id)}/reset-password`, { method: 'POST' }),
 };
+const AGENT_TIMEOUT_MS = 130_000;
+
+export interface AgentStatus {
+  configured: boolean;
+  provider: string;
+  model: string | null;
+  source: string;
+}
+
+export interface AgentMeta {
+  llmUsed: boolean;
+  source: 'llm' | 'fallback';
+  provider: string | null;
+  model: string | null;
+  advisory: true;
+  signed: false;
+  submitted: false;
+  reason?: string;
+}
+
+export interface AgentMetrics {
+  totalEmissionsKg: number;
+  calculatedCount: number;
+  pendingCount: number;
+  activityCount: number;
+  byScope: Array<{ scope: string; emissionsKg: number; activityCount: number }>;
+  byCategory: Array<{ category: string; emissionsKg: number; activityCount: number }>;
+  byYear: Array<{ period: string; scope1: number; scope2: number; scope3: number; total: number }>;
+  byMonth: Array<{ period: string; scope1: number; scope2: number; scope3: number; total: number }>;
+}
+
+export interface AgentAnswer {
+  content: string;
+  metrics?: AgentMetrics;
+  quality?: {
+    gaps: string[];
+    missingFactors: Array<{ id: string; name: string; scope: string }>;
+    uncalculated: Array<{ id: string; name: string; status: string }>;
+    outliers: Array<{ id: string; name: string; emissionsKg: number; zScore: number }>;
+  };
+  project?: { id: string; name: string; reportingYear: number };
+  sessionId?: string;
+  meta: AgentMeta;
+  format?: string;
+  formatted?: { content: string; mimeType: string; encoding: 'utf8' | 'base64'; filename: string };
+}
+
+export const agentApi = {
+  status: async (): Promise<ApiResponse<AgentStatus>> =>
+    apiFetch<AgentStatus>('/agent/status'),
+  chat: async (body: {
+    message: string;
+    projectId?: string;
+    sessionId?: string;
+    history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  }): Promise<ApiResponse<AgentAnswer>> =>
+    apiFetch<AgentAnswer>('/agent/chat', { method: 'POST', body: JSON.stringify(body), timeoutMs: AGENT_TIMEOUT_MS }),
+  trends: async (body: { projectId: string; question?: string }): Promise<ApiResponse<AgentAnswer>> =>
+    apiFetch<AgentAnswer>('/agent/trends', { method: 'POST', body: JSON.stringify(body), timeoutMs: AGENT_TIMEOUT_MS }),
+  analyze: async (body: { projectId: string; question?: string }): Promise<ApiResponse<AgentAnswer>> =>
+    apiFetch<AgentAnswer>('/agent/analyze', { method: 'POST', body: JSON.stringify(body), timeoutMs: AGENT_TIMEOUT_MS }),
+  generateReport: async (body: {
+    projectId: string;
+    tone?: 'executive' | 'auditor' | 'operations' | 'technical';
+    language?: string;
+    wording?: string;
+    format?: 'markdown' | 'text' | 'json' | 'csv' | 'pdf' | 'excel';
+  }): Promise<ApiResponse<AgentAnswer>> =>
+    apiFetch<AgentAnswer>('/agent/reports/generate', { method: 'POST', body: JSON.stringify(body), timeoutMs: AGENT_TIMEOUT_MS }),
+};
+
 // Health check
 export const healthCheck = async (): Promise<boolean> => {
   try {
@@ -1113,5 +1191,6 @@ export default {
   particulates: particulatesApi,
   settings: settingsApi,
   admin: adminApi,
+  agent: agentApi,
   healthCheck,
 };

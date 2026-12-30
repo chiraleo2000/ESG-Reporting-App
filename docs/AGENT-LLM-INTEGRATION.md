@@ -1,53 +1,58 @@
-# Agent and LLM integration plan (TBD)
+# Agent and LLM integration
 
-Status: **TBD**. This document is the implementation plan only. The in-app AI Assistant still uses local demo responses. Admin LLM settings currently cover embeddings and connection tests, not a live agent runtime.
+Status: **implemented** for in-app chat, project-scoped trend analysis, data-quality analysis, and custom narrative reports. A full MCP server remains **TBD**.
+
+The AI Assistant, Analytics, and Reports pages call authenticated `/api/v1/agent/*` routes. Those routes use the saved admin LLM settings (or environment fallback), ground prompts in calculated project data, and keep API keys on the server.
+
+GHG calculations, signatures, and report approval stay on the existing deterministic services. Model output is advisory narrative and commentary.
 
 ## Goal
 
-Add an in-app Agent that can:
+The in-app assistant can:
 
-- Chat about a project, activity ledger, calculations, and reports
-- Summarize dashboards, reports, audit trails, and import results
-- Suggest emission factors, missing Scope 3 data, and next compliance actions
-- Call approved app tools through MCP and the existing REST API
-- Connect to hosted APIs and local runtimes: Ollama, LM Studio, OpenCode, and other OpenAI-compatible servers
+- Chat about ESG reporting and, when a project is selected, about that project's ledger
+- Analyze emissions trends over time, scopes, and categories
+- Inspect activities, missing factors, outliers, and data-quality gaps
+- Generate a narrative report with custom tone, language, wording, and export format
+- Connect to hosted APIs and local runtimes: OpenAI, Azure OpenAI, Ollama, LM Studio, and other OpenAI-compatible servers
 
-The Agent must stay behind existing auth, project membership, and rate limits. Model output is advisory. GHG calculations, signatures, and report approval stay on the current deterministic services.
+The Agent stays behind existing auth, project membership, and rate limits.
 
 ## Current baseline
 
 | Area | Today |
 |------|--------|
 | Admin LLM settings | `none`, `openai`, `azure`, `ollama`, `custom` in Settings → Administration → AI model |
+| Chat runtime | Saved settings override environment (`OPENAI_API_KEY`, `AZURE_OPENAI_*`, `OLLAMA_BASE_URL`, `LLM_BASE_URL`) |
 | Embeddings | `embeddingService` + pgvector; Ollama/custom OpenAI-compatible endpoints already supported |
 | Connection test | Admin test-connection against `/models` (Azure uses deployments) |
-| AI Assistant UI | `frontend/src/pages/AIAssistant.tsx` with canned answers |
-| Conversations table | `llm_conversations` exists for later chat persistence |
-| Outbound safety | `assertAllowedOutboundUrl` blocks metadata / link-local hosts |
+| AI Assistant UI | Live `/api/v1/agent/chat` with project grounding |
+| Analytics / Reports | Trend, data-quality, and custom narrative controls |
+| Conversations | Turns persist in `llm_conversations` when the table is available |
+| Outbound safety | `assertSafeOutboundUrl` blocks metadata / link-local hosts; redirects are not followed |
+| Fallback | If no provider is configured or the provider is down, project-scoped calls return a **non-LLM** summary from real calculated data |
 
-## Target architecture
+## Architecture
 
 ```text
-UI: Chat / Summaries / Suggestions
+UI: AI Assistant / Analytics / Reports
         |
         v
-API: /api/v1/agent/*   (auth + RBAC + project membership)
+API: /api/v1/agent/*   (auth + project membership)
         |
         +--> Agent orchestrator
-        |      - prompt + citation policy
-        |      - tool allow-list
-        |      - conversation memory
+        |      - grounding from calculated activities
+        |      - advisory prompt policy
+        |      - conversation persistence
         |
         +--> Provider adapters
         |      - OpenAI / Azure OpenAI
-        |      - Ollama
-        |      - LM Studio
-        |      - OpenCode / other OpenAI-compatible gateways
-        |      - custom base URL
+        |      - Ollama (/v1/chat/completions)
+        |      - LM Studio / custom OpenAI-compatible base URL
         |
-        +--> MCP bridge
-        |      - this app as MCP server (tools for ESG data)
-        |      - optional external MCP servers (docs, factors, ERP)
+        +--> Read-only tool surface
+        |      - REST tools for project summary, activities, quality, trends
+        |      - full MCP transport: TBD
         |
         +--> Existing services
                calculations, reports, factors, embeddings, audit
@@ -55,87 +60,79 @@ API: /api/v1/agent/*   (auth + RBAC + project membership)
 
 ## Provider connections
 
-Use one adapter interface: `listModels`, `chat`, `embed`, `health`.
-
-| Connection | Default endpoint | Notes |
-|------------|------------------|--------|
-| OpenAI API | `https://api.openai.com/v1` | API key required |
-| Azure OpenAI | resource endpoint | deployment name as model |
-| Ollama | `http://localhost:11434` | `/api/tags` and OpenAI-compatible `/v1` |
-| LM Studio | `http://localhost:1234/v1` | OpenAI-compatible local server |
-| OpenCode | user-supplied OpenAI-compatible or MCP endpoint | treat as `custom` until a dedicated adapter exists |
-| Custom | admin base URL | any `/v1/models` + `/v1/chat/completions` server |
+| Connection | Default endpoint | Chat path |
+|------------|------------------|-----------|
+| OpenAI API | `https://api.openai.com/v1` | `/chat/completions` |
+| Azure OpenAI | resource endpoint | `/openai/deployments/{model}/chat/completions?api-version=2024-10-21` |
+| Ollama | `http://localhost:11434` | `/v1/chat/completions` |
+| LM Studio | `http://localhost:1234/v1` | `/chat/completions` (`custom`) |
+| Custom | admin base URL | `/chat/completions` |
 
 Local providers may use loopback URLs. Cloud metadata and link-local addresses stay blocked. API keys stay write-only in admin settings and are never returned to the browser.
 
-## Agent capabilities (phased)
+If the admin provider is `none`, the backend uses environment variables when they are present. If neither source is configured, chat without a project returns a clear unconfigured message. Project-scoped analysis and reports still return a labeled non-LLM summary so the rest of the app stays usable.
 
-### Phase 1 — Chat (TBD)
+## Implemented capabilities
 
-- Replace canned AI Assistant replies with `/api/v1/agent/chat`
-- Stream tokens when the provider supports it
-- Ground answers with project-scoped retrieval from embeddings
-- Persist turns in `llm_conversations`
-- Show citations back to activities, factors, and help articles
+### Chat
 
-### Phase 2 — Summaries (TBD)
+- `POST /api/v1/agent/chat`
+- Optional `projectId` grounds the prompt in calculated totals
+- History is accepted (bounded) and turns are stored when possible
 
-- Dashboard summary for the selected project and year
-- Report executive summary before signature
-- Import / sync result summary
-- Audit-log summary for auditors
+### Trends and data analysis
 
-### Phase 3 — Suggestions (TBD)
+- `POST /api/v1/agent/trends`
+- `POST /api/v1/agent/analyze`
+- Official totals, missing factors, uncalculated rows, and |z| ≥ 2 outliers come from the database and are returned in response metadata
 
-- Emission-factor suggestions (already have similarity search; add LLM ranking + explanation)
-- Missing data / Scope 3 gap suggestions
-- Goal and reduction-action suggestions
-- Data-quality flags (units, outliers, missing factors)
+### Custom narrative reports
 
-### Phase 4 — Tools and MCP (TBD)
+- `POST /api/v1/agent/reports/generate`
+- Tone: executive, auditor, operations, technical
+- Language and wording instructions
+- Formats: markdown, text, JSON, CSV, PDF, Excel
+- Existing compliance report PDF/Excel/CSV/JSON exports are unchanged
+- Generated narratives are never signed or submitted
 
-Read-only tools first:
+### Read-only tools
 
-- `list_projects`, `get_project_summary`
-- `list_activities`, `get_calculation`
-- `search_emission_factors`
-- `get_report_status`
+- `GET /api/v1/agent/tools`
+- `POST /api/v1/agent/tools/:name` with `{ projectId }`
+- Tools: `get_project_summary`, `list_activities`, `get_data_quality`, `get_trend_metrics`
 
-Write tools later, and only with the same role checks as the REST API:
+## Remaining TBD
 
-- draft activity notes
-- draft report commentary
-- never auto-sign or auto-submit a report
+- Full MCP server transport (`/mcp`) for in-app and external MCP hosts
+- Token streaming
+- Retrieval grounding from embeddings inside chat (owner-only embedding search already exists)
+- Write tools (draft notes / commentary) with the same role checks as the REST API
+- Dedicated LM Studio / OpenCode admin presets (both work today as `custom` or Ollama-compatible URLs)
+- Dashboard / import / audit-log summary shortcuts beyond the current project analysis endpoints
 
-MCP plan:
-
-1. Expose the read-only tools as an MCP server on the backend
-2. Let the in-app Agent call that MCP server
-3. Optionally register extra MCP servers (internal docs, factor libraries) in admin settings
-4. Allow external clients (OpenCode, Cursor, other MCP hosts) to connect with a scoped token
-
-## API sketch (TBD)
+## API
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `POST` | `/api/v1/agent/chat` | Chat turn, optional stream |
-| `POST` | `/api/v1/agent/summarize` | Summary for project / report / import |
-| `POST` | `/api/v1/agent/suggest` | Factor, gap, or action suggestions |
-| `GET` | `/api/v1/agent/providers` | Health of configured providers |
-| `GET` | `/api/v1/agent/tools` | Allow-listed tools for the current role |
-| MCP | `/mcp` | TBD MCP transport for the same tools |
+| `GET` | `/api/v1/agent/status` | Configured provider and model (no secrets) |
+| `POST` | `/api/v1/agent/chat` | Chat turn |
+| `POST` | `/api/v1/agent/trends` | Trend analysis for a project |
+| `POST` | `/api/v1/agent/analyze` | Data-quality analysis for a project |
+| `POST` | `/api/v1/agent/reports/generate` | Custom narrative report |
+| `GET` | `/api/v1/agent/tools` | Allow-listed read-only tools |
+| `POST` | `/api/v1/agent/tools/:name` | Invoke a read-only tool |
+| MCP | `/mcp` | TBD |
 
-All routes require authentication. Project-scoped calls require membership. Owner/admin configure providers.
+All routes require authentication. Project-scoped calls require membership. Owners/admins configure providers.
 
 ## Security rules
 
 - Reuse JWT auth, RBAC, project membership, and rate limits
 - Keep SSRF guards on every custom base URL
 - Do not send secrets, refresh tokens, or raw `.env` values to a model
-- Redact PII in prompts where the task does not need it
-- Log tool calls to the audit trail
 - Treat model output as untrusted: no HTML injection, no automatic writes
-- Time out and fail closed if the provider is down; keep the rest of the app usable
+- Time out and fall back if the provider is down; keep the rest of the app usable
+- Never auto-sign or auto-submit a report from LLM output
 
 ## Probe scripts
 
@@ -159,21 +156,21 @@ Use these before wiring a provider into admin settings:
 
 Example provider map: [`scripts/llm/providers.example.json`](../scripts/llm/providers.example.json).
 
-The scripts only check reachability and model lists. They do not send ESG data.
+The scripts only check reachability and model lists. After a probe succeeds, save the provider in **Settings → Administration → AI model**.
 
-## Implementation checklist (TBD)
+## Implementation checklist
 
-- [ ] Provider adapter interface and health checks
-- [ ] Chat API + streaming + conversation persistence
-- [ ] Retrieval grounding with current embeddings
-- [ ] Replace AI Assistant demo responses
-- [ ] Summary endpoints for dashboard, report, import
-- [ ] Suggestion endpoints for factors and data gaps
-- [ ] Read-only tool layer with RBAC
+- [x] Provider adapter interface and chat completions
+- [x] Chat API + conversation persistence
+- [x] Grounding from calculated project data
+- [x] Replace AI Assistant demo responses
+- [x] Trend and data-quality analysis endpoints
+- [x] Custom narrative report generation
+- [x] Read-only tool layer with RBAC
 - [ ] MCP server for those tools
-- [ ] Admin UI: LM Studio / OpenCode presets beside Ollama and custom
-- [ ] Tests: unit adapters, authz, SSRF, prompt redaction, e2e chat smoke
-- [ ] Docs: API reference, user guide, admin setup
+- [ ] Token streaming
+- [x] Tests: unit adapters, authz, grounding, fallback, UI states
+- [x] Docs: API reference, user guide, admin setup
 
 ## Out of scope until a later decision
 

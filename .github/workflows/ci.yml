@@ -25,6 +25,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test -- --passWithNoTests
+        env:
+          DATABASE_URL: postgresql://ci_user:ci_only_unused@127.0.0.1:5432/esg_test
       - run: npm audit --audit-level=high --omit=dev
 
   frontend:

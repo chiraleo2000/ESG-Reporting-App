@@ -280,6 +280,8 @@ describe('Extra UI components & previously uncovered pages', () => {
 
     const appMount = mount(<App />);
     await flushPromises();
+    await flushPromises();
+    await flushPromises();
     expect(appMount.container.innerHTML.length).toBeGreaterThan(0);
     appMount.unmount();
   }, 15000);

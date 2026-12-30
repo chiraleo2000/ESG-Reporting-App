@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion } from '@/lib/motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -363,7 +363,16 @@ export const Dashboard: React.FC = () => {
     recentActivities: [],
   });
 
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const loadDashboardData = useCallback(async () => {
+    if (!mountedRef.current) return;
     setLoading(true);
     setError(null);
 
@@ -423,6 +432,7 @@ export const Dashboard: React.FC = () => {
         };
       });
 
+      if (!mountedRef.current) return;
       setData({
         totalEmissions,
         scope1Emissions: totalScope1,
@@ -442,15 +452,19 @@ export const Dashboard: React.FC = () => {
         recentActivities: recentActivitiesList.slice(0, 6),
       });
       const nextPmSummary = await fetchDashboardPmSummary(allProjects);
+      if (!mountedRef.current) return;
       if (nextPmSummary) {
         setPmSummary(nextPmSummary);
       }
       setLastUpdated(new Date());
     } catch (err) {
+      if (!mountedRef.current) return;
       console.error('Dashboard error:', err);
       setError('Failed to load dashboard data. Please try again.');
     } finally {
-      setLoading(false);
+      if (mountedRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 

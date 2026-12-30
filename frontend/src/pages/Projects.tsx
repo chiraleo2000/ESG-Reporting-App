@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -126,12 +126,14 @@ export const Projects: React.FC = () => {
     standards: [] as string[],
   });
 
-  // Load projects on mount
-  useEffect(() => {
-    void loadProjects();
-  }, []);
+  const calculateProgress = (_project: any, totals: any) => {
+    // Simple progress calculation based on activities and calculations
+    if (!totals.activityCount || totals.activityCount === 0) return 0;
+    const calculatedCount = totals.calculatedCount || 0;
+    return Math.round((calculatedCount / totals.activityCount) * 100);
+  };
 
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -175,14 +177,12 @@ export const Projects: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const calculateProgress = (project: any, totals: any) => {
-    // Simple progress calculation based on activities and calculations
-    if (!totals.activityCount || totals.activityCount === 0) return 0;
-    const calculatedCount = totals.calculatedCount || 0;
-    return Math.round((calculatedCount / totals.activityCount) * 100);
-  };
+  // Load projects on mount
+  useEffect(() => {
+    void loadProjects();
+  }, [loadProjects]);
 
   const handleCreateProject = async () => {
     if (!formData.name || !formData.baselineYear || !formData.reportingYear) {

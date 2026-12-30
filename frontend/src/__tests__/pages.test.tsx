@@ -56,7 +56,6 @@ vi.mock('recharts', () => ({
 }));
 
 // Mock axios / API lib
-const mockApiFetch = vi.fn().mockResolvedValue({ data: [], success: true });
 vi.mock('../lib/api', () => ({
   default: {
     get: vi.fn().mockResolvedValue({ data: { data: [], success: true } }),

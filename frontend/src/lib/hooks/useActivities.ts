@@ -48,7 +48,7 @@ export interface UseActivitiesResult {
   deleteActivity: (id: string) => Promise<boolean>;
 }
 
-export function useActivities(projectId: string | null, filters: ActivityFilters = {}): UseActivitiesResult {
+export function useActivities(projectId: string | null, _filters: ActivityFilters = {}): UseActivitiesResult {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +86,7 @@ export function useActivities(projectId: string | null, filters: ActivityFilters
     } finally {
       setIsLoading(false);
     }
-  }, [projectId, filters.scope, filters.status, filters.search, filters.page, filters.limit]);
+  }, [projectId]);
 
   useEffect(() => {
     void fetchActivities();

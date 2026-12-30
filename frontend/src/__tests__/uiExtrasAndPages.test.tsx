@@ -30,7 +30,6 @@ import {
   authApi,
   calculationsApi,
   filesApi,
-  healthCheck,
   projectsApi,
   reportsApi,
   securityApi,

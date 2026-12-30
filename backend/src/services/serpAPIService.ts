@@ -422,7 +422,7 @@ function parsePrecursorResults(
 }
 
 // Fallback emission factors when API fails
-function getFallbackEmissionFactors(activityType: string, unit?: string): EmissionFactorResult[] {
+function getFallbackEmissionFactors(activityType: string, _unit?: string): EmissionFactorResult[] {
   const fallbacks: Record<string, EmissionFactorResult> = {
     electricity: {
       activityType: 'purchased_electricity',

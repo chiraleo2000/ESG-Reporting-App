@@ -468,7 +468,7 @@ export function normalizeUnitKey(unit: string): string {
  */export async function lookupEmissionFactor(
   activityType: string,
   unit: string,
-  scope: string
+  _scope: string
 ): Promise<{ factor: number; source: string }> {
   // Try cache first
   const cacheKey = `ef:${activityType}:${unit}`;

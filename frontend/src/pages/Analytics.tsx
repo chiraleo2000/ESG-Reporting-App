@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from '@/lib/motion';
 import {
@@ -366,6 +366,8 @@ export const Analytics: React.FC = () => {
   const [reductionTargets, setReductionTargets] = useState<Array<{
     year: number; target: number; actual: number | null; status: string; progress: number;
   }>>([]);
+  const reductionTargetsCountRef = useRef(0);
+  reductionTargetsCountRef.current = reductionTargets.length;
   const [benchmarks, setBenchmarks] = useState<Array<{
     category: string; avgEmissions: number; yourEmissions: number; percentile: number; trend: string;
   }>>([]);
@@ -407,7 +409,7 @@ export const Analytics: React.FC = () => {
       }
 
       try {
-        await applyReductionTargets(targetProjects[0]?.id, s1 + s2 + s3, reductionTargets.length, setReductionTargets);
+        await applyReductionTargets(targetProjects[0]?.id, s1 + s2 + s3, reductionTargetsCountRef.current, setReductionTargets);
       } catch { /* goals optional */ }
     } catch (err) {
       console.error('Failed to load analytics data:', err);

@@ -424,6 +424,23 @@ function ActivityStatus({ status }: Readonly<{ status: string }>) {
   );
 }
 
+const EMISSION_FACTORS: Record<string, Record<string, number>> = {
+  stationary_combustion: { 'kWh': 0.184, 'l': 2.68, 'm3': 2.02, 'kg': 2.42 },
+  mobile_combustion: { 'l': 2.31, 'km': 0.17 },
+  purchased_electricity: { 'kWh': 0.4561, 'MWh': 456.1 },
+  purchased_heat_steam: { 'kWh': 0.18, 'MWh': 180 },
+  business_travel: { 'km': 0.195, 'miles': 0.314 },
+  employee_commuting: { 'km': 0.17, 'miles': 0.274 },
+  waste: { 'kg': 0.58, 'tonnes': 580 },
+  upstream_transport: { 'tonne_km': 0.1 },
+  downstream_transport: { 'tonne_km': 0.1 },
+  purchased_goods: { 'kg': 2.0, 'USD': 0.5 },
+  fuel_energy: { 'kWh': 0.03 },
+  process_emissions: { 'tonne': 525 },
+  fugitive_emissions: { 'kg': 2088 },
+  use_of_products: { 'kWh': 0.42 },
+};
+
 export const Activities: React.FC = () => {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -464,56 +481,21 @@ export const Activities: React.FC = () => {
   const [calculatedEmissions, setCalculatedEmissions] = useState(0);
   const [previewFactor, setPreviewFactor] = useState(0);
 
-  const emissionFactors: Record<string, Record<string, number>> = {
-    stationary_combustion: { 'kWh': 0.184, 'l': 2.68, 'm3': 2.02, 'kg': 2.42 },
-    mobile_combustion: { 'l': 2.31, 'km': 0.17 },
-    purchased_electricity: { 'kWh': 0.4561, 'MWh': 456.1 },
-    purchased_heat_steam: { 'kWh': 0.18, 'MWh': 180 },
-    business_travel: { 'km': 0.195, 'miles': 0.314 },
-    employee_commuting: { 'km': 0.17, 'miles': 0.274 },
-    waste: { 'kg': 0.58, 'tonnes': 580 },
-    upstream_transport: { 'tonne_km': 0.1 },
-    downstream_transport: { 'tonne_km': 0.1 },
-    purchased_goods: { 'kg': 2.0, 'USD': 0.5 },
-    fuel_energy: { 'kWh': 0.03 },
-    process_emissions: { 'tonne': 525 },
-    fugitive_emissions: { 'kg': 2088 },
-    use_of_products: { 'kWh': 0.42 },
-  };
-
-  useEffect(() => {
-    void loadProjects();
-  }, []);
-
-  useEffect(() => {
-    if (selectedProjectId) {
-      void loadActivities();
-    }
-  }, [selectedProjectId]);
-
-  useEffect(() => {
-    const numValue = Number.parseFloat(formData.quantity) || 0;
-    const activityFactors = emissionFactors[formData.activityType] || {};
-    const factor = activityFactors[formData.unit] || 0;
-    setPreviewFactor(factor);
-    setCalculatedEmissions((numValue * factor) / 1000);
-  }, [formData.quantity, formData.activityType, formData.unit]);
-
-  const loadProjects = async () => {
+  const loadProjects = useCallback(async () => {
     try {
       const response = await projectsApi.getAll();
       if (response.success && response.data) {
         const raw = response.data as { projects?: Project[] } | Project[];
         const projectData = Array.isArray(raw) ? raw : raw.projects || [];
         setProjects(projectData);
-        if (projectData.length > 0 && !selectedProjectId) {
-          setSelectedProjectId(projectData[0].id);
+        if (projectData.length > 0) {
+          setSelectedProjectId((prev) => prev || projectData[0].id);
         }
       }
     } catch (err) {
       console.error('Failed to load projects:', err);
     }
-  };
+  }, []);
 
   const loadActivities = useCallback(async () => {
     if (!selectedProjectId) return;
@@ -536,6 +518,24 @@ export const Activities: React.FC = () => {
       setLoading(false);
     }
   }, [selectedProjectId]);
+
+  useEffect(() => {
+    void loadProjects();
+  }, [loadProjects]);
+
+  useEffect(() => {
+    if (selectedProjectId) {
+      void loadActivities();
+    }
+  }, [selectedProjectId, loadActivities]);
+
+  useEffect(() => {
+    const numValue = Number.parseFloat(formData.quantity) || 0;
+    const activityFactors = EMISSION_FACTORS[formData.activityType] || {};
+    const factor = activityFactors[formData.unit] || 0;
+    setPreviewFactor(factor);
+    setCalculatedEmissions((numValue * factor) / 1000);
+  }, [formData.quantity, formData.activityType, formData.unit]);
 
   const handleCreateActivity = async () => {
     if (!selectedProjectId) {

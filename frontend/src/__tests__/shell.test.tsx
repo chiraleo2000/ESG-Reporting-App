@@ -28,7 +28,7 @@ describe('light shell', () => {
   });
 
   it('exposes seven primary tabs and moves with the arrow keys', () => {
-    const { container } = mount(
+    const { container, root } = mount(
       <MemoryRouter initialEntries={['/dashboard']}>
         <MainNav />
       </MemoryRouter>
@@ -42,6 +42,10 @@ describe('light shell', () => {
       list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     });
     expect(container.querySelector('[aria-selected="true"]')?.textContent).toContain('Measure');
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
   });
 });
 
@@ -92,6 +96,9 @@ describe('connection wizard', () => {
     });
     expect(container.textContent).toContain('Connection refused');
     expect(save.disabled).toBe(true);
-    root.unmount();
+    act(() => {
+      root?.unmount();
+    });
+    container.remove();
   });
 });

@@ -708,4 +708,11 @@ describe('E2E API Tests - Complete User Journey', () => {
       expect([200, 204, 401, 404]).toContain(response.status);
     });
   });
+
+  afterAll(async () => {
+    const { pool } = await import('../../src/config/database');
+    await pool.end().catch(() => {});
+    const { redis } = await import('../../src/config/redis');
+    redis.disconnect();
+  });
 });

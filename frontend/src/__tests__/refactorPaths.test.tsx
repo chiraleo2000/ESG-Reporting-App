@@ -106,7 +106,7 @@ vi.mock('@/lib/api', () => ({
   },
 }));
 
-function mount(node: React.ReactNode) {
+function mount() {
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container);
@@ -114,7 +114,7 @@ function mount(node: React.ReactNode) {
 }
 
 async function render(node: React.ReactNode) {
-  const view = mount(node);
+  const view = mount();
   await act(async () => {
     view.root.render(node);
   });

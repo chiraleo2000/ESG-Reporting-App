@@ -97,15 +97,18 @@ export const db: Database = {
    * Check database health
    */
   async healthCheck(): Promise<boolean> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       // Add timeout for health check
       const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Database health check timeout')), 3000);
+        timer = setTimeout(() => reject(new Error('Database health check timeout')), 3000);
       });
       await Promise.race([pool.query('SELECT 1'), timeoutPromise]);
       return true;
     } catch {
       return false;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   },
 

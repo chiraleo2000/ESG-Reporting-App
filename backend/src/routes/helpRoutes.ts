@@ -23,16 +23,6 @@ function withDemoGate<T extends Record<string, any>>(docs: T): T {
 // API HELP ENDPOINT - Documentation & Demo Instructions
 // =============================================================================
 
-interface EndpointDoc {
-  method: string;
-  path: string;
-  description: string;
-  auth: boolean;
-  demo?: string;
-  body?: object;
-  query?: object;
-}
-
 const apiDocumentation = {
   name: 'ESG Reporting API',
   version: '1.0.0',

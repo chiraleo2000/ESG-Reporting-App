@@ -51,10 +51,17 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     await flushPromises();
 
     expect(hook.projects).toHaveLength(1);
-    expect(await hook.createProject({ name: 'New' })).toBe('p-new');
-    expect(await hook.updateProject('p-1', { name: 'Upd' })).toBe(true);
-    expect(await hook.deleteProject('p-1')).toBe(true);
-    expect((await hook.getProject('p-1'))?.name).toBe('Refinery');
+    let createdId: string | null = null;
+    await act(async () => { createdId = await hook.createProject({ name: 'New' }); });
+    expect(createdId).toBe('p-new');
+    let ok = false;
+    await act(async () => { ok = await hook.updateProject('p-1', { name: 'Upd' }); });
+    expect(ok).toBe(true);
+    await act(async () => { ok = await hook.deleteProject('p-1'); });
+    expect(ok).toBe(true);
+    let fetchedProject: Awaited<ReturnType<UseProjectsResult['getProject']>> = null;
+    await act(async () => { fetchedProject = await hook.getProject('p-1'); });
+    expect(fetchedProject?.name).toBe('Refinery');
 
     vi.spyOn(projectsApi, 'getAll').mockRejectedValueOnce(new Error('network down'));
     await act(async () => {
@@ -63,13 +70,17 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     expect(hook.error).toBe('network down');
 
     vi.spyOn(projectsApi, 'create').mockResolvedValueOnce({ success: false, error: 'bad create' } as never);
-    expect(await hook.createProject({ name: 'Bad' })).toBeNull();
+    await act(async () => { createdId = await hook.createProject({ name: 'Bad' }); });
+    expect(createdId).toBeNull();
     vi.spyOn(projectsApi, 'update').mockRejectedValueOnce(new Error('bad update'));
-    expect(await hook.updateProject('p-1', {})).toBe(false);
+    await act(async () => { ok = await hook.updateProject('p-1', {}); });
+    expect(ok).toBe(false);
     vi.spyOn(projectsApi, 'delete').mockResolvedValueOnce({ success: false, error: 'bad del' } as never);
-    expect(await hook.deleteProject('p-1')).toBe(false);
+    await act(async () => { ok = await hook.deleteProject('p-1'); });
+    expect(ok).toBe(false);
     vi.spyOn(projectsApi, 'getById').mockRejectedValueOnce(new Error('missing'));
-    expect(await hook.getProject('missing')).toBeNull();
+    await act(async () => { fetchedProject = await hook.getProject('missing'); });
+    expect(fetchedProject).toBeNull();
 
     act(() => root.unmount());
     el.remove();
@@ -119,14 +130,19 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     act(() => root.render(<Harness pid={null} />));
     await flushPromises();
     expect(hook.activities).toEqual([]);
-    expect(await hook.createActivity({ name: 'X' })).toBe(false);
+    let ok = false;
+    await act(async () => { ok = await hook.createActivity({ name: 'X' }); });
+    expect(ok).toBe(false);
 
     act(() => root.render(<Harness pid="p-1" />));
     await flushPromises();
     expect(hook.activities).toHaveLength(1);
-    expect(await hook.createActivity({ name: 'Fuel' })).toBe(true);
-    expect(await hook.updateActivity('a-1', { quantity: 150 })).toBe(true);
-    expect(await hook.deleteActivity('a-1')).toBe(true);
+    await act(async () => { ok = await hook.createActivity({ name: 'Fuel' }); });
+    expect(ok).toBe(true);
+    await act(async () => { ok = await hook.updateActivity('a-1', { quantity: 150 }); });
+    expect(ok).toBe(true);
+    await act(async () => { ok = await hook.deleteActivity('a-1'); });
+    expect(ok).toBe(true);
 
     vi.spyOn(activitiesApi, 'getByProject').mockResolvedValueOnce({ success: false, error: 'act err' } as never);
     await act(async () => {
@@ -135,11 +151,14 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     expect(hook.error).toBe('act err');
 
     vi.spyOn(activitiesApi, 'createForProject').mockRejectedValueOnce(new Error('c fail'));
-    expect(await hook.createActivity({ name: 'Y' })).toBe(false);
+    await act(async () => { ok = await hook.createActivity({ name: 'Y' }); });
+    expect(ok).toBe(false);
     vi.spyOn(activitiesApi, 'update').mockRejectedValueOnce(new Error('u fail'));
-    expect(await hook.updateActivity('a-1', {})).toBe(false);
+    await act(async () => { ok = await hook.updateActivity('a-1', {}); });
+    expect(ok).toBe(false);
     vi.spyOn(activitiesApi, 'delete').mockRejectedValueOnce(new Error('d fail'));
-    expect(await hook.deleteActivity('a-1')).toBe(false);
+    await act(async () => { ok = await hook.deleteActivity('a-1'); });
+    expect(ok).toBe(false);
 
     act(() => root.unmount());
     el.remove();
@@ -176,19 +195,30 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
       await hook.fetchTotals('p-1');
     });
     expect(hook.totals?.total).toBe(175);
-    expect(await hook.calculateAll('p-1')).toBe(true);
-    expect(await hook.calculateActivity('p-1', 'a-1')).toBe(true);
-    expect(await hook.calculateCFP('p-1', {})).toEqual({ cfpTotal: 42 });
-    expect(await hook.calculateCFO('p-1', {})).toEqual({ cfoTotal: 175 });
+    let ok = false;
+    await act(async () => { ok = await hook.calculateAll('p-1'); });
+    expect(ok).toBe(true);
+    await act(async () => { ok = await hook.calculateActivity('p-1', 'a-1'); });
+    expect(ok).toBe(true);
+    let cfp: unknown = null;
+    await act(async () => { cfp = await hook.calculateCFP('p-1', {}); });
+    expect(cfp).toEqual({ cfpTotal: 42 });
+    let cfo: unknown = null;
+    await act(async () => { cfo = await hook.calculateCFO('p-1', {}); });
+    expect(cfo).toEqual({ cfoTotal: 175 });
 
     vi.spyOn(calculationsApi, 'calculateAll').mockResolvedValueOnce({ success: false, error: 'calc fail' } as never);
-    expect(await hook.calculateAll('p-1')).toBe(false);
+    await act(async () => { ok = await hook.calculateAll('p-1'); });
+    expect(ok).toBe(false);
     vi.spyOn(calculationsApi, 'calculateActivity').mockRejectedValueOnce(new Error('single fail'));
-    expect(await hook.calculateActivity('p-1', 'a-1')).toBe(false);
+    await act(async () => { ok = await hook.calculateActivity('p-1', 'a-1'); });
+    expect(ok).toBe(false);
     vi.spyOn(calculationsApi, 'calculateCFP').mockRejectedValueOnce(new Error('cfp fail'));
-    expect(await hook.calculateCFP('p-1')).toBeNull();
+    await act(async () => { cfp = await hook.calculateCFP('p-1'); });
+    expect(cfp).toBeNull();
     vi.spyOn(calculationsApi, 'calculateCFO').mockResolvedValueOnce({ success: false } as never);
-    expect(await hook.calculateCFO('p-1')).toBeNull();
+    await act(async () => { cfo = await hook.calculateCFO('p-1'); });
+    expect(cfo).toBeNull();
 
     act(() => root.unmount());
     el.remove();
@@ -244,9 +274,11 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     await flushPromises();
 
     expect(hook.reports).toHaveLength(1);
-    expect(
-      (await hook.generateReport({ projectId: 'p-1', type: 'cbam', format: 'pdf' }))?.id
-    ).toBe('rep-1');
+    let generated: Awaited<ReturnType<UseReportsResult['generateReport']>> = null;
+    await act(async () => {
+      generated = await hook.generateReport({ projectId: 'p-1', type: 'cbam', format: 'pdf' });
+    });
+    expect(generated?.id).toBe('rep-1');
 
     await act(async () => {
       await hook.downloadReport('rep-1', 'pdf');
@@ -265,7 +297,8 @@ describe('Frontend data hooks (useProjects, useActivities, useCalculations, useR
     expect(hook.error).toBe('Failed to download report');
 
     vi.spyOn(reportsApi, 'delete').mockRejectedValueOnce(new Error('del err'));
-    expect(await hook.deleteReport('rep-1')).toBe(false);
+    await act(async () => { deleted = await hook.deleteReport('rep-1'); });
+    expect(deleted).toBe(false);
 
     act(() => root.unmount());
     el.remove();

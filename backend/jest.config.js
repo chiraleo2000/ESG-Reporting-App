@@ -32,7 +32,6 @@ module.exports = {
     'node_modules/(?!(uuid|@scure|@noble|fontkit|brotli|dfa|fflate|restructure|unicode-properties|unicode-trie|linebreak|png-js)/)',
   ],
   verbose: true,
-  forceExit: true,
   clearMocks: true,
   restoreMocks: true,
 };

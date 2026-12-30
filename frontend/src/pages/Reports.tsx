@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from '@/lib/motion';
 import {
   FileText,
@@ -138,11 +138,6 @@ export const Reports: React.FC = () => {
   const [narrativeError, setNarrativeError] = useState<string | null>(null);
   const [narrative, setNarrative] = useState<AgentAnswer | null>(null);
 
-  // Load data on mount
-  useEffect(() => {
-    void loadData();
-  }, []);
-
   const mapReportStatus = (status: string): ReportStatus => {
     switch (status?.toLowerCase()) {
       case 'generated':
@@ -165,7 +160,7 @@ export const Reports: React.FC = () => {
     }
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -211,7 +206,12 @@ export const Reports: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  // Load data on mount
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
 
   const handleGenerateReport = async () => {
     if (!formData.projectId || !selectedReportType) {

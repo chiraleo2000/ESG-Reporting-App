@@ -137,22 +137,6 @@ export interface SecuritySummary {
   sensitiveReadsLast24h: number;
 }
 
-interface Activity {
-  id?: string;
-  projectId?: string;
-  name: string;
-  description?: string;
-  scope: 'scope1' | 'scope2' | 'scope3';
-  scope3Category?: string;
-  activityType: string;
-  quantity: number;
-  unit: string;
-  source?: string;
-  tierLevel?: string;
-  dataSource?: string;
-  dataQualityScore?: string;
-}
-
 interface ReportGenerateOptions {
   projectId: string;
   type: string;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion';
 import {
   Target,
@@ -108,6 +108,8 @@ function getSubmitButtonLabel(saving: boolean, isEditing: boolean): string {
 
 export const ESGGoals: React.FC = () => {
   const { projects } = useAppStore();
+  const projectsRef = useRef(projects);
+  projectsRef.current = projects;
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
   const [goals, setGoals] = useState<ESGGoal[]>([]);
   const [summary, setSummary] = useState<GoalsSummary | null>(null);
@@ -118,36 +120,7 @@ export const ESGGoals: React.FC = () => {
   const [filterCategory, setFilterCategory] = useState('');
   const [projectList, setProjectList] = useState<any[]>([]);
 
-  useEffect(() => {
-    async function loadProjects() {
-      try {
-        const res = await projectsApi.getAll() as any;
-        if (res.success && res.data) {
-          const data = Array.isArray(res.data) ? res.data : (res.data.projects || []);
-          setProjectList(data);
-          if (data.length > 0 && !selectedProjectId) {
-            setSelectedProjectId(data[0].id);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load projects:', err);
-        if (projects.length > 0 && !selectedProjectId) {
-          setProjectList(projects);
-          setSelectedProjectId(projects[0].id);
-        }
-      }
-    }
-    void loadProjects();
-  }, []);
-
-  useEffect(() => {
-    if (selectedProjectId) {
-      void loadGoals();
-      void loadSummary();
-    }
-  }, [selectedProjectId, filterStatus, filterCategory]);
-
-  async function loadGoals() {
+  const loadGoals = useCallback(async () => {
     setLoading(true);
     try {
       const params: any = {};
@@ -162,9 +135,9 @@ export const ESGGoals: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }
+  }, [selectedProjectId, filterStatus, filterCategory]);
 
-  async function loadSummary() {
+  const loadSummary = useCallback(async () => {
     try {
       const res = await goalsApi.getSummary(selectedProjectId) as any;
       if (res.success) {
@@ -173,7 +146,37 @@ export const ESGGoals: React.FC = () => {
     } catch (err) {
       console.error('Failed to load summary:', err);
     }
-  }
+  }, [selectedProjectId]);
+
+  useEffect(() => {
+    async function loadProjects() {
+      try {
+        const res = await projectsApi.getAll() as any;
+        if (res.success && res.data) {
+          const data = Array.isArray(res.data) ? res.data : (res.data.projects || []);
+          setProjectList(data);
+          if (data.length > 0) {
+            setSelectedProjectId((prev) => prev || data[0].id);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load projects:', err);
+        const fallbackProjects = projectsRef.current;
+        if (fallbackProjects.length > 0) {
+          setProjectList(fallbackProjects);
+          setSelectedProjectId((prev) => prev || fallbackProjects[0].id);
+        }
+      }
+    }
+    void loadProjects();
+  }, []);
+
+  useEffect(() => {
+    if (selectedProjectId) {
+      void loadGoals();
+      void loadSummary();
+    }
+  }, [selectedProjectId, loadGoals, loadSummary]);
 
   async function handleBulkProgress() {
     try {

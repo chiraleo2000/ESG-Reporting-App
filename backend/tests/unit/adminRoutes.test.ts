@@ -33,6 +33,42 @@ jest.mock('../../src/services/auditService', () => ({
   ...jest.requireActual('../../src/services/auditService'),
   logSecurityEvent: jest.fn().mockResolvedValue('audit-id'),
 }));
+jest.mock('../../src/config/redis', () => ({
+  redis: {
+    exists: jest.fn().mockResolvedValue(0),
+    get: jest.fn().mockResolvedValue(null),
+    set: jest.fn().mockResolvedValue('OK'),
+    setex: jest.fn().mockResolvedValue('OK'),
+    del: jest.fn().mockResolvedValue(1),
+    ping: jest.fn().mockResolvedValue('PONG'),
+    quit: jest.fn().mockResolvedValue('OK'),
+    disconnect: jest.fn(),
+  },
+  cacheKeys: {
+    tokenBlacklist: (token: string) => `blacklist:${token}`,
+  },
+  cache: {
+    get: jest.fn().mockResolvedValue(null),
+    set: jest.fn().mockResolvedValue(undefined),
+    del: jest.fn().mockResolvedValue(undefined),
+    delPattern: jest.fn().mockResolvedValue(undefined),
+    exists: jest.fn().mockResolvedValue(false),
+    healthCheck: jest.fn().mockResolvedValue(true),
+    close: jest.fn().mockResolvedValue(undefined),
+  },
+  redisClient: {
+    get: jest.fn().mockResolvedValue(null),
+    set: jest.fn().mockResolvedValue(undefined),
+    del: jest.fn().mockResolvedValue(undefined),
+    setex: jest.fn().mockResolvedValue(undefined),
+    keys: { tokenBlacklist: (token: string) => `blacklist:${token}` },
+  },
+  cacheGet: jest.fn().mockResolvedValue(null),
+  cacheSet: jest.fn().mockResolvedValue(undefined),
+  cacheDel: jest.fn().mockResolvedValue(undefined),
+  cacheExists: jest.fn().mockResolvedValue(false),
+  cacheDelPattern: jest.fn().mockResolvedValue(undefined),
+}));
 
 import app from '../../src/app';
 import { setCachedUserStatus, clearUserStatusCache } from '../../src/config/userStatusCache';
